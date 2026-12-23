@@ -25,7 +25,7 @@
 
 **清晰的层级、柔和的边界、明确的选择。** 浅灰与近黑画布承托内容面板，细分隔线划出导航与工作区。黑白反差最强的实心按钮代表主要动作，灰底与短竖线标记当前任务或资源。交互状态中的橙、绿、红承载等待、结果、风险与变更信息。代码块使用专用的[语法颜色](02-foundations-and-tokens.md)，保留可直接复制的文本与缩进。图表使用数据系列色，图例和刻度独立可读。
 
-- dsh 标志由双斜线和三角形组成，采用 [DshMark](../preview/spec.html#/components/DshMark) 的原始路径，宽高比 30∶26，四周至少保留 6px 净空。紧凑导航可等比缩小到约 21 × 18px。单独使用时提供可读名称。
+- dsh 标志由双斜线和三角形组成，采用 [DshMark](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/DshMark) 的原始路径，宽高比 30∶26，四周至少保留 6px 净空。紧凑导航可等比缩小到约 21 × 18px。单独使用时提供可读名称。
 - 同一位置的品牌、租户标志、项目图标和成员头像职责不同。品牌指向工作区，项目图标稳定对应仓库，头像只代表操作者。不要用项目图标的颜色表达运行状态。
 - 画布、面板和导航用实色。禁止让渐变、彩色阴影、拟物材质或发光边框抢占审批和异常信息的注意力。
 - 后台在顶栏标注 Admin 与实际环境。高危操作区重复环境和目标。切换到后台后不得替换色系、导航图标、按钮形状或主题偏好。
@@ -34,12 +34,12 @@
 
 | 用户目的 | 首选结构 | 对照页面 |
 | --- | --- | --- |
-| 连续处理当前任务 | 队列和检查面板 | [工作台首页](../preview/spec.html#/pages/home) |
-| 处理降级与分流 | 同一结构，详情换为指标、曲线、权重和活动 | [后台首页](../preview/spec.html#/pages/admin) |
-| 扫描大量对象 | 可过滤记录列与选中摘要，跨列比较时用数据表 | [任务列表](../preview/spec.html#/pages/tasks) |
-| 审核不可逆操作 | 待审集合、完整证据、明确结论和确认 | [生产操作审批](../preview/spec.html#/pages/approvals) |
-| 创建或修改配置 | 主表单与只读预览 | [新增路由](../preview/spec.html#/pages/add) |
-| 查清历史原因 | 当前事件、当时快照、相邻事件和资源回链 | [审计详情](../preview/spec.html#/pages/event) |
+| 连续处理当前任务 | 队列和检查面板 | [工作台首页](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/home) |
+| 处理降级与分流 | 同一结构，详情换为指标、曲线、权重和活动 | [后台首页](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/admin) |
+| 扫描大量对象 | 可过滤记录列与选中摘要，跨列比较时用数据表 | [任务列表](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/tasks) |
+| 审核不可逆操作 | 待审集合、完整证据、明确结论和确认 | [生产操作审批](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/approvals) |
+| 创建或修改配置 | 主表单与只读预览 | [新增路由](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/add) |
+| 查清历史原因 | 当前事件、当时快照、相邻事件和资源回链 | [审计详情](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/event) |
 
 选择依据是用户要完成的判断。新页面必须能解释首个可操作对象、空状态及返回路径。禁止为了填满首屏而添加不影响决策的指标卡。
 

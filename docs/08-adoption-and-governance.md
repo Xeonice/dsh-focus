@@ -1,6 +1,6 @@
 # 08 项目接入与版本治理
 
-**Storybook 是界面验收入口。** 每个公开组件对应一个命名导出、一组可操作的故事和一页使用规范。工作台和后台用同一套令牌、组件语义和审查流程。产品完整路径可在[独立原型](../preview/index.html)中复核。外部项目接入后，在它的 Storybook 中保留本项目的组合和异常状态。
+**Storybook 是界面验收入口。** 每个公开组件对应一个命名导出、一组可操作的故事和一页使用规范。工作台和后台用同一套令牌、组件语义和审查流程。产品完整路径可在[独立原型](https://dsh-focus.vercel.app/bundle/preview/index.html)中复核。外部项目接入后，在它的 Storybook 中保留本项目的组合和异常状态。
 
 ## 同一份规范如何交付
 
@@ -26,12 +26,12 @@ Storybook 收录设计指南、基础样式、组件、业务规则、页面标�
 npm run storybook
 ```
 
-1. 设计评审从[介绍](../preview/spec.html#/design/introduce)进入，选取[实践案例](../preview/spec.html#/design/cases)或[页面模板](../preview/spec.html#/design/overview)。开发接入先读「研发指南 / 快速开始」，通过「组件总览」或工具栏的「搜索文档」检索组件名、属性、用法和设计令牌。右上角版本号进入版本记录。
+1. 设计评审从[介绍](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/introduce)进入，选取[实践案例](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/cases)或[页面模板](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/overview)。开发接入先读「研发指南 / 快速开始」，通过「组件总览」或工具栏的「搜索文档」检索组件名、属性、用法和设计令牌。右上角版本号进入版本记录。
 2. 在组件的 Docs 页核对导入、属性表、事件、键盘、设计令牌与代码。需要留出完整画布时进入 Default 或一个命名变体，用右侧 Controls 调参。到「设计基础」对照字体、颜色和间距。
 3. 通过「项目示例」「业务模式」及「页面 / 工作台」「页面 / 管理后台」核对组合、主题和权限边界。按「Agent 与 MCP」给项目接入规则和本地查询工具。到「交付」执行验收。
 4. 记录稳定的 Story ID，例如 `focus-button--loading`。链接相对 Storybook 根地址写成 `?path=/story/focus-button--loading`。页面级故事从固定演示数据启动，离开故事后重置。独立原型支持同一标签页里的连续操作。
 
-`npm run build:storybook` 生成可部署的 `storybook-static/`。在目录上提供静态 HTTP 服务并保留所有子目录。`npm run serve:storybook` 仅在本机提供构建预览。可直接双击阅读的[离线手册](../preview/spec.html)与原型适合不安装开发环境的审阅者。
+`npm run build:storybook` 生成可部署的 `storybook-static/`。在目录上提供静态 HTTP 服务并保留所有子目录。`npm run serve:storybook` 仅在本机提供构建预览。可直接双击阅读的[离线手册](https://dsh-focus.vercel.app/bundle/preview/spec.html)与原型适合不安装开发环境的审阅者。
 
 「设计规范」的结构与文章维护在 `src/guide/design/book.json`，示例引用产品快照或公开组件。评审一条规则时，写明适用场景、操作影响、例外与验收方式。同步更新受影响的章节、实现手册和故事。新文章用稳定的 `design/<id>` 地址，标题调整时核对引用与 Storybook 文档 ID。
 

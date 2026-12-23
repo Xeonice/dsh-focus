@@ -2,7 +2,7 @@
 
 正式版 2.3.3 适用于 dsh、管理后台及使用同一账户与项目体系的相关产品。统一使用黑白灰主色和桌面分栏，保留表示状态与风险的语义色。界面使用简体中文，技术标识保留原文。React 项目使用 `@dsh/focus`。
 
-设计评审从[图文规范](preview/spec.html#/design/introduce)进入。先看[设计价值观](preview/spec.html#/design/values)与[实践案例](preview/spec.html#/design/cases)，再对照[全局样式](preview/spec.html#/design/colors)、[设计模式](preview/spec.html#/design/overview)与[资源索引](preview/spec.html#/design/resources)。
+设计评审从[图文规范](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/introduce)进入。先看[设计价值观](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/values)与[实践案例](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/cases)，再对照[全局样式](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/colors)、[设计模式](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/overview)与[资源索引](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/resources)。
 
 **消费项目**先按[接入规范](docs/08-adoption-and-governance.md)安装包并合并项目规则。在业务仓库用 `npx --no-install dsh-focus` 查询同版本索引，提交前执行 `npx --no-install dsh-focus check`。下面的 `npm run design`、`npm run verify` 属于设计系统仓库。
 
@@ -10,12 +10,12 @@
 
 以 **Storybook** 为准核对实际组件与页面。阅读 [AGENTS.md](AGENTS.md) 和 [Agent 工作流](docs/10-agent-implementation.md)。在本仓库执行 `npm run design -- find 任务` 定位 Story ID，执行 `npm run design -- show Queue` 阅读真实参数和使用边界。涉及视觉的修改在 `npm run storybook` 中验收。
 
-优先查[组件总览](preview/spec.html#/components)与[跨系统对照](docs/11-component-coverage.md)。规范站、工作台和管理后台复用包里的组件。Ant 名称只作为选型线索，代码按 Focus 的类型与示例编写。
+优先查[组件总览](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components)与[跨系统对照](docs/11-component-coverage.md)。规范站、工作台和管理后台复用包里的组件。Ant 名称只作为选型线索，代码按 Focus 的类型与示例编写。
 
 1. 读[业务规范](docs/05-agent-harness-patterns.md)或[后台规范](docs/06-admin-console-patterns.md)，写下当前主体、项目、环境、对象 ID、权威版本、用户权限及可执行的下一步。
-2. 从[页面示例](preview/spec.html#/pages/home)选择最接近的结构。以[真实工作台](preview/index.html)检查布局、选择状态和返回路径。新功能先复用[现有页面模板](docs/03-layout-and-dashboard-shell.md)。
+2. 从[页面示例](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/home)选择最接近的结构。以[真实工作台](https://dsh-focus.vercel.app/bundle/preview/index.html)检查布局、选择状态和返回路径。新功能先复用[现有页面模板](docs/03-layout-and-dashboard-shell.md)。
 3. 查[组件清单](component-manifest.json)。只对 `kind=react` 使用同名导入。`pattern` 参考工作台实例组合，`contract` 依照约定实现并补状态测试。禁止推测未导出的 API。
-4. 核对[令牌目录](dist/catalog.json)。浅深主题都在同一 DOM 结构上切换。对设计要求有冲突时，定位规范章节和源码差异，先修正源头，再重新构建。
+4. 核对[令牌目录](https://dsh-focus.vercel.app/bundle/dist/catalog.json)。浅深主题都在同一 DOM 结构上切换。对设计要求有冲突时，定位规范章节和源码差异，先修正源头，再重新构建。
 
 ## Storybook 与阅读版
 

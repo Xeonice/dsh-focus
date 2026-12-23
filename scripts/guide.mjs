@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises'
-import { basename, dirname, join, normalize } from 'node:path'
+import { basename, dirname, join, normalize, posix } from 'node:path'
+import { site } from './release-version.mjs'
 import { marked } from 'marked'
 const read = (file) => readFile(file, 'utf8')
 const data = async (file) => JSON.parse(await read(file))
@@ -10,6 +11,13 @@ export const routes = {
   'CHANGELOG.md': 'history',
 }
 import labels from '../src/guide/chapters.json' with { type: 'json' }
+// GitHub does not contain generated assets. Keep those links public in the
+// source Markdown, but resolve them within the same release in both readers.
+export function localGuideLinks(file, markdown) {
+  const root = posix.relative(posix.dirname(file), '.')
+  return markdown.replaceAll('](' + site + '/bundle/', '](' + (root ? root + '/' : ''))
+}
+
 export async function handbook() {
   const paths = (await readdir('docs'))
     .filter((f) => /^\d\d-.*\.md$/.test(f))
@@ -20,7 +28,7 @@ export async function handbook() {
   const docs = []
   for (const file of files) {
     const id = ids.get(file),
-      source = (await read(file)).replaceAll('](https://dsh-focus.vercel.app/bundle/preview/', '](preview/')
+      source = localGuideLinks(file, await read(file))
     const contents = []
     let html = await marked.parse(source, { gfm: true })
     html = html

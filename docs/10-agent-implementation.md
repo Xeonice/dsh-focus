@@ -93,7 +93,7 @@ npm run --silent design -- show GetProps --json
 npm run design -- token queue-selected
 ```
 
-设计系统以 Storybook 为主入口。先打开[图文规范](../preview/spec.html#/design/introduce)对应的 Docs。以[生产审批](../preview/spec.html#/design/approvals)为例，`design.sections` 返回决策依据、表格和正反例，`design.destinations` 对应 Storybook 中的原型、组件与关联文档链接。通过 `design.offline` 能在包内打开相同的文章。实现时继续查具体页面及组件的故事。
+设计系统以 Storybook 为主入口。先打开[图文规范](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/introduce)对应的 Docs。以[生产审批](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/approvals)为例，`design.sections` 返回决策依据、表格和正反例，`design.destinations` 对应 Storybook 中的原型、组件与关联文档链接。通过 `design.offline` 能在包内打开相同的文章。实现时继续查具体页面及组件的故事。
 
 输入 `npm run --silent design -- show components/Button --json` 可同时获取 `docsHref` 与 `offline`。也可直接传入 Storybook 或阅读页复制的链接，命令只在包内查询，不会访问该链接。查公开组件的具体 Story ID 时，`selected.docsHref` 和 `selected.offline` 可直接定位到该变体。产品模式和扩展约定各有独立 Docs，只有已实现的模式才提供交互 Story。需要新增展示内容时，维护同一份 CSF 与章节源，禁止在阅读页另写一套交互。
 
@@ -145,9 +145,9 @@ npm run design -- token queue-selected
 
 | 要解决的问题 | 依据 | 禁止推断 |
 | --- | --- | --- |
-| 能导入什么 | 当前版本的包、[类型](../dist/index.d.ts)和[组件清单](../component-manifest.json) | 必须三者相符。页面标题、图标名和内部文件名不代表公开导出 |
+| 能导入什么 | 当前版本的包、[类型](https://dsh-focus.vercel.app/bundle/dist/index.d.ts)和[组件清单](../component-manifest.json) | 必须三者相符。页面标题、图标名和内部文件名不代表公开导出 |
 | 如何使用和验证 | 对应 CSF 故事的 `args`、`render`、`play` 与文档 | 不把示例的假数据、测试回调或测试依赖带进产品 |
-| 什么颜色和几何尺寸 | `tokens/` 源、[令牌目录](../dist/catalog.json)、两套主题画布 | 相同的浅色值可能在深色下分开。按用途选择变量 |
+| 什么颜色和几何尺寸 | `tokens/` 源、[令牌目录](https://dsh-focus.vercel.app/bundle/dist/catalog.json)、两套主题画布 | 相同的浅色值可能在深色下分开。按用途选择变量 |
 | 业务行为 | 领域规则、真实 API 及[运行](05-agent-harness-patterns.md)与[后台](06-admin-console-patterns.md)规范 | 不以按钮可见性代替权限校验，不以模拟成功代替服务端回执 |
 | 文字与可达性 | [内容与无障碍](07-content-a11y-and-performance.md)及组件键盘测试 | 不把自动化结果写成读屏实测结论 |
 
@@ -163,7 +163,7 @@ npx --no-install storybook tools docs show --id focus-queue --no-attach --json
 npx --no-install storybook tools docs show-story --storyId focus-button--loading --no-attach --json
 ```
 
-`npm run build:storybook` 会从静态构建的 `index.json`、组件清单和 Storybook 生成的文档数据构建[随包索引](../dist/agent-index.json)。索引记录版本、组件种类、调用片段、参数、状态、页面及 Story ID。`file` 和 `source` 指向同版本设计系统仓库内的相对路径。随包提供的 `examples/` 可直接查阅，其他项目不应依赖这些内部路径。业务仓库按包版本读取它，避免绑定 Storybook 内部文件布局。若源码、故事、清单或包出现不一致，修复来源后重新运行验证。
+`npm run build:storybook` 会从静态构建的 `index.json`、组件清单和 Storybook 生成的文档数据构建[随包索引](https://dsh-focus.vercel.app/bundle/dist/agent-index.json)。索引记录版本、组件种类、调用片段、参数、状态、页面及 Story ID。`file` 和 `source` 指向同版本设计系统仓库内的相对路径。随包提供的 `examples/` 可直接查阅，其他项目不应依赖这些内部路径。业务仓库按包版本读取它，避免绑定 Storybook 内部文件布局。若源码、故事、清单或包出现不一致，修复来源后重新运行验证。
 
 ## 核对页面的真实依赖
 

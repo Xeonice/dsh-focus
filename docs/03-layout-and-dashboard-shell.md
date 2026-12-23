@@ -1,6 +1,6 @@
 # 03 布局与导航
 
-首页采用导航轨、对象队列和检查面板。用户切换对象时，列表保留在视野内。需要完整编辑、执行或审计时，进入有稳定地址的详情页。查看[分栏标尺](../preview/spec.html#/layout)或在[首页](../preview/spec.html#/pages/home)打开「标注」。
+首页采用导航轨、对象队列和检查面板。用户切换对象时，列表保留在视野内。需要完整编辑、执行或审计时，进入有稳定地址的详情页。查看[分栏标尺](https://dsh-focus.vercel.app/bundle/preview/spec.html#/layout)或在[首页](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/home)打开「标注」。
 
 ## 桌面基准
 
@@ -34,12 +34,12 @@
 
 | 模板 | 内容与关键操作 | 页面 |
 | --- | --- | --- |
-| 首页检查 | 选中队列对象。右侧只出现该对象的动作与事实 | [工作台](../preview/spec.html#/pages/home) · [管理后台](../preview/spec.html#/pages/admin) |
-| 记录浏览 | 条件、结果、摘要、详情入口。可比较的多列数值才使用表格 | [任务列表](../preview/spec.html#/pages/tasks) · [模型路由](../preview/spec.html#/pages/routes) · [审计日志](../preview/spec.html#/pages/audit) |
-| 创建与修改 | 表单和只读预览并排。未提交的内容标注草稿 | [新建任务](../preview/spec.html#/pages/new) · [新增路由](../preview/spec.html#/pages/add) · [编辑路由](../preview/spec.html#/pages/edit) |
-| 对象详情 | 上下文列、返回目标、关键属性、时间线与产物或历史事实 | [执行详情](../preview/spec.html#/pages/run) · [路由详情](../preview/spec.html#/pages/route) · [审计详情](../preview/spec.html#/pages/event) |
-| 待办处理 | 待处理队列、原始证据、结论区。处理失败保留选择 | [生产操作审批](../preview/spec.html#/pages/approvals) · [变更审核](../preview/spec.html#/pages/changes) |
-| 资源与观测 | 资产、能力、窗口、数据口径、异常原因和可执行的恢复路径 | [沙箱](../preview/spec.html#/pages/sandboxes) · [智能体](../preview/spec.html#/pages/agents) · [用量分析](../preview/spec.html#/pages/usage) |
+| 首页检查 | 选中队列对象。右侧只出现该对象的动作与事实 | [工作台](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/home) · [管理后台](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/admin) |
+| 记录浏览 | 条件、结果、摘要、详情入口。可比较的多列数值才使用表格 | [任务列表](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/tasks) · [模型路由](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/routes) · [审计日志](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/audit) |
+| 创建与修改 | 表单和只读预览并排。未提交的内容标注草稿 | [新建任务](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/new) · [新增路由](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/add) · [编辑路由](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/edit) |
+| 对象详情 | 上下文列、返回目标、关键属性、时间线与产物或历史事实 | [执行详情](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/run) · [路由详情](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/route) · [审计详情](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/event) |
+| 待办处理 | 待处理队列、原始证据、结论区。处理失败保留选择 | [生产操作审批](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/approvals) · [变更审核](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/changes) |
+| 资源与观测 | 资产、能力、窗口、数据口径、异常原因和可执行的恢复路径 | [沙箱](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/sandboxes) · [智能体](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/agents) · [用量分析](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/usage) |
 
 ## 响应式与滚动
 
@@ -74,7 +74,7 @@
 | 操作 | 行为 | 约束 |
 | --- | --- | --- |
 | Tab / Shift + Tab | 沿可见阅读顺序进出控件 | 保留跳至主内容入口，不靠正数 tabindex 改序 |
-| ⌘ K / Ctrl K | 打开[全局搜索](../preview/spec.html#/patterns/CommandPalette) | 按项目与权限过滤，Enter 跳转，Esc 取消 |
+| ⌘ K / Ctrl K | 打开[全局搜索](https://dsh-focus.vercel.app/bundle/preview/spec.html#/patterns/CommandPalette) | 按项目与权限过滤，Enter 跳转，Esc 取消 |
 | ↑ / ↓，可选 J / K | 首页队列逐项选择 | 作用域限队列，不能滚动其他区域或直接批准 |
 | Home / End | 队列首尾或当前复合控件的首尾 | 不改写文本编辑的系统快捷键 |
 | N | 有创建权时新建任务或路由 | 设置中可关闭单键。表单输入、组合输入和模态中停用 |

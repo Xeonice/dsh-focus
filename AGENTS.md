@@ -4,7 +4,7 @@
 
 ## 先定位再实现
 
-设计与研发共用[图文规范](preview/spec.html#/design/introduce)。先按当前场景查询章节，如 `npm run --silent design -- show design/approvals --json`。用 `design.sections` 检查审批与执行边界，沿 `design.destinations` 进入对应故事。修改图文规范时编辑 `src/guide/design/book.json` 和同目录的示例组件，并同步相关实现手册。
+设计与研发共用[图文规范](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/introduce)。先按当前场景查询章节，如 `npm run --silent design -- show design/approvals --json`。用 `design.sections` 检查审批与执行边界，沿 `design.destinations` 进入对应故事。修改图文规范时编辑 `src/guide/design/book.json` 和同目录的示例组件，并同步相关实现手册。
 
 1. 确认项目、身份、环境、业务对象和用户的下一步。用 `npm run design -- find 待审批任务` 定位现有故事。工作台首页从 `dsh--home` 开始，后台从 `admin--admin` 开始。
 2. 执行 `npm run design -- show Queue`，检查组件类型、使用边界、公开属性、键盘和相关故事。可替换为组件名、模式名或 Story ID。消费方接入参考 `integration--task-inbox-example`。用 `npm run design -- token queue-selected` 查语义令牌。若索引缺失或正在修改源定义，先执行 `npm run build:storybook`。

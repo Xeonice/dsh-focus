@@ -61,6 +61,8 @@ jobs:
             .release/*.zip
             .release/*.tgz
             .release/SHA256SUMS.txt
+          # verifyAssets has checked the exact seven entries in this dot-directory.
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
           compression-level: 0

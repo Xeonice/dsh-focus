@@ -1,6 +1,6 @@
 # 04 组件规范
 
-Storybook 的「组件 / 组件总览」与[组件阅读页](../preview/spec.html#/components)共用文档和示例。两边按相同分类查阅，正式验收在 Storybook 完成。`Docs` 将导入方式、适用场景、可调整的实例和参数表放在同一页。`Default` 和其他命名故事用于独立调试。业务示例在[模式库](../preview/spec.html#/patterns/AppShell)。工程查阅[组件清单](../component-manifest.json)和[类型声明](../dist/index.d.ts)，再决定是否需要新增部件。
+Storybook 的「组件 / 组件总览」与[组件阅读页](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components)共用文档和示例。两边按相同分类查阅，正式验收在 Storybook 完成。`Docs` 将导入方式、适用场景、可调整的实例和参数表放在同一页。`Default` 和其他命名故事用于独立调试。业务示例在[模式库](https://dsh-focus.vercel.app/bundle/preview/spec.html#/patterns/AppShell)。工程查阅[组件清单](../component-manifest.json)和[类型声明](https://dsh-focus.vercel.app/bundle/dist/index.d.ts)，再决定是否需要新增部件。
 
 ## 如何查阅一个组件
 
@@ -13,7 +13,7 @@ Storybook 的「组件 / 组件总览」与[组件阅读页](../preview/spec.htm
 
 ## 如何选择组件
 
-[组件总览](../preview/spec.html#/components)可直接按外观查找。对照 Ant Design 选型时查[组件对照](11-component-coverage.md)，再用真实 Focus 导出和 Props 编写页面。[高级组合示例](../examples/Compositions.tsx)覆盖布局、表单、查询表格、详情、清单和行内编辑。
+[组件总览](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components)可直接按外观查找。对照 Ant Design 选型时查[组件对照](11-component-coverage.md)，再用真实 Focus 导出和 Props 编写页面。[高级组合示例](../examples/Compositions.tsx)覆盖布局、表单、查询表格、详情、清单和行内编辑。
 
 - 录入时，多选用 Checkbox，互斥用 Radio 或 SelectField。需要查找节点时用 TreeSelect，逐级缩小范围时用 Cascader。
 - 查看时，单一对象用 Descriptions，跨对象比较用 DataTable。长列表按行高和交互需求选择 RecordList 或 VirtualList。
@@ -22,16 +22,16 @@ Storybook 的「组件 / 组件总览」与[组件阅读页](../preview/spec.htm
 
 | 需求 | 组件 | 边界 |
 | --- | --- | --- |
-| 标明主题与产品身份 | [Theme](../preview/spec.html#/components/Theme) · [DshMark](../preview/spec.html#/components/DshMark) | 设置浅深模式和品牌。整个应用应在同一主题根内 |
-| 发起操作 | [Button](../preview/spec.html#/components/Button) · [IconButton](../preview/spec.html#/components/IconButton) | 改变数据使用按钮。导航到稳定 URL 使用链接 |
-| 输入一个值 | [Field](../preview/spec.html#/components/Field) · [SelectField](../preview/spec.html#/components/SelectField) | 连续文本与给定选项分开，原生表单语义优先 |
-| 多选或二元偏好 | [Checkbox](../preview/spec.html#/components/Checkbox) · [Switch](../preview/spec.html#/components/Switch) | 复选框允许批量提交。开关只用于立即生效且可逆的偏好 |
-| 切换范围或内容 | [SegmentedControl](../preview/spec.html#/components/SegmentedControl) · [Tabs](../preview/spec.html#/components/Tabs) | 前者改变同一组内容的取值，后者切换同一对象下的内容面板 |
-| 检查一组对象 | [Queue](../preview/spec.html#/components/Queue) · [SplitView](../preview/spec.html#/components/SplitView) | 维持单选与上下文，外层负责加载、筛选、权限和路由 |
-| 展示状态及影响 | [Status](../preview/spec.html#/components/Status) · [Notice](../preview/spec.html#/components/Notice) | 前者陈述事实，后者补充影响和行动路径 |
-| 暂无可读内容 | [EmptyState](../preview/spec.html#/components/EmptyState) · [Skeleton](../preview/spec.html#/components/Skeleton) | 空结果和未加载必须区分 |
-| 中断并确认 | [Dialog](../preview/spec.html#/components/Dialog) | 一次确认一个清晰后果。审批详情使用完整页面 |
-| 比较数据和修改 | [DataTable](../preview/spec.html#/components/DataTable) · [CodeDiff](../preview/spec.html#/components/CodeDiff) | 对比实体用行列，对比版本用明确的前后值或差异行 |
+| 标明主题与产品身份 | [Theme](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Theme) · [DshMark](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/DshMark) | 设置浅深模式和品牌。整个应用应在同一主题根内 |
+| 发起操作 | [Button](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Button) · [IconButton](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/IconButton) | 改变数据使用按钮。导航到稳定 URL 使用链接 |
+| 输入一个值 | [Field](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Field) · [SelectField](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/SelectField) | 连续文本与给定选项分开，原生表单语义优先 |
+| 多选或二元偏好 | [Checkbox](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Checkbox) · [Switch](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Switch) | 复选框允许批量提交。开关只用于立即生效且可逆的偏好 |
+| 切换范围或内容 | [SegmentedControl](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/SegmentedControl) · [Tabs](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Tabs) | 前者改变同一组内容的取值，后者切换同一对象下的内容面板 |
+| 检查一组对象 | [Queue](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Queue) · [SplitView](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/SplitView) | 维持单选与上下文，外层负责加载、筛选、权限和路由 |
+| 展示状态及影响 | [Status](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Status) · [Notice](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Notice) | 前者陈述事实，后者补充影响和行动路径 |
+| 暂无可读内容 | [EmptyState](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/EmptyState) · [Skeleton](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Skeleton) | 空结果和未加载必须区分 |
+| 中断并确认 | [Dialog](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Dialog) | 一次确认一个清晰后果。审批详情使用完整页面 |
+| 比较数据和修改 | [DataTable](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/DataTable) · [CodeDiff](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/CodeDiff) | 对比实体用行列，对比版本用明确的前后值或差异行 |
 
 ## 页面组装边界
 
@@ -45,7 +45,7 @@ Storybook 的「组件 / 组件总览」与[组件阅读页](../preview/spec.htm
 | 追踪与图表 | Timeline、CodeDiff、Statistic、Progress、ChartCursor | 时间与单位可读，指针和键盘读到相同样本。缺少数据不能当成零 |
 | 全局查找与侧栏 | Dialog、CommandSearch、Drawer、ResizeHandle | 只展示有权访问的记录。关闭后焦点返回入口，调节宽度有上下限 |
 
-在[路由编辑示例](../preview/spec.html#/pages/edit)的「本页使用的组件」核对当前版本。该列表按初始渲染去重，包含公共壳层，未展开的菜单、弹层和其他状态需要进入交互示例验证。
+在[路由编辑示例](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/edit)的「本页使用的组件」核对当前版本。该列表按初始渲染去重，包含公共壳层，未展开的菜单、弹层和其他状态需要进入交互示例验证。
 
 ## 状态矩阵
 

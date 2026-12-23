@@ -75,7 +75,7 @@
 ## 1.4.0 · 2026-12-23
 
 - Storybook 集中展示完整设计规范。在线阅读版与 Storybook 共用正文、组件分组、示例、使用规则、令牌和搜索索引。在线互跳保留主题、当前小节或示例。
-- 为 [Ant Design 对照](preview/spec.html#/components/coverage)、16 个页面说明、11 个产品模式和 4 个扩展约定增加独立 Docs。原有文档与 Story ID 继续有效。
+- 为 [Ant Design 对照](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/coverage)、16 个页面说明、11 个产品模式和 4 个扩展约定增加独立 Docs。原有文档与 Story ID 继续有效。
 - 组件详情的默认示例、变体顺序和可复制 TSX 来自同一份 CSF。Storybook 继续提供实时 Controls、事件和独立调试。离线文件按构建时的示例值运行。
 - 阅读版和 Storybook 共享声明文件与图文页面。Agent 可以使用两个入口的链接定位同一条规范，忽略临时控件值。
 - 嵌入式 `SplitView` 使用 `--ah-split-queue-width`、`--ah-split-panel-px`、`--ah-split-panel-py` 按容器宽度排版。工作台和管理后台的整页队列继续按窗口计算。
@@ -84,7 +84,7 @@
 ## 1.3.0 · 2026-12-23
 
 - 新增 60 个 React 组件和 GetProps、GetProp、GetRef 三个类型工具，保留 1.2 的公开组件名和 Story ID。[组件对照](docs/11-component-coverage.md)按主要用途列出 73 个参考条目以及六个高级组合。
-- [组件总览](preview/spec.html#/components)与 Storybook 组件索引共享预览、筛选和对照表。组件示例支持切换变体、查看与复制 TSX。
+- [组件总览](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components)与 Storybook 组件索引共享预览、筛选和对照表。组件示例支持切换变体、查看与复制 TSX。
 - 设计规范页的目录、搜索、章节跳转、复制反馈、表格和验收表使用同一包的组件。Drawer 沿用 Dialog 的焦点管理。
 - 高级组合示例使用公开包接口与本地数据。Agent 可通过 Modal、ProTable 等参考名查询对应实现与使用边界。
 
@@ -92,7 +92,7 @@
 
 黑白灰是工作台和管理后台唯一的正式设计规范，浅色与深色同步生效。
 
-- Storybook 和[独立阅读页](preview/spec.html#/design/introduce)默认打开「设计规范」。45 篇图文覆盖价值观、实践案例、全局样式、设计模式、业务流程、专项规则及资源下载。原有「快速开始」和组件索引归入「研发指南」，旧链接有效。
+- Storybook 和[独立阅读页](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/introduce)默认打开「设计规范」。45 篇图文覆盖价值观、实践案例、全局样式、设计模式、业务流程、专项规则及资源下载。原有「快速开始」和组件索引归入「研发指南」，旧链接有效。
 - CLI 与只读 MCP 可用 `design/approvals` 等路径查询同一份设计规则与关联示例。
 - 主操作使用黑白反差，当前任务和详情导航使用灰底和短竖线。图表、头像、导航及 Storybook 目录同步采用中性色，保留审批、风险和结果的语义色。
 - 操作与输入框圆角为 6px，队列行为 8px，检查面板为 12px。分栏宽度、控件高度、焦点顺序与不透明抽屉保持不变。
@@ -117,14 +117,14 @@ Storybook 的入口改为「快速开始」，新增组件索引、项目示例�
 
 - Storybook 11 直接渲染产品页面与公开组件，提供 CSF、使用规范、交互测试、视口及外观切换。
 - [Agent 实现规则](AGENTS.md)配套原生工具查询、离线索引、消费项目模板与 CSS 检查命令。
-- [页面示例](preview/spec.html#/pages/home) 收录工作台与后台各 8 个页面。可切换视口、查看标注、打开可交互原型。
+- [页面示例](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/home) 收录工作台与后台各 8 个页面。可切换视口、查看标注、打开可交互原型。
 - [基础规范](docs/02-foundations-and-tokens.md) 收录设计令牌的源文件、浅深映射、尺寸及可读性约束。`dist/tokens.css` 是生成结果。
-- [组件库](preview/spec.html#/components/Button) 提供 19 个 React 导出组件，配套类型、样式和[组件清单](component-manifest.json)。
-- [业务模式](preview/spec.html#/patterns/AppShell) 区分 11 个产品实例与 4 项扩展约定。业务事件为本地模拟，审批、审核和审计不连接外部系统。
-- [设计手册](preview/spec.html#/docs/intro) 将人读规范、Agent 快速规则、项目接入和验收清单放入同一入口。
+- [组件库](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Button) 提供 19 个 React 导出组件，配套类型、样式和[组件清单](component-manifest.json)。
+- [业务模式](https://dsh-focus.vercel.app/bundle/preview/spec.html#/patterns/AppShell) 区分 11 个产品实例与 4 项扩展约定。业务事件为本地模拟，审批、审核和审计不连接外部系统。
+- [设计手册](https://dsh-focus.vercel.app/bundle/preview/spec.html#/docs/intro) 将人读规范、Agent 快速规则、项目接入和验收清单放入同一入口。
 
 ## 迁移说明
 
-旧对比页和未选设计稿已移除。通过 `npm run storybook` 启动正式规范，工作台首页的 Story ID 仍为 `dsh--home`。离线审阅使用[独立原型](preview/index.html)与[手册](preview/spec.html)。之前的原型草稿不自动迁移。
+旧对比页和未选设计稿已移除。通过 `npm run storybook` 启动正式规范，工作台首页的 Story ID 仍为 `dsh--home`。离线审阅使用[独立原型](https://dsh-focus.vercel.app/bundle/preview/index.html)与[手册](https://dsh-focus.vercel.app/bundle/preview/spec.html)。之前的原型草稿不自动迁移。
 
 已试用早期令牌的项目需对照[接入指南](docs/08-adoption-and-governance.md)复核主操作、浅深主题选中态、字段边框、字号和分栏。此版为仓库内版本，未发布公共软件包。

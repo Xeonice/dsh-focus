@@ -6,12 +6,12 @@
 
 | 官方资料 | 可借鉴的做法 | dsh 的具体决策和检查入口 |
 | --- | --- | --- |
-| [Ant Design · 介绍](https://ant.design/docs/spec/introduce-cn/)与[设计模式](https://ant.design/docs/spec/overview-cn/) | 从价值观和案例进入全局样式、通用规则、设计原则与页面模板，逐步跳到实现资源 | [图文规范](../preview/spec.html#/design/introduce)面向设计评审。[设计模式](../preview/spec.html#/design/overview)关联实际模板，单列生产审批、沙箱恢复和后台治理。色彩、组件和代码沿用 Focus |
+| [Ant Design · 介绍](https://ant.design/docs/spec/introduce-cn/)与[设计模式](https://ant.design/docs/spec/overview-cn/) | 从价值观和案例进入全局样式、通用规则、设计原则与页面模板，逐步跳到实现资源 | [图文规范](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/introduce)面向设计评审。[设计模式](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/overview)关联实际模板，单列生产审批、沙箱恢复和后台治理。色彩、组件和代码沿用 Focus |
 | [Ant Design · 组件总览](https://ant.design/components/overview-cn/) | 按用途区分通用、布局、导航、录入、展示、反馈和其他能力，高级组件另外列出 | [组件对照](11-component-coverage.md)给出本地 API、迁移原则和组合示例 |
 | [Apple Human Interface Guidelines · Split views](https://developer.apple.com/design/human-interface-guidelines/split-views) | 用并列的导航与内容呈现层级，按可用空间收起辅助区域 | 选择对象时保留队列，窄屏优先保留当前详情与返回路径。[布局规范](03-layout-and-dashboard-shell.md) |
 | [Geist 色彩](https://vercel.com/geist/colors)、[表面](https://vercel.com/geist/materials)与[按钮](https://vercel.com/geist/button) | 用灰阶区分文字、表面与边界，按控件和面板的层级选择圆角和投影 | Focus 使用黑白主操作、灰色选中行与实色导航，保留运行和审批的语义色。见[基础规范](02-foundations-and-tokens.md) |
-| [Microsoft Fluent 2 · Design tokens](https://fluent2.microsoft.design/design-tokens) | 基础值与表达用途的别名分层 | 业务界面读语义名称，组件持有私有用途的角色。浅深模式切换别名。[设计令牌](../preview/spec.html#/tokens) |
-| [IBM Carbon · Button 用法](https://carbondesignsystem.com/components/button/usage/)和[可访问性](https://carbondesignsystem.com/components/button/accessibility/) | 分别讲清动作层级、适用条件和键盘行为 | 每个局部区域只有一个高强调动作。加载、禁用、危险和键盘行为分开验证。[按钮](../preview/spec.html#/components/Button) |
+| [Microsoft Fluent 2 · Design tokens](https://fluent2.microsoft.design/design-tokens) | 基础值与表达用途的别名分层 | 业务界面读语义名称，组件持有私有用途的角色。浅深模式切换别名。[设计令牌](https://dsh-focus.vercel.app/bundle/preview/spec.html#/tokens) |
+| [IBM Carbon · Button 用法](https://carbondesignsystem.com/components/button/usage/)和[可访问性](https://carbondesignsystem.com/components/button/accessibility/) | 分别讲清动作层级、适用条件和键盘行为 | 每个局部区域只有一个高强调动作。加载、禁用、危险和键盘行为分开验证。[按钮](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Button) |
 | [IBM Carbon · Data table](https://carbondesignsystem.com/components/data-table/usage/) | 区分表头、选择、排序、批量工具和大数据列表功能 | 比较多列使用数据表，连续检查对象使用队列。跨页批量操作需要明确范围与部分失败回执。[后台规则](06-admin-console-patterns.md) |
 | [IBM Carbon for AI](https://www.carbondesignsystem.com/building-blocks/foundations/carbon-for-ai) | 让使用者识别 AI 参与的内容并理解其依据 | 标清操作者、工具、输入、可验证证据和结论。生产操作需先确认可执行请求。[运行与审批](05-agent-harness-patterns.md) |
 | [Atlassian · Content](https://atlassian.design/foundations/content/) | 将声音、语言、大小写、语法及包容性纳入交付 | 用中文动词说明动作，保留可核验的对象 ID，错误提供影响与下一步。[内容规范](07-content-a11y-and-performance.md) |

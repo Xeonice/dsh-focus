@@ -9,6 +9,7 @@ import { assets, hash } from '../scripts/release-assets.mjs'
 import { checkRemoteAssets } from '../scripts/release-publish.mjs'
 import { archiveFor, install } from '../scripts/host-storybook.mjs'
 import { verifyRun } from '../scripts/context7-actions.mjs'
+import { localGuideLinks } from '../scripts/guide.mjs'
 
 function temp(t) {
   const base = mkdtempSync(join(tmpdir(), 'focus-release-test-'))
@@ -123,10 +124,30 @@ test('release permissions stay outside PR validation and only one step receives 
   const [ci, publish] = yaml.split('\n  publish:\n')
   assert.doesNotMatch(ci, /pull_request_target|secrets\.|contents: write|id-token: write/)
   assert.match(ci, /npm run verify[\s\S]*npm run test:parity/)
+  assert.match(ci, /include-hidden-files: true/)
+  assert.deepEqual(
+    ci.split('\n').map((line) => line.trim()).filter((line) => line.startsWith('.release/')),
+    ['.release/*.zip', '.release/*.tgz', '.release/SHA256SUMS.txt'],
+  )
   assert.match(publish, /github\.repository_id == '1508926881'.*github\.ref == 'refs\/heads\/main'/)
   assert.match(publish, /environment:\s+name: publish/)
   assert.doesNotMatch(publish, /npm (?:ci|install)|npx /)
   assert.equal(yaml.match(/secrets\.DOCS_DEPLOY_KEY/g).length, 1)
   assert.doesNotMatch(yaml, /secrets\.CONTEXT7_API_KEY|secrets\.GH_TOKEN/)
   for (const m of yaml.matchAll(/\buses:\s*(\S+)/g)) assert.match(m[1], /^actions\/[\w-]+@[a-f0-9]{40}$/)
+})
+
+test('public Markdown links stay inside the matching local guide, including nested chapters', () => {
+  const page = 'preview/spec.html#/components/Button'
+  const index = 'dist/agent-index.json'
+  const url = 'https://dsh-focus.vercel.app/bundle/'
+  const links = '[Button](' + url + page + ') [Index](' + url + index + ')'
+  for (const [file, prefix] of [['README.md', ''], ['docs/04-core-components.md', '../']]) {
+    assert.equal(
+      localGuideLinks(file, links),
+      '[Button](' + prefix + page + ') [Index](' + prefix + index + ')',
+    )
+  }
+  const external = '[Source](https://github.com/Xeonice/dsh-focus) [Site](https://dsh-focus.vercel.app/)'
+  assert.equal(localGuideLinks('docs/case.md', external), external)
 })

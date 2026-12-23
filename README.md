@@ -89,7 +89,7 @@ npm run storybook
 | 对照后台 | [后台首页](https://dsh-focus.vercel.app/bundle/preview/index.html#/admin) | 选择异常路由，检查延迟、分流、申请与审计 |
 | 查视觉和交互细则 | [设计规范站](https://dsh-focus.vercel.app/bundle/preview/spec.html) | 16 个页面示例、双主题、组件、模式和可勾选的验收清单 |
 | 在项目中复用 | [开发接入](docs/08-adoption-and-governance.md) | 本地 React 包、CSS、令牌、接入示例与版本策略 |
-| 让 Coding Agent 遵循 | [AGENTS.md](AGENTS.md) · [快速规则](DESIGN.md) | 先定位 Story ID，再查[组件清单](component-manifest.json)和[机器可读索引](dist/agent-index.json) |
+| 让 Coding Agent 遵循 | [AGENTS.md](AGENTS.md) · [快速规则](DESIGN.md) | 先定位 Story ID，再查[组件清单](component-manifest.json)和[机器可读索引](https://dsh-focus.vercel.app/bundle/dist/agent-index.json) |
 
 两个 HTML 入口都可以直接在本地浏览器打开，不需要启动开发服务器。二者放在同一目录，规范里的「打开原型」会进入对应的可交互页面。仓库内源码和 Markdown 链接需要保留仓库的目录结构。
 

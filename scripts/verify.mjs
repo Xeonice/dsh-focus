@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { transform } from 'esbuild'
 import { marked } from 'marked'
-import { handbook } from './guide.mjs'
+import { handbook, localGuideLinks } from './guide.mjs'
 
 const read = (file) => readFileSync(file, 'utf8')
 const json = (file) => JSON.parse(read(file))
@@ -214,7 +214,13 @@ for (const [key, href] of Object.entries(designLinks)) {
   links++
 }
 for (const file of [...chapters.map((c) => c.file), 'AGENTS.md', 'examples/AGENTS.md']) {
-  const md = read(file).replaceAll('](https://dsh-focus.vercel.app/bundle/preview/', '](preview/')
+  const source = read(file)
+  assert.doesNotMatch(
+    source,
+    /\]\((?:\.{1,2}\/)*(?:preview|dist)\//,
+    file + ' links to generated files missing on GitHub. Link to the public Storybook bundle instead.',
+  )
+  const md = localGuideLinks(file, source)
   marked.walkTokens(marked.lexer(md), (t) => {
     if (!['link', 'image'].includes(t.type) || t.href.startsWith('https://')) return
     const [path, fragment] = t.href.split('#')
