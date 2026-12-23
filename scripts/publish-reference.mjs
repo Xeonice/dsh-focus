@@ -1,22 +1,37 @@
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, dirname, isAbsolute } from 'node:path'
+import { join, dirname, isAbsolute, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import { allowed, repo } from '../context7/ci/context7.mjs'
 
 const url = 'https://github.com/' + repo + '.git'
 const tagPattern = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
-function checkTarget() {
+function checkTarget(useDeployKey) {
   const r = JSON.parse(
-    execFileSync('gh', ['api', '--hostname', 'github.com', 'repos/' + repo], { encoding: 'utf8' }),
+    useDeployKey
+      ? execFileSync(
+          'curl',
+          [
+            '--fail',
+            '--silent',
+            '--show-error',
+            '--retry',
+            '2',
+            '--max-time',
+            '20',
+            'https://api.github.com/repos/' + repo,
+          ],
+          { encoding: 'utf8' },
+        )
+      : execFileSync('gh', ['api', '--hostname', 'github.com', 'repos/' + repo], { encoding: 'utf8' }),
   )
   if (
     r.id !== 1508804852 ||
     r.full_name !== repo ||
     r.visibility !== 'public' ||
     r.default_branch !== 'main' ||
-    !r.permissions?.push ||
+    (!useDeployKey && !r.permissions?.push) ||
     r.archived
   )
     throw Error('请核对公开文档仓库的身份、可见性、默认分支和写权限。')
@@ -30,15 +45,15 @@ function newer(tag, prev) {
 
 // A local bare repository is supported for tests. Production has one fixed GitHub destination.
 // No files or refs from the product worktree are read by git.
-export function publish({ files, version }, local) {
+export function publish({ files, version }, local, useDeployKey = false) {
   if (local !== undefined && !isAbsolute(local)) throw Error('本地演练需要绝对路径')
-  const dest = local ?? url
+  const dest = local ?? (useDeployKey ? 'git@github.com:' + repo + '.git' : url)
   const tag = 'v' + version
   assert.match(tag, tagPattern)
   for (const path of Object.keys(files)) assert.match(path, allowed)
   assert(files['reference/release.md'] && files['context7.json'])
   assert(files['.github/workflows/context7.yml'] && files['.github/context7.mjs'])
-  if (!local) checkTarget()
+  if (!local) checkTarget(useDeployKey)
   const cwd = mkdtempSync(join(tmpdir(), 'focus-reference-'))
   const env = Object.fromEntries(
     ['HOME', 'PATH', 'TMPDIR', 'GH_CONFIG_DIR', 'GH_TOKEN', 'GITHUB_TOKEN', 'XDG_CONFIG_HOME', 'LANG']
@@ -51,6 +66,15 @@ export function publish({ files, version }, local) {
     GIT_TERMINAL_PROMPT: '0',
     GH_HOST: 'github.com',
   })
+  if (useDeployKey) {
+    assert(process.env.SSH_AUTH_SOCK && !local)
+    env.SSH_AUTH_SOCK = process.env.SSH_AUTH_SOCK
+    env.GIT_SSH_COMMAND =
+      'ssh -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=' +
+      resolve('.github/github_known_hosts')
+    delete env.GH_TOKEN
+    delete env.GITHUB_TOKEN
+  }
   const git = (...args) =>
     execFileSync(
       'git',

@@ -61,7 +61,7 @@ npm run storybook
 3. 初始化只创建 `dsh-focus.json` 并向 `AGENTS.md` 追加独立的 Focus 规则段。不会更改业务入口、现有脚本、MCP 或远端仓库。重复运行不会追加第二份。已有不同的规则段时会停止写入，先由维护者比较内容。
 
 ```sh
-npm install ./vendor/dsh-focus-2.3.2.tgz
+npm install ./vendor/dsh-focus-2.3.3.tgz
 npx --no-install dsh-focus init src --dry-run
 npx --no-install dsh-focus init src
 ```
@@ -171,26 +171,26 @@ npx --no-install dsh-focus check src --json
 
 ## 向 Context7 发布公开资料
 
-**正式发布用 `npm run release`。** 先升级组件版本，更新公开摘要与示例。发布端完成 Storybook 构建、测试和双入口比对，再将同版资料与 `vX.Y.Z` 标签一起推到[文档仓库](https://github.com/Xeonice/dsh-focus-docs)。`main` 的推送自动触发 [Sync Context7](https://github.com/Xeonice/dsh-focus-docs/actions/workflows/context7.yml)。发布命令会打印任务链接，并等待这次提交的版本指纹核验通过。普通开发、安装或单独生成包不会推送资料。
+**合入主分支即可发布。** 在[源码仓库](https://github.com/Xeonice/dsh-focus)提 PR，GitHub Actions 会在干净环境中安装锁定的依赖，构建组件库、检查样式和类型，运行 Storybook 场景、外部起步项目与离线手册比对。PR 不能取得发布凭据。主分支 `main` 更新后自动验证和发布，进度见[源码工作流](https://github.com/Xeonice/dsh-focus/actions/workflows/release.yml)。
 
-| 阶段 | 命令 | 执行位置与结果 |
-| --- | --- | --- |
-| 日常构建 | `npm run build` | 本地生成 Storybook、Agent 索引、公开文档、组件包和项目 Skill |
-| 发布预检 | `npm run context7:plan` | 只读检查本次构建的版本、文件范围、归档与指纹，可审查 `.storybook/generated/context7/` |
-| 正式发布 | `npm run release` | 本地验证、推送并等待远端确认。任一步失败则返回非零退出码 |
-| 异步推送 | `npm run context7:publish` | 已验收的构建可单独推送，若有新提交会自动触发远端任务，命令不等待结果 |
-| 重试 | `npm run context7:sync` | 复用相同构建和已发布标签。跟随正在执行的任务，或在没有新提交时重新触发远端核验 |
-| 只读查询 | `npm run context7:status` | 从本地直接查询线上指纹，不推送、不请求刷新。需本地查询凭据 |
+**版本规则。** 若上一版为 `x.y.z`，新提交沿用旧版本时，流水线自动升为 `x.y.(z+1)`。如需小版本或主版本，在 PR 中明确提高版本并同步清单、版本记录及文档。流水线会检查版本一致性并保留明确指定的版本。在已发布的标签提交上重跑只校验当前版本。发布成功后用 `git pull --ff-only` 取回自动生成的版本提交。
 
-**远端如何判断完成。** 工作流仅接受该公开仓库 `main` 的推送和手动触发。同一时间只执行一次。它先核对当前提交、主分支和同版标签，按公开文件重新计算指纹。随后向 [Context7](https://context7.com/xeonice/dsh-focus-docs) 查询 `dsh Focus release fingerprint`。已有相同指纹时直接通过，正在处理时等待，仅在资料落后或缺失时请求[刷新](https://context7.com/docs/api-reference/refresh/refresh-a-library)或[首次收录](https://context7.com/docs/api-reference/add-library/add-a-github-repository)。必须检索到 `reference/release.md` 的完整指纹才能通过。还应抽查一个本次变更的示例，核对已安装包的类型和 Story ID。
+| 环节 | 维护者可见的结果 |
+| --- | --- |
+| 构建与验证 | `npm run verify` 和 `npm run test:parity` 全部通过后才生成发布包。校验起步项目、Storybook 内置下载和独立安装包一致 |
+| 文档与索引 | 仅推送审核过的参考资料到[文档仓库](https://github.com/Xeonice/dsh-focus-docs)。[Sync Context7](https://github.com/Xeonice/dsh-focus-docs/actions/workflows/context7.yml) 独立核验主分支、标签和内容指纹。已有相同索引时跳过刷新 |
+| 正式发布 | 复核 GitHub 远端文件摘要后，为源码创建 `vX.Y.Z` 标签、版本提交及 [GitHub Release](https://github.com/Xeonice/dsh-focus/releases/latest)。`release.json` 记录源码提交、文档提交、检索指纹和各文件校验值 |
+| 站点 | [Storybook](https://dsh-focus.vercel.app/) 读取同版静态站归档，校验摘要后部署。流水线回查线上版本和工作台、后台及组件目录 |
 
-**发布权限。** 维护者需要 Node.js 24、Git 和具备文档仓库写入、更新工作流和运行 Actions 权限的 GitHub CLI。正常发布无需在本地配置 Context7 凭据。远端仅在最后一个步骤读取 GitHub 的 `context7` 环境密钥 `CONTEXT7_API_KEY`，该环境只允许 `main` 分支使用。工作流使用只读仓库权限，不接受外部 PR 触发。要轮换密钥，在 [Context7 设置](https://context7.com/dashboard?tab=settings)创建专用凭据，在文档仓库的 Settings → Environments → context7 更新后手动运行一次验证。
+**本地命令。** `npm run build` 和 `npm run context7:plan` 只生成与检查本地资料。通常通过 PR 发布。已获直接发布授权时，在工作区干净且已提交的 `main` 上执行 `npm run release`，命令只推送已提交的内容，等待对应任务通过，工作区未变化时快进到版本提交。远端已是当前提交时，命令会跟随进行中的任务或发起复核。
 
-**本地查询与回填。** `context7:status` 与关闭反馈前的线上复核读取本地 `CONTEXT7_API_KEY`。在非 CI 的 macOS 上未设置变量时，脚本读取登录钥匙串中服务名为 `com.dsh.focus.context7`、账户为 `Xeonice/dsh-focus-docs` 的通用密码。不要将凭据写入仓库、产物或命令行参数。使用组件的项目无需取得维护者凭据。
+**接入与验收。** 从同一 Release 下载 `dsh-focus` 安装包、`focus-react-starter` 起步项目、`dsh-focus-skill`、`dsh-focus-context7`、`dsh-focus-offline` 和 `dsh-focus-storybook`。下载六项后执行 `shasum -a 256 -c SHA256SUMS.txt`。离线规范解压后直接打开 `spec.html`。可在 [Context7](https://context7.com/xeonice/dsh-focus-docs) 查询 `dsh Focus release fingerprint`，与同版 `reference/release.md` 比对。若远端版本与项目不一致，按已安装包的声明和 Story ID 实现。
 
-**公开边界。** 文档仓库只接收 `context7.json`、说明、英文参考资料、项目 Skill 和指定的两个 CI 文件。索引目录限定在 `reference/`。新增组件时更新 `context7/components.txt` 与合成示例，通过编译和双主题校验。工作流与核验脚本在源项目 `context7/ci/` 维护。严禁发布业务源码、反馈、组件安装包和本机配置。
+**权限边界。** 两个仓库均公开。源码仓库的 `publish` 环境仅允许 `main` 使用单仓库部署密钥 `DOCS_DEPLOY_KEY` 写入参考资料。组件发布用 GitHub 授予该任务的短期凭据。文档仓库的 `context7` 环境只在最后一个核验步骤读取 `CONTEXT7_API_KEY`。站点使用只读公开文件。禁止把用户反馈、业务凭据或真实项目数据放进任一仓库。
 
-**失败后怎么办。** Git 已推送而索引未更新时，原标签仍有效。先查看任务日志。限流时等额度恢复，索引超时时先只读查询。需要重试可用 `npm run context7:sync`，或在 Actions 的 Sync Context7 页面选择 Run workflow 和 `main`。已有同版内容不会重复提交，已同步的索引不会再次刷新。若公开内容或 CI 文件需要修改，提升版本后重新发布。
+**处理异常。** 在 [Actions](https://github.com/Xeonice/dsh-focus/actions) 查看第一个失败步骤。索引未完成时可在文档仓库重跑 Sync Context7，核验通过后重跑源码发布任务。仅修复托管问题时先核对线上 `focus-release.json` 和源码标签内的 `release.json` 记录，重试原部署即可。不要强制覆盖已有标签。回退应将修复作为更高的版本发布。
+
+**维护者手动恢复。** `npm run context7:status` 只读检查当前构建的线上状态。它和反馈关闭时的复核使用本地 `CONTEXT7_API_KEY`，非 CI 的 macOS 也可读登录钥匙串服务 `com.dsh.focus.context7`，账户 `Xeonice/dsh-focus-docs`。`npm run context7:publish` 只推送已审核的公开文档，`npm run context7:sync` 还会等待或重跑远端索引。两者仅供维护者恢复同版参考资料，正常发布无需单独运行。
 
 ## 提案与合入说明模板
 

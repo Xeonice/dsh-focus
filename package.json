@@ -1,6 +1,6 @@
 {
   "name": "@dsh/focus",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,7 +18,7 @@
     "context7:publish": "node scripts/context7-sync.mjs publish",
     "context7:status": "node scripts/context7-sync.mjs status",
     "context7:sync": "node scripts/context7-sync.mjs sync",
-    "release": "npm run verify && npm run test:parity && npm run context7:sync",
+    "release": "node scripts/release-command.mjs",
     "pretest": "node scripts/examples.mjs",
     "test": "node --test tests/test-*.mjs",
     "pretest:stories": "node scripts/examples.mjs",

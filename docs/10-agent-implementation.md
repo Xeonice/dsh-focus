@@ -17,7 +17,7 @@ npx --no-install dsh-focus check src
 
 ```json
 {
-  "version": "2.3.2",
+  "version": "2.3.3",
   "roots": ["src"],
   "approvedPackages": ["react-router-dom"]
 }

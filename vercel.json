@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node scripts/host-storybook.mjs",
+  "outputDirectory": "storybook-static",
+  "ignoreCommand": "test ! -f release.json || git diff --quiet HEAD^ HEAD -- release.json",
+  "git": { "deploymentEnabled": { "**": false, "main": true } }
+}

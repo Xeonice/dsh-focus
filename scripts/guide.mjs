@@ -20,7 +20,7 @@ export async function handbook() {
   const docs = []
   for (const file of files) {
     const id = ids.get(file),
-      source = await read(file)
+      source = (await read(file)).replaceAll('](https://dsh-focus.vercel.app/bundle/preview/', '](preview/')
     const contents = []
     let html = await marked.parse(source, { gfm: true })
     html = html

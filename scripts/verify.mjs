@@ -214,7 +214,7 @@ for (const [key, href] of Object.entries(designLinks)) {
   links++
 }
 for (const file of [...chapters.map((c) => c.file), 'AGENTS.md', 'examples/AGENTS.md']) {
-  const md = read(file)
+  const md = read(file).replaceAll('](https://dsh-focus.vercel.app/bundle/preview/', '](preview/')
   marked.walkTokens(marked.lexer(md), (t) => {
     if (!['link', 'image'].includes(t.type) || t.href.startsWith('https://')) return
     const [path, fragment] = t.href.split('#')

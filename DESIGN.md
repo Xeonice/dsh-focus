@@ -1,6 +1,6 @@
 # dsh Focus · 设计与实现快速规则
 
-正式版 2.3.2 适用于 dsh、管理后台及使用同一账户与项目体系的相关产品。统一使用黑白灰主色和桌面分栏，保留表示状态与风险的语义色。界面使用简体中文，技术标识保留原文。React 项目使用 `@dsh/focus`。
+正式版 2.3.3 适用于 dsh、管理后台及使用同一账户与项目体系的相关产品。统一使用黑白灰主色和桌面分栏，保留表示状态与风险的语义色。界面使用简体中文，技术标识保留原文。React 项目使用 `@dsh/focus`。
 
 设计评审从[图文规范](preview/spec.html#/design/introduce)进入。先看[设计价值观](preview/spec.html#/design/values)与[实践案例](preview/spec.html#/design/cases)，再对照[全局样式](preview/spec.html#/design/colors)、[设计模式](preview/spec.html#/design/overview)与[资源索引](preview/spec.html#/design/resources)。
 

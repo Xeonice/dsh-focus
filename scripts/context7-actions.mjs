@@ -25,7 +25,7 @@ function github(path, dispatch = false) {
 export async function verifyRun(
   { commit, changed },
   marker,
-  { request = github, pause = wait, maxPolls = 200, log = console.log } = {},
+  { request = github, pause = wait, maxPolls = 200, log = console.log, reuseReceipt = false } = {},
 ) {
   assert.match(commit, /^[a-f0-9]{40}$/)
   assert.match(marker, /^DSH_FOCUS_RELEASE_\d+_\d+_\d+_[a-f0-9]{16}$/)
@@ -40,14 +40,14 @@ export async function verifyRun(
     if (i) await pause(5000)
     const runs = await request('runs?head_sha=' + commit + '&branch=main&per_page=30')
     const run = runs.workflow_runs.find(
-      (r) => matches(r) && (changed ? r.event === 'push' : r.status !== 'completed'),
+      (r) => matches(r) && (changed ? r.event === 'push' : reuseReceipt || r.status !== 'completed'),
     )
     if (run) {
       id = run.id
       break
     }
   }
-  if (!id && !changed) {
+  if (!id && !changed && !reuseReceipt) {
     // A retry without a new Git ref generates no push event. Ask CI to check live state.
     const ack = await request('workflows/context7.yml/dispatches', true)
     id = ack.workflow_run_id
