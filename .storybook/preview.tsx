@@ -70,7 +70,10 @@ const preview: Preview = {
   initialGlobals: { theme: 'light' },
   parameters: {
     layout: 'fullscreen',
+    // Set both roots. Addon Docs and its embedded stories otherwise each default to English.
+    htmlLang: 'zh-CN',
     docs: {
+      lang: 'zh-CN',
       components: { a: DocLink, pre: DocPre },
       page: () => (
         <Suspense fallback={<div role="status">正在载入组件…</div>}>

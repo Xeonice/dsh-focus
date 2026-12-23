@@ -29,6 +29,10 @@ let browser
 // Storybook's own controls, wrappers, generated element IDs and focus position.
 function measure() {
   const root = document.querySelector('.g-main')
+  for (const element of root.querySelectorAll('h1, .fc-live [data-surface="example"]')) {
+    if (element.closest('[lang]')?.lang !== 'zh-CN')
+      throw Error('Docs and example content should inherit zh-CN for consistent font selection')
+  }
   const area = root.getBoundingClientRect()
   const syntax = [...root.querySelectorAll('pre code.g-syntax')].map((code) => {
     const pre = code.parentElement
