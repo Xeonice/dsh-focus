@@ -78,6 +78,7 @@ jobs:
       url: https://github.com/Xeonice/dsh-focus/releases/tag/v${{ needs.verify.outputs.version }}
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -105,6 +106,7 @@ jobs:
         if: steps.prepare.outputs.skip == 'false'
         id: reference
         env:
+          GH_TOKEN: ${{ github.token }}
           DOCS_DEPLOY_KEY: ${{ secrets.DOCS_DEPLOY_KEY }}
         run: |
           set -euo pipefail

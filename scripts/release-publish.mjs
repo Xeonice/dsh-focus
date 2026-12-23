@@ -27,17 +27,6 @@ function currentBranch() {
   ).split('\t')[0]
   assert.equal(main, process.env.GITHUB_SHA, 'The source branch advanced, stopping the older release')
 }
-async function publicRun(path, dispatch) {
-  assert(!dispatch, 'Only the docs repository can dispatch another index job')
-  const url = 'https://api.github.com/repos/' + repo + '/actions/' + path
-  for (let i = 0; i < 3; i++) {
-    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(20000) })
-    if (response.ok) return response.json()
-    if (response.status < 500 || i === 2)
-      throw Error('GitHub Actions lookup failed (' + response.status + ')')
-    await wait(4000)
-  }
-}
 
 export function checkRemoteAssets(assets, digests) {
   const names = Object.keys(digests)
@@ -55,7 +44,6 @@ async function publishDocs() {
   const publication = publish(contract, undefined, true)
   console.log(publication)
   const receipt = await verifyRun(publication, contract.marker, {
-    request: publicRun,
     reuseReceipt: true,
     pause: () => wait(10000),
     maxPolls: 90,

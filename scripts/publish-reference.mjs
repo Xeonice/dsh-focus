@@ -8,23 +8,14 @@ import { allowed, repo } from '../context7/ci/context7.mjs'
 const url = 'https://github.com/' + repo + '.git'
 const tagPattern = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 function checkTarget(useDeployKey) {
+  // GitHub-hosted runners share the unauthenticated API quota. Use the job's
+  // short-lived token for metadata, then strip it from the docs SSH process.
+  if (useDeployKey) assert(process.env.GH_TOKEN, 'Missing GitHub Actions token')
   const r = JSON.parse(
-    useDeployKey
-      ? execFileSync(
-          'curl',
-          [
-            '--fail',
-            '--silent',
-            '--show-error',
-            '--retry',
-            '2',
-            '--max-time',
-            '20',
-            'https://api.github.com/repos/' + repo,
-          ],
-          { encoding: 'utf8' },
-        )
-      : execFileSync('gh', ['api', '--hostname', 'github.com', 'repos/' + repo], { encoding: 'utf8' }),
+    execFileSync('gh', ['api', '--hostname', 'github.com', 'repos/' + repo], {
+      encoding: 'utf8',
+      timeout: 30000,
+    }),
   )
   if (
     r.id !== 1508804852 ||

@@ -130,6 +130,8 @@ test('release permissions stay outside PR validation and only one step receives 
     ['.release/*.zip', '.release/*.tgz', '.release/SHA256SUMS.txt'],
   )
   assert.match(publish, /github\.repository_id == '1508926881'.*github\.ref == 'refs\/heads\/main'/)
+  assert.match(publish, /actions: read/)
+  assert.match(publish, /id: reference\s+env:\s+GH_TOKEN: \$\{\{ github\.token \}\}\s+DOCS_DEPLOY_KEY:/)
   assert.match(publish, /environment:\s+name: publish/)
   assert.doesNotMatch(publish, /npm (?:ci|install)|npx /)
   assert.equal(yaml.match(/secrets\.DOCS_DEPLOY_KEY/g).length, 1)
