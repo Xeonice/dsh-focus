@@ -1,0 +1,47 @@
+.g-copy-code {
+  border: 1px solid var(--ah-border-default);
+  border-radius: var(--ah-radius);
+  background: var(--ah-bg-canvas);
+  min-width: 0;
+}
+.g-copy-code header,
+.rf-reference .ds-actions {
+  /* Keep the visually hidden copy status inside the reader's scroll container. */
+  position: relative;
+}
+.g-copy-code header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ah-space-4);
+  color: var(--ah-text-muted);
+  font: var(--ah-type-caption)/1.5 var(--ah-font-mono);
+  padding: 5px 10px 5px 16px;
+  border-bottom: 1px solid var(--ah-border-default);
+}
+.g-copy-code pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  font: var(--ah-type-meta)/1.72 var(--ah-font-mono);
+}
+.ds-manual-copy {
+  display: flex;
+  align-items: center;
+  gap: var(--ah-space-8);
+  width: 100%;
+  grid-column: 1/-1;
+}
+.ds-manual-copy textarea {
+  width: 100%;
+  min-width: 0;
+  grid-column: 1 / -1;
+  color: var(--ah-text-primary);
+  background: var(--ah-bg-canvas);
+  border: 1px solid var(--ah-field-border);
+  border-radius: var(--ah-radius-item);
+  padding: var(--ah-space-8);
+  font: var(--ah-type-meta)/1.5 var(--ah-font-mono);
+}

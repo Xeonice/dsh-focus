@@ -1,0 +1,25 @@
+// Storybook, the packaged index and the TSX checks share one serializer.
+// Insert literal values only. User-supplied strings must never become TSX syntax.
+type Arg = string | number | boolean
+export type Recipe = { template: string; values: Record<string, Arg> }
+
+export function exampleCode(recipe: Recipe, args: Record<string, unknown> = {}) {
+  return recipe.template.replace(/(?:\{(FOCUS_ARG_\w+)\}|\b(FOCUS_ARG_\w+)\b)/g, (_match, braces, plain) => {
+    const name = (braces ?? plain).slice('FOCUS_ARG_'.length)
+    const original = recipe.values[name]
+    const value = typeof args[name] === typeof original ? args[name] : original
+    const encoded = JSON.stringify(value)
+      .replaceAll('<', '\\u003c')
+      .replaceAll('>', '\\u003e')
+      .replaceAll('&', '\\u0026')
+    if (!braces) return encoded
+    if (name === 'children') {
+      return typeof value === 'string' && value && value.trim() === value && !/[<>{}&\r\n\t]/.test(value)
+        ? value
+        : '{' + encoded + '}'
+    }
+    // Literal JSX quoted attribute syntax is safe for short, ordinary strings.
+    if (typeof value === 'string' && !/["\\<>&\n\r\t]/.test(value)) return encoded
+    return '{' + encoded + '}'
+  })
+}

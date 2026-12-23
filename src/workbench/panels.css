@@ -1,0 +1,295 @@
+/* The page sets the reading width. Focus owns backdrop, focus and scrolling. */
+.workspace-dialog {
+  width: min(516px, calc(100vw - 32px));
+}
+.confirmation {
+  width: 100%;
+  display: grid;
+  gap: 14px;
+}
+.confirmation p {
+  font-size: 14px;
+}
+.fields,
+.detail,
+.field,
+.fields label {
+  display: grid;
+  min-width: 0;
+}
+.fields {
+  gap: 18px;
+}
+.fields label,
+.field {
+  gap: 7px;
+  color: var(--ah-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  align-content: start;
+}
+input,
+select,
+textarea {
+  color: var(--ah-text-primary);
+  border-radius: var(--ah-control-radius);
+  font-size: 14px;
+  font-weight: 400;
+  width: 100%;
+  outline: 0;
+  min-width: 0;
+}
+.fields input,
+.field input,
+.fields select,
+.fields textarea,
+.field textarea,
+.search-field {
+  border: 1px solid var(--ah-border-field);
+  padding: 8px 11px;
+  background: var(--ah-bg-surface);
+  box-shadow: var(--ah-shadow);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--ah-text-muted);
+  opacity: 1;
+}
+.fields input,
+.field input,
+.fields select {
+  height: 38px;
+}
+.fields select {
+  cursor: pointer;
+  appearance: none;
+  padding-right: 30px;
+  text-overflow: ellipsis;
+  background-image:
+    linear-gradient(45deg, transparent 48%, var(--ah-text-secondary) 51% 66%, transparent 68%),
+    linear-gradient(-45deg, transparent 48%, var(--ah-text-secondary) 51% 66%, transparent 68%);
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  background-position:
+    right 16px center,
+    right 11px center;
+}
+.fields textarea,
+.field textarea {
+  resize: vertical;
+  min-height: 72px;
+  max-height: 220px;
+  line-height: 1.65;
+  padding: 11px 12px;
+}
+.fields :is(input, textarea, select):focus,
+.field :is(input, textarea):focus,
+.search-field:focus-within {
+  border-color: var(--ah-text-primary);
+  box-shadow: 0 0 0 3px var(--ah-bg-selected);
+}
+.fields :is(input, textarea, select):focus-visible,
+.field :is(input, textarea):focus-visible,
+.search-field:has(:focus-visible) {
+  outline: 2px solid var(--ah-focus-ring);
+  outline-offset: 2px;
+  box-shadow: none;
+  border-color: var(--ah-border-default);
+}
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ah-text-muted);
+  border-radius: var(--ah-control-radius);
+  padding: 0 11px;
+  height: var(--ws-h, var(--ah-h));
+  width: min(360px, 100%);
+}
+.search-field .ah-field {
+  flex: 1;
+  min-width: 0;
+}
+.search-field input.ah-control {
+  border: 0;
+  outline: none;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  height: 100%;
+}
+.detail {
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.detail p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ah-text-secondary);
+  overflow-wrap: anywhere;
+}
+.split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+dt,
+.code-header {
+  font-size: 13px;
+  color: var(--ah-text-muted);
+}
+dd {
+  font-weight: 480;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+h4 {
+  font-weight: 590;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.timeline div {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  position: relative;
+  color: var(--ah-text-secondary);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.timeline [data-ah-icon] {
+  color: var(--ah-success);
+  margin-top: 3px;
+}
+.timeline div:last-child [data-ah-icon] {
+  color: var(--ah-text-muted);
+}
+.timeline div + div:before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 7.5px;
+  height: 14px;
+  border-left: 1px solid var(--ah-border-control);
+}
+.approval {
+  border: 1px solid var(--ah-border-default);
+  border-radius: var(--ah-radius);
+  overflow: hidden;
+  background: var(--ah-bg-surface);
+  min-width: 0;
+}
+.approval-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.approval .approval-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ah-border-subtle);
+}
+.approval-head svg {
+  color: var(--ah-agent-waiting-fg);
+}
+.approval-head .prod {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.approval-head h4 {
+  overflow-wrap: anywhere;
+}
+.approval p {
+  font-size: 13px;
+  padding: 13px 16px;
+}
+.code-header {
+  padding: 12px 16px 9px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+pre {
+  background: var(--ah-bg-canvas);
+  color: var(--ah-text-primary);
+  font-size: 12.5px;
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  padding: 14px 16px;
+  border: 1px solid var(--ah-border-default);
+  border-radius: var(--ah-control-radius);
+  min-width: 0;
+}
+.approval pre {
+  border: 0;
+  border-radius: 0;
+}
+.diff {
+  padding: 9px 0;
+}
+.diff span {
+  display: block;
+  padding-inline: 14px;
+}
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  max-width: calc(100% - 48px);
+  padding: 12px 12px 12px 16px;
+  z-index: var(--ah-layer-toast);
+  border-radius: 10px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  box-shadow: var(--ah-floating);
+  background: var(--ah-bg-elevated);
+  animation: enter 0.18s ease-out;
+}
+.toast > [data-ah-icon] {
+  color: var(--ah-success);
+}
+.toast button {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-content: center;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(5px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(40px);
+  }
+}
+
+/* Noninteractive reference rendering for open native dialogs. */
+.workspace-dialog[open]:not(:modal) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ah-layer-dialog);
+  box-shadow:
+    var(--ah-popup),
+    0 0 0 100vmax var(--ah-mask);
+  animation: none;
+}

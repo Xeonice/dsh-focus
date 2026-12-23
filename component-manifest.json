@@ -1,0 +1,6453 @@
+{
+  "name": "@dsh/focus",
+  "version": "2.3.2",
+  "themeAttribute": "data-theme",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "stylesheet": "@dsh/focus/focus.css",
+  "definition": {
+    "react": "可从 @dsh/focus 导入",
+    "pattern": "工作台提供可交互的页面实例，业务逻辑由项目接入",
+    "contract": "扩展场景的设计约定，未交付对应组件或完整页面"
+  },
+  "components": [
+    {
+      "name": "Button",
+      "title": "按钮",
+      "category": "操作",
+      "kind": "react",
+      "scene": "home",
+      "purpose": "触发当前区域最重要的动作。",
+      "anatomy": [
+        "图标（可选）",
+        "动词与对象",
+        "进度反馈"
+      ],
+      "states": [
+        "默认",
+        "悬停",
+        "焦点",
+        "按下",
+        "加载",
+        "不可用"
+      ],
+      "keyboard": "Tab 聚焦，Enter 或空格触发。提交中保留名称、宽度与焦点，拦截重复点击。",
+      "guidance": "同一操作区只保留一个主操作。执行前写清后果，让用户知道下一步打开审查还是实际执行。",
+      "avoid": "避免把“拒绝”和“批准”都做成实心按钮。弹窗里的危险操作也不能只写“确定”。",
+      "props": [
+        [
+          "variant",
+          "primary / secondary / quiet / danger",
+          "默认 secondary。危险态用于不可逆操作的最后一步"
+        ],
+        [
+          "size",
+          "md / sm",
+          "常规 36px，紧凑 30px"
+        ],
+        [
+          "loading",
+          "boolean",
+          "原文仍作为无障碍名称，使用 aria-busy"
+        ],
+        [
+          "type",
+          "button / submit / reset",
+          "默认 button。提交表单要显式声明 submit"
+        ]
+      ],
+      "example": "<Button variant=\"primary\" onClick={openReview}>审查请求</Button>",
+      "tokens": [
+        "--ah-h",
+        "--ah-button-sm",
+        "--ah-button-gap",
+        "--ah-button-radius",
+        "--ah-button-px",
+        "--ah-button-bg",
+        "--ah-button-fg",
+        "--ah-button-hover",
+        "--ah-button-pressed",
+        "--ah-focus-ring"
+      ],
+      "ant": "Button"
+    },
+    {
+      "name": "IconButton",
+      "title": "图标按钮",
+      "category": "操作",
+      "kind": "react",
+      "scene": "home",
+      "purpose": "为高频、有通用图形含义的操作节省空间。",
+      "anatomy": [
+        "操作图标",
+        "可读名称",
+        "悬停提示"
+      ],
+      "states": [
+        "默认",
+        "悬停",
+        "焦点",
+        "按下",
+        "切换",
+        "不可用"
+      ],
+      "keyboard": "继承 Button。开关操作用 aria-pressed 表达是否启用，固定可读名称。",
+      "guidance": "使用 16px 或 18px 线性图标，给出精确动作和目标。重复的更多菜单应包含所在行的对象名。",
+      "avoid": "删除、批准、发布等高风险动作不能只用图标。",
+      "props": [
+        [
+          "label",
+          "string",
+          "必填，同时提供无障碍名称与默认 title"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "单个装饰图标"
+        ],
+        [
+          "aria-pressed",
+          "boolean",
+          "仅用于可保持的切换状态"
+        ]
+      ],
+      "example": "<IconButton label=\"关闭详情\" onClick={onClose}>{closeIcon}</IconButton>",
+      "tokens": [
+        "--ah-h",
+        "--ah-button-sm",
+        "--ah-button-radius",
+        "--ah-text-secondary",
+        "--ah-bg-hover",
+        "--ah-focus-ring"
+      ]
+    },
+    {
+      "name": "Field",
+      "title": "文本输入",
+      "category": "输入",
+      "kind": "react",
+      "scene": "new",
+      "purpose": "输入单行名称、目标值、分支或预算，保留可见标签。",
+      "anatomy": [
+        "标签与必填标记",
+        "输入区",
+        "帮助文本",
+        "错误信息"
+      ],
+      "states": [
+        "空值",
+        "输入",
+        "聚焦",
+        "已填",
+        "错误",
+        "只读",
+        "禁用"
+      ],
+      "keyboard": "标签指向输入框。错误与提示通过 aria-describedby 关联。Enter 仅在表单约定允许时提交。",
+      "guidance": "提示先说明格式，错误指出哪个值不对和如何恢复。标识符保留大小写，拒绝提交时保留草稿。",
+      "avoid": "不将占位符当标签，不在输入法组字阶段抢先报错。",
+      "props": [
+        [
+          "label",
+          "string",
+          "可见标签，必填"
+        ],
+        [
+          "hint",
+          "ReactNode",
+          "长期有效的帮助信息"
+        ],
+        [
+          "error",
+          "string",
+          "错误时添加 aria-invalid 并关联错误文本"
+        ],
+        [
+          "readOnly / disabled",
+          "boolean",
+          "只读可复制，禁用说明条件"
+        ],
+        [
+          "hideLabel",
+          "boolean",
+          "有外部可见提示时仍保留读屏名称"
+        ]
+      ],
+      "example": "<Field label=\"路由名称\" hint=\"使用小写字母、数字和短横线\" required />",
+      "tokens": [
+        "--ah-field-h",
+        "--ah-field-radius",
+        "--ah-field-border",
+        "--ah-field-invalid",
+        "--ah-text-muted",
+        "--ah-focus-ring"
+      ],
+      "ant": "Input",
+      "aliases": [
+        "Input",
+        "输入框"
+      ]
+    },
+    {
+      "name": "SelectField",
+      "title": "单选下拉框",
+      "category": "输入",
+      "kind": "react",
+      "scene": "add",
+      "purpose": "从一组已知选项中选择一个值，节约纵向空间。",
+      "anatomy": [
+        "标签",
+        "当前值",
+        "选项列表",
+        "说明"
+      ],
+      "states": [
+        "未选",
+        "已选",
+        "展开",
+        "错误",
+        "不可用"
+      ],
+      "keyboard": "使用原生 select。Tab 聚焦，方向键或首字母定位，展开时 Esc 取消。",
+      "guidance": "用 option 的 value 存储稳定 ID，文本展示使用者能识别的名称。较长集合改用可搜索的选择器。",
+      "avoid": "不要将“查看详情”混入选项，不在变更选项时直接提交生产变更。",
+      "props": [
+        [
+          "label",
+          "string",
+          "必填"
+        ],
+        [
+          "children",
+          "option / optgroup",
+          "选项保持顺序稳定"
+        ],
+        [
+          "value / onChange",
+          "原生 select 属性",
+          "受控单选，不接收 multiple"
+        ],
+        [
+          "error",
+          "string",
+          "错误提示"
+        ]
+      ],
+      "example": "<SelectField label=\"范围\" defaultValue=\"read\"><option value=\"read\">只读</option></SelectField>",
+      "tokens": [
+        "--ah-field-h",
+        "--ah-field-radius",
+        "--ah-field-border",
+        "--ah-field-invalid",
+        "--ah-focus-ring"
+      ],
+      "ant": "Select",
+      "aliases": [
+        "Select",
+        "选择器"
+      ]
+    },
+    {
+      "name": "Checkbox",
+      "title": "复选框",
+      "category": "输入",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "选择独立项目，或用半选态汇总列表选择范围。",
+      "anatomy": [
+        "勾选框",
+        "项目名",
+        "范围说明"
+      ],
+      "states": [
+        "未选",
+        "已选",
+        "半选",
+        "焦点",
+        "不可用"
+      ],
+      "keyboard": "Tab 在选项间移动，空格切换。原生 indeterminate 和 mixed 一致更新。",
+      "guidance": "父项反映可选子项的真实状态。半选点击默认补全当前范围，并在批量操作栏写明选中数。",
+      "avoid": "翻页、筛选或权限变化后不能静默扩大已选范围。",
+      "props": [
+        [
+          "label",
+          "string",
+          "选项或范围名"
+        ],
+        [
+          "mixed",
+          "boolean",
+          "受控半选，父级按子项汇总"
+        ],
+        [
+          "checked / onChange",
+          "原生 checkbox 属性",
+          "使用 target.checked 获取值"
+        ]
+      ],
+      "example": "<Checkbox label=\"选择当前页\" checked={all} mixed={some && !all} onChange={togglePage}/>",
+      "tokens": [
+        "--ah-control-checked",
+        "--ah-control-check",
+        "--ah-field-border",
+        "--ah-bg-surface",
+        "--ah-focus-ring"
+      ],
+      "ant": "Checkbox"
+    },
+    {
+      "name": "Switch",
+      "title": "开关",
+      "category": "输入",
+      "kind": "react",
+      "scene": "usage",
+      "purpose": "立即切换一个可逆、低风险的二元偏好。",
+      "anatomy": [
+        "稳定名称",
+        "轨道",
+        "滑块"
+      ],
+      "states": [
+        "关闭",
+        "打开",
+        "焦点",
+        "不可用"
+      ],
+      "keyboard": "Tab 聚焦，空格切换。使用原生 checkbox 和 switch 角色。",
+      "guidance": "本地偏好可以立即生效。若写入失败，恢复旧值并在原处说明影响。",
+      "avoid": "权限授予、生产发布、删除记录等需要明确提交的流程禁用自动生效开关。",
+      "props": [
+        [
+          "label",
+          "string",
+          "状态改变时名称保持不变"
+        ],
+        [
+          "checked / onChange",
+          "原生 checkbox 属性",
+          "受控布尔值"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "不可用时在附近说明原因"
+        ]
+      ],
+      "example": "<Switch label=\"启用单键快捷键\" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/>",
+      "tokens": [
+        "--ah-control-checked",
+        "--ah-control-check",
+        "--ah-bg-subtle",
+        "--ah-text-secondary",
+        "--ah-radius-pill",
+        "--ah-focus-ring"
+      ],
+      "ant": "Switch"
+    },
+    {
+      "name": "SegmentedControl",
+      "title": "分段选择",
+      "category": "导航",
+      "kind": "react",
+      "scene": "admin",
+      "purpose": "用紧邻的少量互斥选项切换周期或展示粒度。",
+      "anatomy": [
+        "同一组名称",
+        "选项",
+        "当前位置"
+      ],
+      "states": [
+        "默认",
+        "悬停",
+        "焦点",
+        "选中",
+        "不可用"
+      ],
+      "keyboard": "一个单选组，Tab 进出，方向键切换。所有选项始终可见。",
+      "guidance": "建议 2–5 项。切换时间范围同步更新曲线、时间刻度和摘要的统计说明。",
+      "avoid": "不要用它承载无关命令或跳转到不同页面。",
+      "props": [
+        [
+          "label",
+          "string",
+          "单选组无障碍名称"
+        ],
+        [
+          "options",
+          "Option[]",
+          "含 value、label 和可选 disabled"
+        ],
+        [
+          "value / onChange",
+          "string / (value) => void",
+          "受控，一次只选一项"
+        ]
+      ],
+      "example": "<SegmentedControl label=\"观察窗口\" value={range} onChange={setRange} options={periods} />",
+      "tokens": [
+        "--ah-tab-bg",
+        "--ah-tab-current",
+        "--ah-accent-fg",
+        "--ah-text-primary",
+        "--ah-text-secondary",
+        "--ah-focus-ring"
+      ],
+      "ant": "Segmented",
+      "aliases": [
+        "Segmented",
+        "分段控制器"
+      ]
+    },
+    {
+      "name": "Tabs",
+      "title": "页签",
+      "category": "导航",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "同一对象的互斥内容视图，如变更、日志和产物。",
+      "anatomy": [
+        "页签组",
+        "激活页签",
+        "内容面板"
+      ],
+      "states": [
+        "未选",
+        "选中",
+        "键盘焦点",
+        "禁用"
+      ],
+      "keyboard": "Tab 进入当前页签，左右方向键自动激活相邻可用项，Home、End 跳转首尾。Tab 后进入面板。",
+      "guidance": "仅对本地、低延迟且切换没有副作用的内容使用自动激活。保留各页签的局部输入。",
+      "avoid": "不要让选中态依赖 URL 文案匹配。不要在聚焦时发起耗时操作。",
+      "props": [
+        [
+          "label",
+          "string",
+          "页签组名称"
+        ],
+        [
+          "items",
+          "{ value, label, content, disabled? }[]",
+          "稳定且唯一的 value，面板保持挂载"
+        ],
+        [
+          "value / onChange",
+          "string / (value) => void",
+          "由父级控制"
+        ],
+        [
+          "heading",
+          "ReactNode",
+          "与页签并列的可见分区标题"
+        ]
+      ],
+      "example": "<Tabs label=\"执行产物\" items={panels} value={tab} onChange={setTab}/>",
+      "tokens": [
+        "--ah-tab-bg",
+        "--ah-tab-current",
+        "--ah-accent-fg",
+        "--ah-field-radius",
+        "--ah-text-primary",
+        "--ah-text-secondary",
+        "--ah-focus-ring"
+      ],
+      "ant": "Tabs"
+    },
+    {
+      "name": "Queue",
+      "title": "对象队列",
+      "category": "导航",
+      "kind": "react",
+      "scene": "home",
+      "purpose": "保留任务或资源列表，在当前上下文中连续检查对象。",
+      "anatomy": [
+        "项目图标",
+        "标题与项目名",
+        "时间或指标",
+        "状态与选中背景"
+      ],
+      "states": [
+        "默认",
+        "悬停",
+        "聚焦",
+        "选中",
+        "不可用"
+      ],
+      "keyboard": "Tab 移动焦点，上下方向键切换选择，Home、End 定位首尾。选中按钮使用 aria-pressed。",
+      "guidance": "选中时用灰底和起始侧短竖线标记整行，详情面板同步对象、操作和权限。显示对应状态名或用可见分组标题说明状态。 每行必填 id、title、subtitle 和 status。",
+      "avoid": "禁止选中行已切换、右侧仍保留上一对象的提交操作。窄屏保留对象名和状态。",
+      "props": [
+        [
+          "items",
+          "QueueItemData[]",
+          "id、title、subtitle、status 必填，meta、icon、tone、disabled 可选"
+        ],
+        [
+          "label",
+          "string",
+          "说明选择的对象集合"
+        ],
+        [
+          "value / onChange",
+          "string / (id) => void",
+          "选中项使用稳定的业务 ID"
+        ],
+        [
+          "groups",
+          "{id, heading}[]",
+          "按组标题组织条目，items 的 group 与组 id 对应"
+        ],
+        [
+          "statusPlacement",
+          "inline / end / group",
+          "分组已表达状态时仍保留读屏名称"
+        ],
+        [
+          "controls / shortcuts",
+          "string / boolean",
+          "关联详情区，可选 J、K 定位"
+        ]
+      ],
+      "example": "<Queue label=\"任务队列\" items={runs} value={id} onChange={setId}/>",
+      "tokens": [
+        "--ah-queue-px",
+        "--ah-queue-py",
+        "--ah-queue-radius",
+        "--ah-queue-selected-bg",
+        "--ah-queue-selected-fg",
+        "--ah-queue-selected-shadow",
+        "--ah-queue-active-bar",
+        "--ah-accent-mark",
+        "--ah-queue-icon",
+        "--ah-focus-inverse"
+      ],
+      "aliases": [
+        "任务队列",
+        "待审批任务队列",
+        "待审批任务",
+        "资源列表"
+      ]
+    },
+    {
+      "name": "SplitView",
+      "title": "队列与检查面板",
+      "category": "布局",
+      "kind": "react",
+      "scene": "home",
+      "purpose": "首页将一组对象与单个对象的检查面板并置。",
+      "anatomy": [
+        "队列列",
+        "检查面板",
+        "上下文动作"
+      ],
+      "states": [
+        "并排",
+        "上下堆叠",
+        "内容过长",
+        "无选中项"
+      ],
+      "keyboard": "DOM 顺序先队列后面板。选中不抢焦点，进入独立页面才将焦点移至标题。",
+      "guidance": "嵌入组件以容器 890px 为堆叠阈值。完整首页按视口 950px 调整，给收起的导航轨留 60px。",
+      "avoid": "不要嵌套第二个同尺寸检查面板。只有一个对象时省略无意义的队列。",
+      "props": [
+        [
+          "queue",
+          "ReactNode",
+          "一般传入 Queue 及筛选控件"
+        ],
+        [
+          "label",
+          "string",
+          "检查区域的无障碍名称"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "同一对象的摘要、证据和下一步"
+        ],
+        [
+          "panelId",
+          "string",
+          "与 Queue 的 controls 对应"
+        ]
+      ],
+      "example": "<SplitView queue={queue} label=\"任务详情\">\n  <h2>{current.title}</h2>\n  <p>{current.summary}</p>\n</SplitView>",
+      "tokens": [
+        "--ah-split-queue-width",
+        "--ah-panel-inset",
+        "--ah-panel-bg",
+        "--ah-panel-radius",
+        "--ah-split-panel-px",
+        "--ah-split-panel-py",
+        "--ah-panel-shadow"
+      ],
+      "aliases": [
+        "任务队列",
+        "待审批任务队列",
+        "待审批任务",
+        "桌面分栏",
+        "主从布局"
+      ]
+    },
+    {
+      "name": "Status",
+      "title": "状态标识",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "结合短标签与状态点表达当前事实。",
+      "anatomy": [
+        "颜色信号",
+        "文字标签"
+      ],
+      "states": [
+        "中性",
+        "执行",
+        "等待",
+        "成功",
+        "失败"
+      ],
+      "keyboard": "状态本身不进 Tab 序列。仅在重要变化时由外层状态区播报，流式时长不逐秒播报。",
+      "guidance": "只允许两组参数。运行传 status，可选 label。自定义状态必须同时传 label 和 tone，不能同时传 status 和 tone。待执行和待验收使用等待语义。",
+      "avoid": "不要仅凭颜色区分。审批通过和任务成功必须有不同的文字。",
+      "props": [
+        [
+          "status",
+          "RunStatus",
+          "十种运行状态之一"
+        ],
+        [
+          "label",
+          "string",
+          "覆盖显示文字。自定义状态时必填"
+        ],
+        [
+          "tone",
+          "neutral / active / waiting / positive / negative",
+          "与 status 互斥"
+        ]
+      ],
+      "example": "<>\n  <Status status=\"waiting_approval\" />\n  <Status label=\"降级\" tone=\"waiting\" />\n</>",
+      "tokens": [
+        "--ah-text-primary",
+        "--ah-text-faint",
+        "--ah-agent-executing-fg",
+        "--ah-agent-waiting-fg",
+        "--ah-good-dot",
+        "--ah-error"
+      ]
+    },
+    {
+      "name": "Notice",
+      "title": "行内提示",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "admin",
+      "purpose": "就近解释系统事件对当前对象的影响，并给出处理动作。",
+      "anatomy": [
+        "语义图标",
+        "具体结论",
+        "影响说明",
+        "动作（可选）"
+      ],
+      "states": [
+        "信息",
+        "警告",
+        "成功",
+        "错误"
+      ],
+      "keyboard": "静态提示默认不播报。动态反馈用 polite，只有必须立刻处理的错误用 assertive。",
+      "guidance": "状态变化保留到原因消失。需要行动时提供可理解的入口，如查看分流事件。",
+      "avoid": "避免同一事件同时触发弹窗、Toast 和行内警告。",
+      "props": [
+        [
+          "title",
+          "string",
+          "明确的结论"
+        ],
+        [
+          "tone",
+          "info / warning / success / error",
+          "默认 info"
+        ],
+        [
+          "action",
+          "ReactNode",
+          "一个相关动作"
+        ],
+        [
+          "live",
+          "off / polite / assertive",
+          "默认 off"
+        ]
+      ],
+      "example": "<Notice tone=\"warning\" title=\"已自动分流\">备用集群正在承接 35% 的请求。</Notice>",
+      "tokens": [
+        "--ah-info-ink",
+        "--ah-bg-tint",
+        "--ah-warn",
+        "--ah-bg-warn",
+        "--ah-negative-ink",
+        "--ah-bg-error",
+        "--ah-positive-ink",
+        "--ah-bg-positive"
+      ],
+      "ant": "Alert",
+      "aliases": [
+        "Alert",
+        "警告提示"
+      ]
+    },
+    {
+      "name": "EmptyState",
+      "title": "空状态",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "区分尚无数据、无搜索结果和权限范围为空。",
+      "anatomy": [
+        "图标（可选）",
+        "结论",
+        "原因",
+        "恢复动作"
+      ],
+      "states": [
+        "初次使用",
+        "无结果",
+        "无权限",
+        "资源失效"
+      ],
+      "keyboard": "组内仅动作进入 Tab 顺序。动态搜索用独立状态区播报结果数，焦点留在搜索框。",
+      "guidance": "按原因提供新建、清除筛选或返回列表。无权限时避免泄漏对象是否存在。",
+      "avoid": "查询失败要展示错误和重试，不能显示为零条结果。",
+      "props": [
+        [
+          "title",
+          "string",
+          "结论"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "原因或下一步"
+        ],
+        [
+          "icon / action",
+          "ReactNode",
+          "装饰图标和可执行动作"
+        ]
+      ],
+      "example": "<EmptyState title=\"没有符合条件的任务\" action={clearButton}>试试其他项目或清除筛选。</EmptyState>",
+      "tokens": [
+        "--ah-text-primary",
+        "--ah-text-secondary",
+        "--ah-bg-subtle",
+        "--ah-radius"
+      ],
+      "ant": "Empty",
+      "aliases": [
+        "Empty",
+        "空状态"
+      ]
+    },
+    {
+      "name": "Skeleton",
+      "title": "加载占位",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "routes",
+      "purpose": "在首次读取期间，按即将出现的内容形状预留空间。",
+      "anatomy": [
+        "不可交互占位行",
+        "单次加载提示"
+      ],
+      "states": [
+        "加载",
+        "降低动效",
+        "完成后移除"
+      ],
+      "keyboard": "占位行对读屏隐藏，只播报一次加载提示。父区域标记 aria-busy，加载完清除。",
+      "guidance": "已有数据刷新时保留旧值，并注明更新中或更新时间。闪动不超过三个周期。",
+      "avoid": "不将占位条展示为真实数字。不让骨架持续遮盖错误或空状态。",
+      "props": [
+        [
+          "rows",
+          "number",
+          "默认 3，最多 12"
+        ],
+        [
+          "label",
+          "string",
+          "向读屏说明正在加载的对象"
+        ]
+      ],
+      "example": "<Skeleton rows={4} label=\"正在加载路由\" />",
+      "tokens": [
+        "--ah-bg-subtle",
+        "--ah-border-default"
+      ],
+      "ant": "Skeleton"
+    },
+    {
+      "name": "Dialog",
+      "title": "确认对话框",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "approvals",
+      "purpose": "中断当前操作，要求用户确认一个已知后果的选择。",
+      "anatomy": [
+        "标题",
+        "结果说明",
+        "风险证据",
+        "取消与提交"
+      ],
+      "states": [
+        "打开",
+        "聚焦",
+        "提交中",
+        "失败",
+        "关闭并归还焦点"
+      ],
+      "keyboard": "原生模态对话框。默认焦点给标题，可指定初始焦点。Esc 退出，关闭归还触发器。提交中暂时禁止关闭且必须有超时恢复。",
+      "guidance": "标题包含动词和对象。将当前环境、变更影响及不可撤销性留在最终操作附近。点击蒙层、关闭按钮与取消都请求 onClose，不提交。按下与松开都在蒙层才触发，提交中锁定退出。",
+      "avoid": "不能默认聚焦高危提交，不能用 Enter 绕过二次确认。复杂审批放在独立页面。",
+      "props": [
+        [
+          "open / onClose",
+          "boolean / () => void",
+          "受控，关闭回调需更新 open"
+        ],
+        [
+          "title / description",
+          "string",
+          "标题必填，说明用于关联读屏"
+        ],
+        [
+          "footer",
+          "ReactNode",
+          "放置取消和明确的提交动作"
+        ],
+        [
+          "initialFocus / busy",
+          "RefObject / boolean",
+          "安全默认焦点和有限的提交锁"
+        ],
+        [
+          "placement",
+          "'center' | 'start' | 'end'",
+          "默认居中。侧栏优先使用 Drawer。"
+        ],
+        [
+          "dismissOnBackdrop",
+          "boolean",
+          "默认 true，点击蒙层请求关闭。设为 false 时保留关闭按钮和 Esc。"
+        ],
+        [
+          "customHeader",
+          "boolean",
+          "自行提供可见标题内容时保留弹窗的可访问名称"
+        ]
+      ],
+      "example": "<Dialog open={open} onClose={close} title=\"中止本次运行？\" footer={actions}>已写入的变更不会自动撤回。</Dialog>",
+      "tokens": [
+        "--ah-mask",
+        "--ah-bg-elevated",
+        "--ah-popup",
+        "--ah-radius-detail",
+        "--ah-motion-panel"
+      ],
+      "ant": "Modal",
+      "aliases": [
+        "Modal",
+        "对话框"
+      ]
+    },
+    {
+      "name": "DataTable",
+      "title": "数据表",
+      "category": "数据",
+      "kind": "react",
+      "scene": "routes",
+      "purpose": "对同类型对象逐行扫描、对齐数值和比较差异。",
+      "anatomy": [
+        "可见标题",
+        "列头及排序",
+        "行标题",
+        "数据与动作"
+      ],
+      "states": [
+        "默认",
+        "悬停",
+        "排序",
+        "空数据",
+        "横向滚动"
+      ],
+      "keyboard": "表格保留原生行列关系。可排序列使用按钮并在表头设置 aria-sort。可滚动区域可聚焦。",
+      "guidance": "数值右对齐并写单位。用业务 ID 做 rowKey。onSort 只通知排序方向，调用方必须传回已排序的数据与 sort。",
+      "avoid": "不要将整个表格伪装成栅格控件。禁止用数组下标作可变列表的键。",
+      "props": [
+        [
+          "caption",
+          "string",
+          "表格用途与范围"
+        ],
+        [
+          "rows / rowKey",
+          "T[] / (row) => string",
+          "过滤、排序之后的记录与稳定的 ID"
+        ],
+        [
+          "columns",
+          "Column<T>[]",
+          "key、label、cell 必填，align、rowHeader、sortable、width 可选。表格行高随内容增长。"
+        ],
+        [
+          "sort / onSort",
+          "SortOrder / (order) => void",
+          "受控排序，由调用方完成排序"
+        ],
+        [
+          "empty",
+          "ReactNode",
+          "可选空状态"
+        ],
+        [
+          "hideCaption",
+          "boolean",
+          "相邻标题已明确时保留读屏表名"
+        ],
+        [
+          "responsive",
+          "boolean",
+          "小于等于 610px 时，静态表头转为逐项标签，可排序表格保留列头"
+        ]
+      ],
+      "example": "<DataTable caption=\"生效路由\" columns={columns} rows={sorted} rowKey={r=>r.id} sort={sort} onSort={setSort}/>",
+      "tokens": [
+        "--ah-type-meta",
+        "--ah-bg-surface",
+        "--ah-bg-hover",
+        "--ah-border-default",
+        "--ah-text-secondary",
+        "--ah-target-min"
+      ],
+      "ant": "Table",
+      "aliases": [
+        "Table",
+        "表格"
+      ]
+    },
+    {
+      "name": "CodeDiff",
+      "title": "代码差异",
+      "category": "数据",
+      "kind": "react",
+      "scene": "changes",
+      "purpose": "为审批、执行产物和审计提供可追溯的前后对照。",
+      "anatomy": [
+        "文件或资源名",
+        "增删符号",
+        "可换行代码",
+        "上下文"
+      ],
+      "states": [
+        "上下文",
+        "新增",
+        "删除",
+        "长行折行"
+      ],
+      "keyboard": "代码可选择，符号有文字等价信息，不依赖红绿识别。控件不会对插入的文本进行 HTML 解释。",
+      "guidance": "使用已脱敏的文本。调用方提供有序行，保留空格和上下文。大型差异另提供原文件和检索。 普通行使用正文色与主表面，终端亮字只用于深色终端。",
+      "avoid": "不要在省略号、脱敏前的源字符串或截断的 SQL 上直接批准。",
+      "props": [
+        [
+          "label",
+          "string",
+          "文件路径或比较版本"
+        ],
+        [
+          "lines",
+          "DiffLine[]",
+          "每行 kind 为 add、remove、context，text 为完整脱敏文本"
+        ],
+        [
+          "actions / lineNumbers",
+          "ReactNode / boolean",
+          "文件级操作与可选行号"
+        ]
+      ],
+      "example": "<CodeDiff label=\"主集群权重\" lines={[{kind:\"remove\",text:\"65%\"},{kind:\"add\",text:\"75%\"}]}/>",
+      "tokens": [
+        "--ah-font-mono",
+        "--ah-text-primary",
+        "--ah-bg-surface",
+        "--ah-diff-add",
+        "--ah-diff-remove",
+        "--ah-positive-ink",
+        "--ah-negative-ink"
+      ]
+    },
+    {
+      "name": "Theme",
+      "title": "主题容器",
+      "category": "基础",
+      "kind": "react",
+      "scene": "admin",
+      "purpose": "让同一组件树使用一套明确的浅色或深色语义值。",
+      "anatomy": [
+        "主题边界",
+        "语义变量",
+        "子组件"
+      ],
+      "states": [
+        "浅色",
+        "深色",
+        "局部嵌套"
+      ],
+      "keyboard": "切换不重置焦点、筛选、队列选择或未提交表单。尊重系统高对比与减少动态效果偏好。",
+      "guidance": "在应用根节点设 data-theme，弹层放在同一个主题边界内。组件预览可嵌套 Theme。",
+      "avoid": "不要以项目、租户或后台身份改变全局主色。",
+      "props": [
+        [
+          "mode",
+          "light / dark",
+          "由上层把系统偏好解析为实际主题"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "随主题更新的内容"
+        ]
+      ],
+      "example": "<Theme mode=\"dark\"><p>项目与任务</p></Theme>",
+      "tokens": [
+        "--ah-bg-canvas",
+        "--ah-bg-surface",
+        "--ah-text-primary",
+        "--ah-font-sans"
+      ]
+    },
+    {
+      "name": "DshMark",
+      "title": "品牌标记",
+      "category": "基础",
+      "kind": "react",
+      "scene": "home",
+      "purpose": "标识 dsh 工作空间，前后台保持同一几何形态。",
+      "anatomy": [
+        "双斜线与三角形",
+        "品牌文字或名称"
+      ],
+      "states": [
+        "标准",
+        "单色反白",
+        "装饰"
+      ],
+      "keyboard": "和 dsh 文字并置时隐藏 SVG 的读屏名称，单独表达品牌时提供 label。首页链接另给目的地名称。",
+      "guidance": "默认 30 × 26，保持原有比例，四周清晰空间至少 6px。采用 accent-mark 或可读的单色。",
+      "avoid": "禁止拉伸、添加投影、用标志表示运行状态，或按后台身份改图形。",
+      "props": [
+        [
+          "label",
+          "string",
+          "独立使用时提供品牌名"
+        ],
+        [
+          "width / height",
+          "number",
+          "保持 30 ∶ 26"
+        ],
+        [
+          "color",
+          "CSS 颜色",
+          "继承 currentColor"
+        ]
+      ],
+      "example": "<DshMark label=\"dsh\" />",
+      "tokens": [
+        "--ah-accent-mark",
+        "--ah-button-fg"
+      ]
+    },
+    {
+      "name": "Icon",
+      "title": "图标",
+      "category": "通用",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "用统一轮廓表达常用动作。",
+      "anatomy": [
+        "线性轮廓",
+        "可读名称"
+      ],
+      "states": [
+        "独立",
+        "配文"
+      ],
+      "keyboard": "由外层按钮处理点击和键盘。",
+      "guidance": "保留文字作为主要说明，独立图形用 label 补足含义。",
+      "avoid": "不要直接给 SVG 加点击行为。",
+      "props": [
+        [
+          "name",
+          "IconProps[\"name\"]",
+          "使用对应动作的图标名，完整列表见 Icon.names。"
+        ],
+        [
+          "size",
+          "number",
+          "图形边长，和相邻文字对齐。"
+        ],
+        [
+          "label",
+          "string",
+          "独立传达信息时提供含义，旁边已有文本则省略。"
+        ],
+        [
+          "className",
+          "string",
+          "用于在工具栏内对齐或旋转，保留当前文字颜色。"
+        ]
+      ],
+      "tokens": [
+        "--ah-text-primary",
+        "--ah-icon-md"
+      ],
+      "composeWith": [
+        "IconButton"
+      ],
+      "ant": "Icon"
+    },
+    {
+      "name": "FloatButton",
+      "title": "悬浮按钮",
+      "category": "通用",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "在长页面提供跨区可用的快捷动作。",
+      "anatomy": [
+        "悬浮按钮",
+        "图标",
+        "名称"
+      ],
+      "states": [
+        "可用",
+        "聚焦",
+        "不可用"
+      ],
+      "keyboard": "Tab 聚焦，空格或 Enter 触发。",
+      "guidance": "一页保留一个常用且可恢复的操作，避开底部提交区。",
+      "avoid": "不能把审批或删除设成悬浮快捷动作。",
+      "props": [
+        [
+          "label",
+          "string",
+          "浮动操作的可访问名称。"
+        ],
+        [
+          "icon",
+          "ReactNode",
+          "简洁图标，默认为向上箭头。"
+        ],
+        [
+          "fixed",
+          "boolean",
+          "固定在视口末端，放在局部工具栏或示例中时关闭。"
+        ],
+        [
+          "onClick",
+          "()=>void",
+          "触发回调，省略时返回页面顶部。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "暂时禁止操作。"
+        ]
+      ],
+      "tokens": [
+        "--ah-button-bg",
+        "--ah-button-fg",
+        "--ah-floating",
+        "--ah-layer-sticky"
+      ],
+      "composeWith": [
+        "IconButton",
+        "Icon"
+      ],
+      "ant": "FloatButton"
+    },
+    {
+      "name": "Typography",
+      "title": "排版",
+      "category": "通用",
+      "kind": "react",
+      "scene": "changes",
+      "purpose": "用文档层级、字重与行高区分标题、正文和辅助信息。",
+      "anatomy": [
+        "文本层级",
+        "语义标签",
+        "色阶"
+      ],
+      "states": [
+        "正文",
+        "标题",
+        "代码",
+        "链接"
+      ],
+      "keyboard": "链接支持 Tab 和 Enter，标题可作为读屏导航。",
+      "guidance": "同页从一级标题开始，资源 ID 使用等宽字。",
+      "avoid": "不要用字号模拟标题层级或用整段灰字表达关键信息。",
+      "props": [
+        [
+          "as",
+          "'h1'|'h2'|'h3'|'h4'|'p'|'span'|'code'|'a'",
+          "选择符合文档层级的原生元素。"
+        ],
+        [
+          "tone",
+          "'primary'|'secondary'",
+          "正文与辅助说明两个层次。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "带有语义的标题、段落、标识符或链接。"
+        ],
+        [
+          "href",
+          "string",
+          "链接目的地，提供后使用 a 元素。"
+        ],
+        [
+          "className",
+          "string",
+          "交由宿主控制排版位置。"
+        ],
+        [
+          "id",
+          "string",
+          "用于页内定位和标注对应区域。"
+        ],
+        [
+          "target",
+          "'_blank'|'_self'|'_top'",
+          "链接打开位置。"
+        ],
+        [
+          "action",
+          "boolean",
+          "操作型链接复用主按钮外观。"
+        ]
+      ],
+      "tokens": [
+        "--ah-font-sans",
+        "--ah-font-mono",
+        "--ah-text-primary",
+        "--ah-text-secondary",
+        "--ah-type-section"
+      ],
+      "composeWith": [
+        "Divider"
+      ],
+      "ant": "Typography"
+    },
+    {
+      "name": "Divider",
+      "title": "分割线",
+      "category": "布局",
+      "kind": "react",
+      "scene": "edit",
+      "purpose": "区分相邻内容组，保持阅读顺序。",
+      "anatomy": [
+        "分隔线",
+        "可选标题"
+      ],
+      "states": [
+        "水平",
+        "垂直",
+        "虚线"
+      ],
+      "keyboard": "分隔线不接受焦点。",
+      "guidance": "分区优先用间距，跨组时补一条细线。",
+      "avoid": "避免对每个表单字段都画线。",
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "分段标题，不含操作时可省略。"
+        ],
+        [
+          "vertical",
+          "boolean",
+          "在同一行工具间垂直分隔，不显示标题。"
+        ],
+        [
+          "dashed",
+          "boolean",
+          "次级内容可使用虚线。"
+        ]
+      ],
+      "tokens": [
+        "--ah-border-default",
+        "--ah-text-secondary",
+        "--ah-space-12"
+      ],
+      "composeWith": [
+        "Space"
+      ],
+      "ant": "Divider"
+    },
+    {
+      "name": "Flex",
+      "title": "弹性布局",
+      "category": "布局",
+      "kind": "react",
+      "scene": "approvals",
+      "purpose": "在一个方向上分配控件和信息的剩余空间。",
+      "anatomy": [
+        "容器",
+        "主轴",
+        "交叉轴",
+        "间距"
+      ],
+      "states": [
+        "水平",
+        "垂直",
+        "换行"
+      ],
+      "keyboard": "按 DOM 顺序移动，视觉顺序与 Tab 顺序相同。",
+      "guidance": "让标题与操作两端对齐，窄屏允许操作换行。",
+      "avoid": "不要用反向排列改变实际的导航顺序。",
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "按阅读顺序传入内容。"
+        ],
+        [
+          "gap",
+          "Gap",
+          "使用 4px 间距级别。"
+        ],
+        [
+          "vertical",
+          "boolean",
+          "按列排列内容。"
+        ],
+        [
+          "wrap",
+          "boolean",
+          "空间不足时允许内容换行。"
+        ],
+        [
+          "align",
+          "'center'|'start'|'end'|'stretch'|'baseline'",
+          "交叉轴对齐方式。"
+        ],
+        [
+          "justify",
+          "'start'|'center'|'end'|'space-between'",
+          "主轴上如何分配空白。"
+        ],
+        [
+          "className",
+          "string",
+          "用于定位组合。"
+        ]
+      ],
+      "tokens": [
+        "--ah-space-12",
+        "--ah-space-16"
+      ],
+      "composeWith": [
+        "Button",
+        "Space"
+      ],
+      "ant": "Flex"
+    },
+    {
+      "name": "Grid",
+      "title": "栅格",
+      "category": "布局",
+      "kind": "react",
+      "scene": "usage",
+      "purpose": "把同类信息排列为随容器变化的等宽列。",
+      "anatomy": [
+        "列",
+        "间距",
+        "自适应下限"
+      ],
+      "states": [
+        "多列",
+        "窄屏单列"
+      ],
+      "keyboard": "按行阅读，不强制跳过空位。",
+      "guidance": "按最长字段设定最窄列宽，多组指标保持共用基线。",
+      "avoid": "不要为维持列数压缩长标识符。",
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "按阅读顺序传入内容。"
+        ],
+        [
+          "columns",
+          "number",
+          "可用空间充足时的列数。"
+        ],
+        [
+          "minWidth",
+          "number",
+          "单元格的建议最小像素宽度，窄容器自动减少列数。"
+        ],
+        [
+          "gap",
+          "Gap",
+          "使用 4px 间距级别。"
+        ]
+      ],
+      "tokens": [
+        "--ah-space-12",
+        "--ah-space-16"
+      ],
+      "composeWith": [
+        "Statistic",
+        "Card"
+      ],
+      "ant": "Grid"
+    },
+    {
+      "name": "Layout",
+      "title": "布局",
+      "category": "布局",
+      "kind": "react",
+      "scene": "admin",
+      "purpose": "定义顶栏、侧栏、内容与底部区的相对位置。",
+      "anatomy": [
+        "顶栏",
+        "侧栏",
+        "正文",
+        "页脚"
+      ],
+      "states": [
+        "分栏",
+        "堆叠",
+        "无侧栏"
+      ],
+      "keyboard": "先导航再正文，页面层提供跳过导航链接。",
+      "guidance": "壳层放项目和环境，内容标题说明当前对象。",
+      "avoid": "嵌套使用时不要重复 main 地标。",
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "按阅读顺序传入内容。"
+        ],
+        [
+          "header",
+          "ReactNode",
+          "顶部导航或标题。"
+        ],
+        [
+          "sidebar",
+          "ReactNode",
+          "次级导航，窄屏移至内容上方。"
+        ],
+        [
+          "footer",
+          "ReactNode",
+          "底部操作或版权说明。"
+        ],
+        [
+          "sidebarWidth",
+          "number",
+          "侧栏的像素宽度。"
+        ]
+      ],
+      "tokens": [
+        "--ah-border-default",
+        "--ah-bg-subtle",
+        "--ah-space-16"
+      ],
+      "composeWith": [
+        "Menu",
+        "Breadcrumb",
+        "SplitView"
+      ],
+      "ant": "Layout"
+    },
+    {
+      "name": "Masonry",
+      "title": "瀑布流",
+      "category": "布局",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "把高度不一的预览按列自然排布。",
+      "anatomy": [
+        "列",
+        "可变高内容",
+        "列间距"
+      ],
+      "states": [
+        "平衡分栏",
+        "单列"
+      ],
+      "keyboard": "焦点沿一列向下，再进入下一列。",
+      "guidance": "用于没有严格先后关系的产物或资源摘要。",
+      "avoid": "审批队列、执行时间线不能按瀑布方式排列。",
+      "props": [
+        [
+          "items",
+          "readonly ReactNode[]",
+          "可按列阅读的独立区块。"
+        ],
+        [
+          "columns",
+          "number",
+          "最大列数，受容器宽度限制。"
+        ],
+        [
+          "minWidth",
+          "number",
+          "建议列宽，单位像素。"
+        ],
+        [
+          "gap",
+          "Gap",
+          "使用 4px 间距级别。"
+        ]
+      ],
+      "tokens": [
+        "--ah-space-12",
+        "--ah-space-16"
+      ],
+      "composeWith": [
+        "Card",
+        "Grid"
+      ],
+      "ant": "Masonry"
+    },
+    {
+      "name": "Space",
+      "title": "间距",
+      "category": "布局",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "为一组相邻操作或标签提供固定间距。",
+      "anatomy": [
+        "相邻元素",
+        "空隙"
+      ],
+      "states": [
+        "横排",
+        "竖排",
+        "换行"
+      ],
+      "keyboard": "不改变子项的焦点次序。",
+      "guidance": "同类动作紧邻，不同组增大间距或用 Divider。",
+      "avoid": "不要给子项再叠一层外边距。",
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "按阅读顺序传入内容。"
+        ],
+        [
+          "gap",
+          "Gap",
+          "使用 4px 间距级别。"
+        ],
+        [
+          "vertical",
+          "boolean",
+          "改为纵向间隔。"
+        ],
+        [
+          "className",
+          "string",
+          "为局部工具组设置排版位置。"
+        ]
+      ],
+      "tokens": [
+        "--ah-space-8",
+        "--ah-space-16"
+      ],
+      "composeWith": [
+        "Flex",
+        "Tag"
+      ],
+      "ant": "Space"
+    },
+    {
+      "name": "Splitter",
+      "title": "分隔面板",
+      "category": "布局",
+      "kind": "react",
+      "scene": "approvals",
+      "purpose": "由用户调节两个并列面板的宽度比例。",
+      "anatomy": [
+        "起始面板",
+        "可拖动分隔条",
+        "末端面板"
+      ],
+      "states": [
+        "默认",
+        "拖动",
+        "焦点",
+        "边界",
+        "重置"
+      ],
+      "keyboard": "左右键调整 5%，Home 和 End 到边界，Enter 恢复初始比例。",
+      "guidance": "为两侧保留阅读下限。双击分隔条可恢复，窄屏另用单栏。",
+      "avoid": "固定的工作台三栏继续使用 SplitView，避免嵌套拖动。",
+      "props": [
+        [
+          "label",
+          "string",
+          "说明调节哪些区域之间的比例。"
+        ],
+        [
+          "first",
+          "ReactNode",
+          "左侧面板的内容。"
+        ],
+        [
+          "second",
+          "ReactNode",
+          "右侧面板的内容。"
+        ],
+        [
+          "value",
+          "number",
+          "第一块面板的受控宽度百分比。"
+        ],
+        [
+          "defaultValue",
+          "number",
+          "首次展示的宽度百分比，默认 40。"
+        ],
+        [
+          "min",
+          "number",
+          "最小百分比，默认 20。"
+        ],
+        [
+          "max",
+          "number",
+          "最大百分比，默认 80。"
+        ],
+        [
+          "onChange",
+          "(value:number)=>void",
+          "拖动或键盘调整后返回实际比例。"
+        ]
+      ],
+      "tokens": [
+        "--ah-target-min",
+        "--ah-border-control",
+        "--ah-focus-ring",
+        "--ah-space-16"
+      ],
+      "composeWith": [
+        "Card",
+        "SplitView"
+      ],
+      "ant": "Splitter"
+    },
+    {
+      "name": "Anchor",
+      "title": "锚点",
+      "category": "导航",
+      "kind": "react",
+      "scene": "usage",
+      "purpose": "在长文档中按章节跳转，同时显示阅读位置。",
+      "anatomy": [
+        "标题",
+        "章节链接",
+        "当前标记"
+      ],
+      "states": [
+        "可跳转",
+        "当前位置"
+      ],
+      "keyboard": "Tab 聚焦链接，Enter 定位到标题。嵌入页须主动移交焦点。",
+      "guidance": "链接对应稳定的标题 ID，当前小节只标记一项。",
+      "avoid": "不要在目录里混入会提交数据的操作。",
+      "props": [
+        [
+          "label",
+          "string",
+          "给出当前页目录的名称。"
+        ],
+        [
+          "items",
+          "readonly LinkItem[]",
+          "用 href 定位目标，current 标记当前位置。"
+        ],
+        [
+          "onJump",
+          "(href:string)=>void",
+          "嵌入其他路由时调用自定义跳转，保留原生键盘激活行为。"
+        ],
+        [
+          "className",
+          "string",
+          "控制目录在文档中的位置。"
+        ],
+        [
+          "ref",
+          "Ref<HTMLElement>",
+          "监听目录滚动所在的容器。"
+        ],
+        [
+          "onRepeat",
+          "(href:string)=>void",
+          "再次激活当前地址时重新定位到原章节。"
+        ]
+      ],
+      "tokens": [
+        "--ah-border-default",
+        "--ah-text-secondary",
+        "--ah-text-primary",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "Menu",
+        "Button"
+      ],
+      "ant": "Anchor"
+    },
+    {
+      "name": "Breadcrumb",
+      "title": "面包屑",
+      "category": "导航",
+      "kind": "react",
+      "scene": "route",
+      "purpose": "展现当前位置及可回到的上级范围。",
+      "anatomy": [
+        "父级",
+        "分隔符",
+        "当前页"
+      ],
+      "states": [
+        "可返回",
+        "当前页"
+      ],
+      "keyboard": "Tab 仅经过可跳转的父级，Enter 返回。",
+      "guidance": "末项保留对象完整名称，父级链接恢复原有范围。",
+      "avoid": "不要将用户的点击历史当成资源层级。",
+      "props": [
+        [
+          "items",
+          "readonly {label:string;href?:string}[]",
+          "从上级到当前页的短名称和地址，末项自动变为纯文本。"
+        ],
+        [
+          "label",
+          "string",
+          "导航区域的无障碍名称。"
+        ]
+      ],
+      "tokens": [
+        "--ah-text-secondary",
+        "--ah-text-primary",
+        "--ah-space-8"
+      ],
+      "composeWith": [
+        "Menu"
+      ],
+      "ant": "Breadcrumb"
+    },
+    {
+      "name": "Dropdown",
+      "title": "下拉菜单",
+      "category": "导航",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "收纳一组低频且上下文明确的操作。",
+      "anatomy": [
+        "触发按钮",
+        "浮层",
+        "操作项"
+      ],
+      "states": [
+        "收起",
+        "展开",
+        "焦点",
+        "不可用"
+      ],
+      "keyboard": "方向键跳过禁用项，Home 和 End 到两端，Esc 收起并返回触发器。",
+      "guidance": "触发器说明对象，危险动作选中后另行确认。",
+      "avoid": "不要把唯一下一步藏在更多菜单。",
+      "props": [
+        [
+          "label",
+          "string",
+          "下拉操作入口的名称。"
+        ],
+        [
+          "items",
+          "readonly ChoiceOption[]",
+          "稳定标识、操作名称和可选的禁用状态。"
+        ],
+        [
+          "onSelect",
+          "(value:string)=>void",
+          "选择操作后返回其标识。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止展开菜单。"
+        ],
+        [
+          "value",
+          "string",
+          "标明当前选项"
+        ],
+        [
+          "header / children",
+          "ReactNode",
+          "补充上下文和定制触发内容"
+        ],
+        [
+          "align / fixed",
+          "定位 / boolean",
+          "按起始或末端对齐，支持滚动容器内定位"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-elevated",
+        "--ah-popup",
+        "--ah-border-default",
+        "--ah-layer-menu"
+      ],
+      "composeWith": [
+        "Button",
+        "Popconfirm"
+      ],
+      "ant": "Dropdown"
+    },
+    {
+      "name": "Menu",
+      "title": "导航菜单",
+      "category": "导航",
+      "kind": "react",
+      "scene": "home",
+      "purpose": "为顶栏、侧栏和资源目录提供同一种链接导航。",
+      "anatomy": [
+        "导航区",
+        "链接",
+        "当前标记"
+      ],
+      "states": [
+        "默认",
+        "悬停",
+        "当前位置",
+        "聚焦"
+      ],
+      "keyboard": "Tab 逐项聚焦，Enter 跳转，支持浏览器新标签页操作。",
+      "guidance": "跨地址导航保留链接语义，组内只有一个当前项。",
+      "avoid": "同一对象的即时内容切换请使用 Tabs。",
+      "props": [
+        [
+          "label",
+          "string",
+          "区分不同层级的导航区域。"
+        ],
+        [
+          "items",
+          "readonly (LinkItem & {icon?: ReactNode; suffix?:ReactNode})[]",
+          "为每个目的地提供链接、标签及可选的图标和数量。"
+        ],
+        [
+          "direction",
+          "'row'|'column'",
+          "顶栏使用水平排列，侧栏使用垂直排列。"
+        ],
+        [
+          "onNavigate",
+          "(href:string)=>void",
+          "点击后可关闭移动目录，不拦截原有的跳转。"
+        ],
+        [
+          "className",
+          "string",
+          "控制导航区域的位置。"
+        ],
+        [
+          "embedded",
+          "boolean",
+          "父级已有 nav 地标时使用普通容器。"
+        ],
+        [
+          "arrowNavigation / revealCurrent",
+          "boolean",
+          "长目录中移动焦点、局部滚动显示当前项"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-selected",
+        "--ah-text-primary",
+        "--ah-text-secondary",
+        "--ah-radius-item"
+      ],
+      "composeWith": [
+        "Tabs",
+        "Anchor"
+      ],
+      "ant": "Menu"
+    },
+    {
+      "name": "Pagination",
+      "title": "分页",
+      "category": "导航",
+      "kind": "react",
+      "scene": "audit",
+      "purpose": "按相同大小分批浏览记录，明确当前位置。",
+      "anatomy": [
+        "前一页",
+        "页码",
+        "后一页",
+        "总页数"
+      ],
+      "states": [
+        "首屏",
+        "中间页",
+        "末页",
+        "单页"
+      ],
+      "keyboard": "Tab 经过可选页，Enter 或空格切换，更新后播报总页数。",
+      "guidance": "筛选变化时重置到第一页，列表与分页使用同一份查询结果。",
+      "avoid": "不要在跨页时静默更改已选择的对象。",
+      "props": [
+        [
+          "total",
+          "number",
+          "当前筛选范围的记录数。"
+        ],
+        [
+          "pageSize",
+          "number",
+          "单页条数，最少一条。"
+        ],
+        [
+          "page",
+          "number",
+          "受控页码，从 1 开始。"
+        ],
+        [
+          "defaultPage",
+          "number",
+          "默认页码，越界时按最后一页显示。"
+        ],
+        [
+          "onChange",
+          "(page:number)=>void",
+          "请求展示另一页。"
+        ],
+        [
+          "label",
+          "string",
+          "导航区域名称。"
+        ]
+      ],
+      "tokens": [
+        "--ah-button-bg",
+        "--ah-text-secondary",
+        "--ah-space-4"
+      ],
+      "composeWith": [
+        "DataTable",
+        "IconButton",
+        "Button"
+      ],
+      "ant": "Pagination"
+    },
+    {
+      "name": "Steps",
+      "title": "步骤条",
+      "category": "导航",
+      "kind": "react",
+      "scene": "add",
+      "purpose": "说明多步配置的完成进度和剩余操作。",
+      "anatomy": [
+        "已完成",
+        "当前步骤",
+        "后续步骤"
+      ],
+      "states": [
+        "完成",
+        "当前",
+        "未开始",
+        "出错"
+      ],
+      "keyboard": "只允许回到已完成且可以重新编辑的步骤。",
+      "guidance": "每步有可验证的结束条件，返回时保留已填内容。",
+      "avoid": "不要把可并行执行的任务伪装成线性流程。",
+      "props": [
+        [
+          "items",
+          "readonly string[]",
+          "有明确先后顺序的阶段名称。"
+        ],
+        [
+          "current",
+          "number",
+          "当前序号，从 0 开始。"
+        ],
+        [
+          "error",
+          "boolean",
+          "当前步骤有需要用户修复的问题。"
+        ],
+        [
+          "label",
+          "string",
+          "步骤组名称。"
+        ],
+        [
+          "onChange",
+          "(index:number)=>void",
+          "允许返回已经完成的步骤。"
+        ]
+      ],
+      "tokens": [
+        "--ah-control-checked",
+        "--ah-control-check",
+        "--ah-border-default",
+        "--ah-error"
+      ],
+      "composeWith": [
+        "Button",
+        "Form"
+      ],
+      "ant": "Steps"
+    },
+    {
+      "name": "Avatar",
+      "title": "头像",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "audit",
+      "purpose": "用稳定的视觉标记辨认操作者或团队。",
+      "anatomy": [
+        "轮廓",
+        "图片",
+        "名称缩写"
+      ],
+      "states": [
+        "已加载",
+        "文字后备",
+        "方形"
+      ],
+      "keyboard": "头像仅表达身份，打开个人菜单时外层使用有名称的按钮。",
+      "guidance": "缺图时显示姓名缩写，审批记录旁同时保留全名。",
+      "avoid": "不能只靠头像识别审批者身份。",
+      "props": [
+        [
+          "name",
+          "string",
+          "姓名或组织名，提供读屏名称和后备缩写。"
+        ],
+        [
+          "src",
+          "string",
+          "已授权的头像地址。"
+        ],
+        [
+          "size",
+          "24|32|40|48",
+          "头像边长，单位像素。"
+        ],
+        [
+          "square",
+          "boolean",
+          "组织标识可采用方形轮廓。"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-selected",
+        "--ah-text-primary",
+        "--ah-radius-pill"
+      ],
+      "composeWith": [
+        "Menu"
+      ],
+      "ant": "Avatar"
+    },
+    {
+      "name": "Badge",
+      "title": "徽标数",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "approvals",
+      "purpose": "在入口旁提示尚未处理的对象数量。",
+      "anatomy": [
+        "对象",
+        "计数",
+        "上限"
+      ],
+      "states": [
+        "非零",
+        "零",
+        "溢出"
+      ],
+      "keyboard": "计数不增加 Tab 停靠点，精确数量保留在读屏名称中。",
+      "guidance": "同一计数口径跟随当前项目或筛选范围。",
+      "avoid": "不要混用未读数和全部历史记录数。",
+      "props": [
+        [
+          "label",
+          "string",
+          "数量所指的对象或状态。"
+        ],
+        [
+          "count",
+          "number",
+          "待处理对象的数量。"
+        ],
+        [
+          "limit",
+          "number",
+          "显示上限，超出添加加号。"
+        ],
+        [
+          "showZero",
+          "boolean",
+          "零值是否仍占位显示。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "与计数相关的图标或入口。"
+        ],
+        [
+          "subtle",
+          "boolean",
+          "页面标题和导航中的低对比计数"
+        ]
+      ],
+      "tokens": [
+        "--ah-action-primary-bg",
+        "--ah-action-primary-text",
+        "--ah-type-caption"
+      ],
+      "composeWith": [
+        "Menu"
+      ],
+      "ant": "Badge"
+    },
+    {
+      "name": "Card",
+      "title": "卡片",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "admin",
+      "purpose": "把同一对象的标题、关键信息与动作组织在一起。",
+      "anatomy": [
+        "标题",
+        "可选入口",
+        "内容",
+        "底部操作"
+      ],
+      "states": [
+        "标准",
+        "紧凑",
+        "有操作"
+      ],
+      "keyboard": "内部链接和按钮分别获取焦点，容器不响应点击。",
+      "guidance": "一个容器讲清一个对象，重复内容保持字段次序一致。",
+      "avoid": "避免整卡点击和内层按钮冲突。",
+      "props": [
+        [
+          "title",
+          "ReactNode",
+          "概括一个独立对象。"
+        ],
+        [
+          "extra",
+          "ReactNode",
+          "与对象直接相关的次要入口。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "正文或预览。"
+        ],
+        [
+          "footer",
+          "ReactNode",
+          "底部操作或附注。"
+        ],
+        [
+          "compact",
+          "boolean",
+          "高密度列表中缩减留白。"
+        ],
+        [
+          "headingLevel",
+          "2 / 3",
+          "为有标题的内容区指定标题级别"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-surface",
+        "--ah-border-default",
+        "--ah-radius-panel",
+        "--ah-space-16"
+      ],
+      "composeWith": [
+        "Tag",
+        "Button"
+      ],
+      "ant": "Card"
+    },
+    {
+      "name": "Collapse",
+      "title": "折叠面板",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "按需展开日志、补充条件或目录组。",
+      "anatomy": [
+        "触发标题",
+        "方向图标",
+        "内容面板"
+      ],
+      "states": [
+        "收起",
+        "展开",
+        "不可用"
+      ],
+      "keyboard": "聚焦标题后按 Enter 或空格切换，隐藏内容退出 Tab 顺序。",
+      "guidance": "标题先表达结论，保留内部表单与阅读状态。",
+      "avoid": "不要折叠执行前必须阅读的风险和影响范围。",
+      "props": [
+        [
+          "title",
+          "ReactNode",
+          "可点击的折叠区名称。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "展开后可阅读或操作的内容。"
+        ],
+        [
+          "open",
+          "boolean",
+          "由外部控制的展开状态。"
+        ],
+        [
+          "defaultOpen",
+          "boolean",
+          "初次渲染时是否展开。"
+        ],
+        [
+          "onChange",
+          "(open:boolean)=>void",
+          "返回下一次展开状态。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止改变展开状态。"
+        ],
+        [
+          "plain",
+          "boolean",
+          "作为目录分组时使用无边框外观。"
+        ],
+        [
+          "className",
+          "string",
+          "控制折叠区在父级中的位置。"
+        ]
+      ],
+      "tokens": [
+        "--ah-border-default",
+        "--ah-bg-hover",
+        "--ah-space-12",
+        "--ah-radius-item"
+      ],
+      "composeWith": [
+        "Button",
+        "CodeDiff"
+      ],
+      "ant": "Collapse"
+    },
+    {
+      "name": "Descriptions",
+      "title": "描述列表",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "route",
+      "purpose": "以键值对展示单个对象的属性。",
+      "anatomy": [
+        "属性名",
+        "属性值",
+        "自适应列"
+      ],
+      "states": [
+        "单列",
+        "多列",
+        "长文本"
+      ],
+      "keyboard": "使用原生 dl、dt、dd 关联名称和值。仅操作项可聚焦。",
+      "guidance": "标识符可换行，缺失项说明未配置或不可见。",
+      "avoid": "多行同构记录应使用 DataTable。",
+      "props": [
+        [
+          "items",
+          "readonly {label:string;value:ReactNode}[]",
+          "每项由字段名和对应内容组成。"
+        ],
+        [
+          "columns",
+          "1|2|3",
+          "宽屏最大列数。"
+        ],
+        [
+          "label",
+          "string",
+          "说明这一组属性属于哪一个对象。"
+        ]
+      ],
+      "tokens": [
+        "--ah-text-secondary",
+        "--ah-text-primary",
+        "--ah-space-16"
+      ],
+      "composeWith": [
+        "Card",
+        "DataTable"
+      ],
+      "ant": "Descriptions"
+    },
+    {
+      "name": "Statistic",
+      "title": "统计数值",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "usage",
+      "purpose": "突出一项有明确统计口径的关键数值。",
+      "anatomy": [
+        "指标名",
+        "数值",
+        "单位",
+        "说明"
+      ],
+      "states": [
+        "正常",
+        "零",
+        "缺失"
+      ],
+      "keyboard": "指标为只读内容，切换统计范围由独立控件完成。",
+      "guidance": "时间、单位和小数位在同组内保持一致。",
+      "avoid": "采集中或无权限时不要显示零。",
+      "props": [
+        [
+          "label",
+          "string",
+          "说明指标名称和统计范围。"
+        ],
+        [
+          "value",
+          "number|null",
+          "原始数值，缺失时传 null。"
+        ],
+        [
+          "precision",
+          "number",
+          "保留的小数位数。"
+        ],
+        [
+          "suffix",
+          "string",
+          "单位或量纲。"
+        ],
+        [
+          "locale",
+          "string",
+          "数字格式语言，默认 zh-CN。"
+        ],
+        [
+          "hint",
+          "string",
+          "统计口径、时间窗口或缺失原因。"
+        ]
+      ],
+      "tokens": [
+        "--ah-text-primary",
+        "--ah-text-secondary",
+        "--ah-type-metric",
+        "--ah-weight-semibold"
+      ],
+      "composeWith": [
+        "Grid",
+        "Progress"
+      ],
+      "ant": "Statistic"
+    },
+    {
+      "name": "Tag",
+      "title": "标签",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "routes",
+      "purpose": "用低权重短标签表达分类或可移除的筛选条件。",
+      "anatomy": [
+        "类别文本",
+        "可选移除按钮"
+      ],
+      "states": [
+        "填充",
+        "轮廓",
+        "可移除"
+      ],
+      "keyboard": "仅移除按钮可聚焦。移除后把焦点交给相邻条件。",
+      "guidance": "多选条件要明确每个标签会取消的限制。",
+      "avoid": "运行进度和警告不能只放一枚静态标签。",
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "简短类别或筛选条件。"
+        ],
+        [
+          "onRemove",
+          "()=>void",
+          "出现移除按钮，仅在触发时通知父级。"
+        ],
+        [
+          "removeLabel",
+          "string",
+          "名称中包含被移除的条件。"
+        ],
+        [
+          "outlined",
+          "boolean",
+          "使用轮廓外观。"
+        ],
+        [
+          "tone",
+          "neutral / danger",
+          "生产环境或高风险提示使用 danger"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-subtle",
+        "--ah-text-primary",
+        "--ah-border-default",
+        "--ah-radius-item"
+      ],
+      "composeWith": [
+        "IconButton",
+        "Status"
+      ],
+      "ant": "Tag"
+    },
+    {
+      "name": "Timeline",
+      "title": "时间轴",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "event",
+      "purpose": "按时间追溯执行和审批中的关键事实。",
+      "anatomy": [
+        "时间节点",
+        "标题",
+        "时间戳",
+        "证据"
+      ],
+      "states": [
+        "正序",
+        "倒序",
+        "带详情",
+        "打开事件详情"
+      ],
+      "keyboard": "读屏按显示顺序阅读，时间和事件标题始终相邻。可打开详情的事件使用 Tab 聚焦，按 Enter 或空格打开。",
+      "guidance": "仅记录已经发生的事件，跨时区时标明时区。",
+      "avoid": "不要把估计完成时间当作实际审计事件。",
+      "props": [
+        [
+          "items",
+          "TimelineProps[\"items\"]",
+          "按事件顺序传入标题、本地时间和必要证据。带 onSelect 的整行可打开详情，此时 detail 仅接受文本。"
+        ],
+        [
+          "label",
+          "string",
+          "事件流名称。"
+        ],
+        [
+          "reverse",
+          "boolean",
+          "将最新事件放在最前，保留原始数据顺序。"
+        ]
+      ],
+      "tokens": [
+        "--ah-text-secondary",
+        "--ah-border-default",
+        "--ah-accent-mark",
+        "--ah-space-16"
+      ],
+      "composeWith": [
+        "CodeDiff",
+        "Status",
+        "Button"
+      ],
+      "ant": "Timeline"
+    },
+    {
+      "name": "DatePicker",
+      "title": "日期选择框",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "add",
+      "purpose": "通过系统日历控件选择生效日期，提交 YYYY-MM-DD 格式。",
+      "anatomy": [
+        "标签",
+        "选择器",
+        "上下限",
+        "辅助说明"
+      ],
+      "states": [
+        "空白",
+        "已选",
+        "无效",
+        "禁用"
+      ],
+      "keyboard": "通过日期分段或系统日历选取，Tab 按平台顺序移动。",
+      "guidance": "仅存本地日历日期，提交生效时间时与明确的时区组合。",
+      "avoid": "不要将省略的值自动填成当前日期。",
+      "props": [
+        [
+          "label",
+          "string",
+          "常驻可见名称，注明对象和单位。"
+        ],
+        [
+          "name",
+          "string",
+          "提交时使用的字段名。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止修改，表单不提交此值。"
+        ],
+        [
+          "required",
+          "boolean",
+          "标示必填并参与原生校验。"
+        ],
+        [
+          "hint",
+          "string",
+          "说明范围或数据格式。"
+        ],
+        [
+          "error",
+          "string",
+          "给出修正建议，并将字段标记为无效。"
+        ],
+        [
+          "value",
+          "string",
+          "当前受控值，配合 onChange 使用。"
+        ],
+        [
+          "defaultValue",
+          "string",
+          "初始值，留空表示未设置。"
+        ],
+        [
+          "onChange",
+          "(value:string)=>void",
+          "用户编辑后返回当前值。"
+        ],
+        [
+          "min",
+          "string",
+          "可选下限，格式 YYYY-MM-DD。"
+        ],
+        [
+          "max",
+          "string",
+          "可选上限，格式 YYYY-MM-DD。"
+        ]
+      ],
+      "tokens": [
+        "--ah-field-border",
+        "--ah-field-invalid",
+        "--ah-focus-ring",
+        "--ah-field-h"
+      ],
+      "composeWith": [
+        "Field",
+        "Form"
+      ],
+      "ant": "DatePicker"
+    },
+    {
+      "name": "TimePicker",
+      "title": "时间选择框",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "new",
+      "purpose": "通过系统时间控件选择每日执行时间，提交 HH:mm 格式。",
+      "anatomy": [
+        "标签",
+        "选择器",
+        "上下限",
+        "辅助说明"
+      ],
+      "states": [
+        "空白",
+        "已选",
+        "无效",
+        "禁用"
+      ],
+      "keyboard": "方向键编辑当前分段，Tab 移动到下一段。",
+      "guidance": "精度按执行窗口设置，标签附近保留时区。",
+      "avoid": "不要将省略的值自动填成当前时间。",
+      "props": [
+        [
+          "label",
+          "string",
+          "常驻可见名称，注明对象和单位。"
+        ],
+        [
+          "name",
+          "string",
+          "提交时使用的字段名。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止修改，表单不提交此值。"
+        ],
+        [
+          "required",
+          "boolean",
+          "标示必填并参与原生校验。"
+        ],
+        [
+          "hint",
+          "string",
+          "说明范围或数据格式。"
+        ],
+        [
+          "error",
+          "string",
+          "给出修正建议，并将字段标记为无效。"
+        ],
+        [
+          "value",
+          "string",
+          "当前受控值，配合 onChange 使用。"
+        ],
+        [
+          "defaultValue",
+          "string",
+          "初始值，留空表示未设置。"
+        ],
+        [
+          "onChange",
+          "(value:string)=>void",
+          "用户编辑后返回当前值。"
+        ],
+        [
+          "min",
+          "string",
+          "可选下限，格式 HH:mm。"
+        ],
+        [
+          "max",
+          "string",
+          "可选上限，格式 HH:mm。"
+        ],
+        [
+          "step",
+          "number",
+          "间隔的秒数，默认 60。"
+        ]
+      ],
+      "tokens": [
+        "--ah-field-border",
+        "--ah-field-invalid",
+        "--ah-focus-ring",
+        "--ah-field-h"
+      ],
+      "composeWith": [
+        "Field",
+        "Form"
+      ],
+      "ant": "TimePicker"
+    },
+    {
+      "name": "ColorPicker",
+      "title": "颜色选择器",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "edit",
+      "purpose": "为用户自定义的标注选择六位十六进制色值。",
+      "anatomy": [
+        "标签",
+        "色样",
+        "色值文本"
+      ],
+      "states": [
+        "初始",
+        "已选",
+        "禁用"
+      ],
+      "keyboard": "Tab 聚焦后使用系统取色器，当前值同时显示为文本。",
+      "guidance": "仅用于内容数据，保存前验证格式与使用位置。",
+      "avoid": "不要把取色器用作覆盖产品主题的入口。",
+      "props": [
+        [
+          "label",
+          "string",
+          "常驻可见名称，注明对象和单位。"
+        ],
+        [
+          "name",
+          "string",
+          "提交时使用的字段名。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止修改，表单不提交此值。"
+        ],
+        [
+          "value",
+          "string",
+          "当前受控值，配合 onChange 使用。"
+        ],
+        [
+          "defaultValue",
+          "string",
+          "初始值，留空表示未设置。"
+        ],
+        [
+          "onChange",
+          "(value:string)=>void",
+          "用户编辑后返回当前值。"
+        ]
+      ],
+      "tokens": [
+        "--ah-border-control",
+        "--ah-radius-item",
+        "--ah-font-mono"
+      ],
+      "composeWith": [
+        "Field"
+      ],
+      "ant": "ColorPicker"
+    },
+    {
+      "name": "InputNumber",
+      "title": "数字输入框",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "agents",
+      "purpose": "编辑预算、权重或并发上限等可以计算的量。",
+      "anatomy": [
+        "单位",
+        "数值",
+        "增减控制",
+        "范围"
+      ],
+      "states": [
+        "空白",
+        "合法",
+        "超出范围",
+        "禁用"
+      ],
+      "keyboard": "方向键按 step 增减，允许清空重新输入。",
+      "guidance": "标明单位与可接受范围，保存时校验最值和步长。",
+      "avoid": "不要把带前导零的工单编号做成数字。",
+      "props": [
+        [
+          "label",
+          "string",
+          "常驻可见名称，注明对象和单位。"
+        ],
+        [
+          "name",
+          "string",
+          "提交时使用的字段名。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止修改，表单不提交此值。"
+        ],
+        [
+          "required",
+          "boolean",
+          "标示必填并参与原生校验。"
+        ],
+        [
+          "hint",
+          "string",
+          "说明范围或数据格式。"
+        ],
+        [
+          "error",
+          "string",
+          "给出修正建议，并将字段标记为无效。"
+        ],
+        [
+          "value",
+          "number / string / null",
+          "受控数字；null 表示空白。"
+        ],
+        [
+          "defaultValue",
+          "number",
+          "初始数字。"
+        ],
+        [
+          "min",
+          "number",
+          "允许的最小值。"
+        ],
+        [
+          "max",
+          "number",
+          "允许的最大值。"
+        ],
+        [
+          "step",
+          "number",
+          "每次调整的步长。"
+        ],
+        [
+          "onChange",
+          "(value:number|null)=>void",
+          "输入有效数字时返回该值，清空时返回 null。"
+        ],
+        [
+          "onRawChange",
+          "(raw) => void",
+          "整数校验读取输入原文，清空保留空字符串"
+        ]
+      ],
+      "tokens": [
+        "--ah-field-h",
+        "--ah-field-invalid",
+        "--ah-field-border",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "Field",
+        "Form"
+      ],
+      "ant": "InputNumber"
+    },
+    {
+      "name": "Radio",
+      "title": "单选框",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "new",
+      "purpose": "展示少量互斥选择，让用户同时看到所有后果。",
+      "anatomy": [
+        "组标题",
+        "单选项",
+        "标签"
+      ],
+      "states": [
+        "未选",
+        "已选",
+        "焦点",
+        "不可用"
+      ],
+      "keyboard": "Tab 进入组，方向键在可用选项间切换。",
+      "guidance": "让各选项互斥、完备，风险偏好须由用户明确选择。",
+      "avoid": "不能用于允许多选的清单。",
+      "props": [
+        [
+          "label",
+          "string",
+          "常驻可见名称，注明对象和单位。"
+        ],
+        [
+          "name",
+          "string",
+          "提交时使用的字段名。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止修改，表单不提交此值。"
+        ],
+        [
+          "value",
+          "string",
+          "当前受控值，配合 onChange 使用。"
+        ],
+        [
+          "defaultValue",
+          "string",
+          "初始值，留空表示未设置。"
+        ],
+        [
+          "onChange",
+          "(value:string)=>void",
+          "用户编辑后返回当前值。"
+        ],
+        [
+          "options",
+          "readonly ChoiceOption[]",
+          "各选项的稳定值、显示名称和可选禁用状态。"
+        ],
+        [
+          "vertical",
+          "boolean",
+          "较长文本以单列显示。"
+        ],
+        [
+          "required",
+          "boolean",
+          "提交时检查是否选中。"
+        ]
+      ],
+      "tokens": [
+        "--ah-accent-mark",
+        "--ah-space-8",
+        "--ah-text-secondary",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "Checkbox",
+        "SelectField"
+      ],
+      "ant": "Radio"
+    },
+    {
+      "name": "Rate",
+      "title": "评分",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "记录一次对回答或产物的主观评价。",
+      "anatomy": [
+        "评分问题",
+        "分值图形",
+        "分数文本"
+      ],
+      "states": [
+        "未评分",
+        "已评分",
+        "禁用"
+      ],
+      "keyboard": "方向键逐级选择，读屏播报分值。",
+      "guidance": "分值要有一致的评价尺度，允许用户暂不评分。",
+      "avoid": "不能把主观评价用作执行授权。",
+      "props": [
+        [
+          "label",
+          "string",
+          "常驻可见名称，注明对象和单位。"
+        ],
+        [
+          "name",
+          "string",
+          "提交时使用的字段名。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止修改，表单不提交此值。"
+        ],
+        [
+          "value",
+          "number",
+          "受控评分，从 1 开始，0 表示未评。"
+        ],
+        [
+          "defaultValue",
+          "number",
+          "初次选择的分数。"
+        ],
+        [
+          "count",
+          "number",
+          "评级上限，支持 2 至 10 级。"
+        ],
+        [
+          "onChange",
+          "(score:number)=>void",
+          "返回所选整数等级。"
+        ]
+      ],
+      "tokens": [
+        "--ah-text-primary",
+        "--ah-border-control",
+        "--ah-focus-ring",
+        "--ah-target-min"
+      ],
+      "composeWith": [
+        "Radio"
+      ],
+      "ant": "Rate"
+    },
+    {
+      "name": "Slider",
+      "title": "滑动输入条",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "edit",
+      "purpose": "在明确区间内调节近似数值并实时展示结果。",
+      "anatomy": [
+        "标签",
+        "轨道",
+        "滑块",
+        "当前值"
+      ],
+      "states": [
+        "默认",
+        "拖动",
+        "边界",
+        "禁用"
+      ],
+      "keyboard": "方向键按步长调整，Home 和 End 到最小值与最大值。",
+      "guidance": "数值与单位始终可读，生产变更必须另设提交步骤。",
+      "avoid": "精确预算不要只有滑块输入。",
+      "props": [
+        [
+          "label",
+          "string",
+          "常驻可见名称，注明对象和单位。"
+        ],
+        [
+          "name",
+          "string",
+          "提交时使用的字段名。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止修改，表单不提交此值。"
+        ],
+        [
+          "value",
+          "number",
+          "受控数值。"
+        ],
+        [
+          "defaultValue",
+          "number",
+          "非受控初始值。"
+        ],
+        [
+          "onChange",
+          "(value:number)=>void",
+          "拖动或按键调整时持续返回数值。"
+        ],
+        [
+          "min",
+          "number",
+          "允许的下限。"
+        ],
+        [
+          "max",
+          "number",
+          "允许的上限。"
+        ],
+        [
+          "step",
+          "number",
+          "每个键盘步长。"
+        ],
+        [
+          "suffix",
+          "string",
+          "随数值播报的单位。"
+        ],
+        [
+          "trackOnly",
+          "boolean",
+          "与同值数字输入组合，隐藏重复标题与读数"
+        ]
+      ],
+      "tokens": [
+        "--ah-accent-mark",
+        "--ah-text-secondary",
+        "--ah-target-min",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "InputNumber"
+      ],
+      "ant": "Slider"
+    },
+    {
+      "name": "Form",
+      "title": "表单",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "new",
+      "purpose": "组织带有字段校验、结果回执的单次提交。",
+      "anatomy": [
+        "字段组",
+        "帮助与错误",
+        "底部操作"
+      ],
+      "states": [
+        "未填",
+        "校验失败",
+        "提交中",
+        "已提交"
+      ],
+      "keyboard": "Tab 逐项输入，Enter 提交，未通过原生约束时定位到错误字段。",
+      "guidance": "每个值提供 name，校验失败保留输入，并明确服务端返回的错误。",
+      "avoid": "不要在表单内嵌套另一个表单或隐式提交生产变更。",
+      "props": [
+        [
+          "label",
+          "string",
+          "表单名称，用于区分同页的输入区域。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "包含字段名与校验规则的控件。"
+        ],
+        [
+          "submitLabel",
+          "ReactNode",
+          "提交动作，应说明操作对象。"
+        ],
+        [
+          "loading",
+          "boolean",
+          "提交时锁定提交按钮和重复提交。"
+        ],
+        [
+          "onSubmit",
+          "(data:FormData)=>void",
+          "原生校验通过后返回命名字段的集合。"
+        ],
+        [
+          "footer",
+          "ReactNode",
+          "附加的表单级操作。"
+        ],
+        [
+          "submitDisabled",
+          "boolean",
+          "表单尚未满足提交条件"
+        ]
+      ],
+      "tokens": [
+        "--ah-space-16",
+        "--ah-space-8",
+        "--ah-button-bg",
+        "--ah-field-border"
+      ],
+      "composeWith": [
+        "Button",
+        "Field",
+        "InputNumber"
+      ],
+      "ant": "Form"
+    },
+    {
+      "name": "AutoComplete",
+      "title": "自动完成",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "new",
+      "purpose": "在允许自由输入的同时提供匹配的候选值。",
+      "anatomy": [
+        "文本输入",
+        "建议列表",
+        "当前候选"
+      ],
+      "states": [
+        "输入",
+        "匹配",
+        "无匹配",
+        "已选",
+        "禁用"
+      ],
+      "keyboard": "上下键预览，Enter 采用建议，Esc 关闭。中文输入法组词时不会提交。",
+      "guidance": "优先给出范围内的常用值，未匹配时保留原输入。",
+      "avoid": "必须从白名单选择时请用 SelectField。",
+      "props": [
+        [
+          "label",
+          "string",
+          "说明选择范围的可见名称。"
+        ],
+        [
+          "options",
+          "readonly ChoiceOption[]",
+          "用稳定的 value 作为写入内容，label 展示易读名称。"
+        ],
+        [
+          "name",
+          "string",
+          "表单字段名。"
+        ],
+        [
+          "placeholder",
+          "string",
+          "简短的输入示例。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止编辑和选择。"
+        ],
+        [
+          "value",
+          "string",
+          "受控文本内容。"
+        ],
+        [
+          "defaultValue",
+          "string",
+          "初次显示的内容。"
+        ],
+        [
+          "onChange",
+          "(value:string)=>void",
+          "键入或选择后返回完整字符串。"
+        ]
+      ],
+      "tokens": [
+        "--ah-field-border",
+        "--ah-bg-elevated",
+        "--ah-bg-selected",
+        "--ah-popup"
+      ],
+      "composeWith": [
+        "Field",
+        "SelectField"
+      ],
+      "ant": "AutoComplete"
+    },
+    {
+      "name": "Mentions",
+      "title": "提及",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "new",
+      "purpose": "在一段指令的插入点引用项目成员或智能体。",
+      "anatomy": [
+        "输入框",
+        "@前缀",
+        "候选标识"
+      ],
+      "states": [
+        "键入",
+        "选择",
+        "插入",
+        "关闭"
+      ],
+      "keyboard": "输入 @ 打开建议，上下键定位，Enter 插入，Esc 取消。",
+      "guidance": "候选同时展示姓名与唯一名称，插入时保留前后正文。",
+      "avoid": "提及成员不会自动授予权限或发起外部通知。",
+      "props": [
+        [
+          "label",
+          "string",
+          "说明选择范围的可见名称。"
+        ],
+        [
+          "options",
+          "readonly ChoiceOption[]",
+          "用稳定的 value 作为写入内容，label 展示易读名称。"
+        ],
+        [
+          "name",
+          "string",
+          "表单字段名。"
+        ],
+        [
+          "placeholder",
+          "string",
+          "简短的输入示例。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止编辑和选择。"
+        ],
+        [
+          "value",
+          "string",
+          "受控文本内容。"
+        ],
+        [
+          "defaultValue",
+          "string",
+          "初次显示的内容。"
+        ],
+        [
+          "onChange",
+          "(value:string)=>void",
+          "键入或选择后返回完整字符串。"
+        ]
+      ],
+      "tokens": [
+        "--ah-field-border",
+        "--ah-bg-elevated",
+        "--ah-bg-selected",
+        "--ah-popup"
+      ],
+      "composeWith": [
+        "Field",
+        "AutoComplete"
+      ],
+      "ant": "Mentions"
+    },
+    {
+      "name": "Cascader",
+      "title": "级联选择",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "add",
+      "purpose": "逐层限定组织、项目和资源的选择范围。",
+      "anatomy": [
+        "路径",
+        "上级选择",
+        "下级选择"
+      ],
+      "states": [
+        "未选",
+        "部分路径",
+        "叶节点",
+        "禁用"
+      ],
+      "keyboard": "每一级使用原生 SelectField，Tab 进入下一级。",
+      "guidance": "更换上级立即清空下级。提交前确认最后一项是可用叶节点。",
+      "avoid": "不能把上一个项目的资源带入新项目。",
+      "props": [
+        [
+          "label",
+          "string",
+          "级联路径的名称。"
+        ],
+        [
+          "options",
+          "readonly Branch[]",
+          "每个节点提供 value、label 和可选 children。"
+        ],
+        [
+          "value",
+          "readonly string[]",
+          "受控的整条路径。"
+        ],
+        [
+          "defaultValue",
+          "readonly string[]",
+          "初始路径，从根到叶依次提供标识。"
+        ],
+        [
+          "onChange",
+          "(path:string[])=>void",
+          "任一级变化时返回截至当前层的有效路径。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "锁定全部层级。"
+        ]
+      ],
+      "tokens": [
+        "--ah-field-border",
+        "--ah-space-12",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "SelectField",
+        "TreeSelect"
+      ],
+      "ant": "Cascader"
+    },
+    {
+      "name": "Tree",
+      "title": "树形控件",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "agents",
+      "purpose": "浏览和选择有明确父子关系的资源。",
+      "anatomy": [
+        "父节点",
+        "展开指示",
+        "子节点",
+        "选中标记"
+      ],
+      "states": [
+        "展开",
+        "收起",
+        "聚焦",
+        "选中",
+        "不可选"
+      ],
+      "keyboard": "上下键逐项移动，右键展开或进入子项，左键收起或退回父项，空格或 Enter 选择。",
+      "guidance": "焦点与选中分离，保留已展开的上下文，资源标识在整棵树中唯一。",
+      "avoid": "不能只用一串缩进空格表示层级。",
+      "props": [
+        [
+          "label",
+          "string",
+          "整棵树的无障碍名称。"
+        ],
+        [
+          "items",
+          "readonly Branch[]",
+          "全树标识唯一，用 children 建立父子关系。"
+        ],
+        [
+          "value",
+          "string",
+          "当前受控选中值。"
+        ],
+        [
+          "defaultValue",
+          "string",
+          "初次选中的节点，自动展开其祖先。"
+        ],
+        [
+          "onChange",
+          "(value:string)=>void",
+          "点击可用节点或用键盘选中时返回稳定标识。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止更改选择。"
+        ],
+        [
+          "defaultExpanded",
+          "readonly string[]",
+          "默认展开的分支标识。"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-selected",
+        "--ah-space-16",
+        "--ah-focus-ring",
+        "--ah-text-secondary"
+      ],
+      "composeWith": [
+        "TreeSelect",
+        "Menu"
+      ],
+      "ant": "Tree"
+    },
+    {
+      "name": "TreeSelect",
+      "title": "树选择",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "add",
+      "purpose": "在有限空间中从树状资源中选择一项。",
+      "anatomy": [
+        "选择按钮",
+        "树浮层",
+        "选中名称"
+      ],
+      "states": [
+        "关闭",
+        "展开",
+        "已选",
+        "禁用"
+      ],
+      "keyboard": "Enter 打开并定位选中项，按树的方向键规则移动，选定或 Esc 后返回入口。",
+      "guidance": "当前值展开到对应路径，提交前再次确认资源所属范围。",
+      "avoid": "多级上下文需要一直可见时优先使用 Cascader。",
+      "props": [
+        [
+          "label",
+          "string",
+          "整棵树的无障碍名称。"
+        ],
+        [
+          "items",
+          "readonly Branch[]",
+          "全树标识唯一，用 children 建立父子关系。"
+        ],
+        [
+          "value",
+          "string",
+          "当前受控选中值。"
+        ],
+        [
+          "defaultValue",
+          "string",
+          "初次选中的节点，自动展开其祖先。"
+        ],
+        [
+          "onChange",
+          "(value:string)=>void",
+          "点击可用节点或用键盘选中时返回稳定标识。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止更改选择。"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-elevated",
+        "--ah-popup",
+        "--ah-focus-ring",
+        "--ah-field-h"
+      ],
+      "composeWith": [
+        "Tree",
+        "Button"
+      ],
+      "ant": "TreeSelect"
+    },
+    {
+      "name": "Transfer",
+      "title": "穿梭框",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "admin",
+      "purpose": "核对并调整两组资源之间的成员分配。",
+      "anatomy": [
+        "候选列表",
+        "复选框",
+        "方向操作",
+        "已选列表"
+      ],
+      "states": [
+        "待分配",
+        "已勾选",
+        "已移入",
+        "锁定",
+        "空列表"
+      ],
+      "keyboard": "Tab 切换项目，空格勾选并激活添加或移除，操作结果由状态区播报。",
+      "guidance": "移动时保留锁定项，权限变更另行提交和审核。",
+      "avoid": "不要将勾选动作直接视为授权。",
+      "props": [
+        [
+          "label",
+          "string",
+          "说明两栏所分配的资源。"
+        ],
+        [
+          "items",
+          "readonly ChoiceOption[]",
+          "可供分配的完整项目，支持禁用。"
+        ],
+        [
+          "value",
+          "readonly string[]",
+          "受控的已分配标识集合。"
+        ],
+        [
+          "defaultValue",
+          "readonly string[]",
+          "初始分配的标识。"
+        ],
+        [
+          "onChange",
+          "(keys:string[])=>void",
+          "移入或移出后返回新的已分配集合。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止移动和勾选。"
+        ]
+      ],
+      "tokens": [
+        "--ah-border-default",
+        "--ah-radius-item",
+        "--ah-space-12"
+      ],
+      "composeWith": [
+        "Checkbox",
+        "Button"
+      ],
+      "ant": "Transfer"
+    },
+    {
+      "name": "Upload",
+      "title": "上传",
+      "category": "数据录入",
+      "kind": "react",
+      "scene": "new",
+      "purpose": "选择、拖入和移除本地附件，交给业务端执行上传。",
+      "anatomy": [
+        "选择区",
+        "限制说明",
+        "文件列表",
+        "错误回执"
+      ],
+      "states": [
+        "待选择",
+        "拖入",
+        "已添加",
+        "超限",
+        "禁用"
+      ],
+      "keyboard": "用 Tab 和 Enter 打开系统选择器，可逐项移除附件。",
+      "guidance": "先说明格式和大小。传输时另用 Progress，服务端再次校验并返回结果。",
+      "avoid": "不能在选择文件后就宣布上传成功。",
+      "props": [
+        [
+          "label",
+          "string",
+          "说明需要选择的附件类型。"
+        ],
+        [
+          "accept",
+          "string",
+          "允许的扩展名或 MIME 类型列表，用逗号分隔。"
+        ],
+        [
+          "multiple",
+          "boolean",
+          "是否允许一次添加多个附件。"
+        ],
+        [
+          "maxBytes",
+          "number",
+          "单个文件的字节数上限。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "锁定选择、拖放和移除。"
+        ],
+        [
+          "files",
+          "readonly File[]",
+          "由父级持有的附件列表。"
+        ],
+        [
+          "onChange",
+          "(files:File[])=>void",
+          "合法附件变化时回传 File 集合，由业务处理上传。"
+        ]
+      ],
+      "tokens": [
+        "--ah-field-border",
+        "--ah-border-default",
+        "--ah-bg-subtle",
+        "--ah-radius-item"
+      ],
+      "composeWith": [
+        "Button",
+        "Progress"
+      ],
+      "ant": "Upload"
+    },
+    {
+      "name": "QRCode",
+      "title": "二维码",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "在本地将短文本编码为可扫描的二维码。",
+      "anatomy": [
+        "码图",
+        "静区",
+        "用途",
+        "文本备选"
+      ],
+      "states": [
+        "有效",
+        "空值",
+        "过长"
+      ],
+      "keyboard": "保留可选中的原文，不能要求用户必须扫码。",
+      "guidance": "保留四个模块静区和固定黑白对比，在目标设备实际试扫。",
+      "avoid": "不要把密钥、长期有效授权或个人数据放进二维码。",
+      "props": [
+        [
+          "value",
+          "string",
+          "待编码的短文本或地址，应提供同等的文本入口。"
+        ],
+        [
+          "label",
+          "string",
+          "可理解的用途说明。"
+        ],
+        [
+          "size",
+          "number",
+          "显示边长，单位像素。"
+        ],
+        [
+          "level",
+          "'L'|'M'|'Q'|'H'",
+          "二维码的纠错级别。"
+        ]
+      ],
+      "tokens": [
+        "--ah-font-mono",
+        "--ah-text-secondary",
+        "--ah-space-8"
+      ],
+      "composeWith": [
+        "Typography"
+      ],
+      "ant": "QRCode"
+    },
+    {
+      "name": "Image",
+      "title": "图片",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "route",
+      "purpose": "展示截图或图表，并按需打开清晰预览。",
+      "anatomy": [
+        "缩略图",
+        "替代文字",
+        "图注",
+        "放大视图"
+      ],
+      "states": [
+        "加载完成",
+        "加载失败",
+        "预览",
+        "关闭"
+      ],
+      "keyboard": "Enter 打开预览，Esc 返回缩略图。",
+      "guidance": "替代文本描述图中的判断依据，图注补充来源时间。",
+      "avoid": "不要把关键变更只放在无法复制的截图中。",
+      "props": [
+        [
+          "src",
+          "string",
+          "授权过的图像地址。"
+        ],
+        [
+          "alt",
+          "string",
+          "表达图片中的有效信息。"
+        ],
+        [
+          "width",
+          "number",
+          "预览图的建议宽度。"
+        ],
+        [
+          "preview",
+          "boolean",
+          "是否能在对话框里查看大图。"
+        ],
+        [
+          "caption",
+          "string",
+          "图片来源或补充说明。"
+        ]
+      ],
+      "tokens": [
+        "--ah-radius-item",
+        "--ah-text-secondary",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "Dialog"
+      ],
+      "ant": "Image"
+    },
+    {
+      "name": "Carousel",
+      "title": "走马灯",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "在同一位置逐个查看一组相关预览。",
+      "anatomy": [
+        "预览区",
+        "前后按钮",
+        "位置指示"
+      ],
+      "states": [
+        "首项",
+        "末项",
+        "单项",
+        "空集合"
+      ],
+      "keyboard": "使用上一项和下一项按钮，切换不会抢走焦点。",
+      "guidance": "由用户主动翻页，显示当前位置和总数。",
+      "avoid": "审批警告、错误或付款信息应一直可见。",
+      "props": [
+        [
+          "label",
+          "string",
+          "描述本组可切换的内容。"
+        ],
+        [
+          "items",
+          "readonly ReactNode[]",
+          "按阅读顺序传入内容。"
+        ],
+        [
+          "index",
+          "number",
+          "受控位置，从 0 开始。"
+        ],
+        [
+          "defaultIndex",
+          "number",
+          "初次展示的位置。"
+        ],
+        [
+          "onChange",
+          "(index:number)=>void",
+          "切换后返回当前索引。"
+        ]
+      ],
+      "tokens": [
+        "--ah-space-8",
+        "--ah-text-secondary",
+        "--ah-button-sm"
+      ],
+      "composeWith": [
+        "Card",
+        "IconButton"
+      ],
+      "ant": "Carousel"
+    },
+    {
+      "name": "Calendar",
+      "title": "日历",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "changes",
+      "purpose": "按月浏览有计划或事件的日期，选择一个自然日。",
+      "anatomy": [
+        "月份切换",
+        "星期",
+        "日期",
+        "事件标记"
+      ],
+      "states": [
+        "本月",
+        "今天",
+        "有事件",
+        "已选"
+      ],
+      "keyboard": "方向键移动一天或一周，Home 和 End 到月首月末，翻页键切月，Enter 确认。",
+      "guidance": "展示事件分布用月历，单字段录入用 DatePicker。",
+      "avoid": "切换查看的月份不应改动用户已选日期。",
+      "props": [
+        [
+          "label",
+          "string",
+          "月历所表示的对象。"
+        ],
+        [
+          "value",
+          "string",
+          "受控日期，格式 YYYY-MM-DD。"
+        ],
+        [
+          "defaultValue",
+          "string",
+          "初始日期，缺省时为本地今天。"
+        ],
+        [
+          "onChange",
+          "(date:string)=>void",
+          "选择时返回自然日。"
+        ],
+        [
+          "marked",
+          "readonly string[]",
+          "含有事件的日期，使用相同格式。"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-hover",
+        "--ah-action-primary-bg",
+        "--ah-action-primary-text",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "DatePicker",
+        "IconButton"
+      ],
+      "ant": "Calendar"
+    },
+    {
+      "name": "RecordList",
+      "title": "列表",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "顺序阅读少量带摘要或独立操作的资源。",
+      "anatomy": [
+        "列表",
+        "行标题",
+        "说明",
+        "行操作"
+      ],
+      "states": [
+        "普通",
+        "带操作",
+        "空态"
+      ],
+      "keyboard": "使用原生列表结构，将焦点留给行内可交互元素。",
+      "guidance": "按内容自然增高。迁移旧 List 时为每条记录提供稳定 id。",
+      "avoid": "不要把需要排序和横向比较的数据做成自由列表。",
+      "props": [
+        [
+          "label",
+          "string",
+          "集合名称。"
+        ],
+        [
+          "items",
+          "readonly {id:string;title:ReactNode;description?:ReactNode;action?:ReactNode}[]",
+          "传入对象标识、标题、可选说明和操作。"
+        ],
+        [
+          "empty",
+          "ReactNode",
+          "没有记录时的提示与恢复入口。"
+        ]
+      ],
+      "tokens": [
+        "--ah-border-subtle",
+        "--ah-space-12",
+        "--ah-text-secondary"
+      ],
+      "composeWith": [
+        "EmptyState",
+        "Tag",
+        "DataTable"
+      ],
+      "ant": "List",
+      "aliases": [
+        "List",
+        "列表"
+      ]
+    },
+    {
+      "name": "VirtualList",
+      "title": "虚拟列表",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "只渲染视口及前后缓冲内的定高记录。",
+      "anatomy": [
+        "滚动区",
+        "占位高度",
+        "可见行",
+        "缓冲区"
+      ],
+      "states": [
+        "顶部",
+        "滚动中",
+        "末尾",
+        "空态"
+      ],
+      "keyboard": "Tab 聚焦区域，上下键、翻页键、Home 和 End 使用浏览器原生滚动。",
+      "guidance": "用于可按行读取的长日志，同时提供全量搜索或导出入口。",
+      "avoid": "不要在虚拟滚动内放可变高表单或唯一审批证据。",
+      "props": [
+        [
+          "label",
+          "string",
+          "滚动区域名称和记录类型。"
+        ],
+        [
+          "items",
+          "readonly {id:string;text:string}[]",
+          "定高、只读、单行文本，id 必须唯一。"
+        ],
+        [
+          "height",
+          "number",
+          "视口高度，单位像素。"
+        ],
+        [
+          "rowHeight",
+          "number",
+          "每行的固定像素高度，最小 28。"
+        ],
+        [
+          "overscan",
+          "number",
+          "上下各预渲染的额外行数。"
+        ]
+      ],
+      "tokens": [
+        "--ah-space-12",
+        "--ah-border-default",
+        "--ah-font-mono",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "RecordList",
+        "EmptyState"
+      ],
+      "ant": "Listy",
+      "aliases": [
+        "Listy",
+        "虚拟列表"
+      ]
+    },
+    {
+      "name": "Popover",
+      "title": "气泡卡片",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "按需查看与当前对象相关的补充信息。",
+      "anatomy": [
+        "触发按钮",
+        "标题",
+        "补充内容"
+      ],
+      "states": [
+        "关闭",
+        "展开",
+        "点击外部退出"
+      ],
+      "keyboard": "Enter 展开，Tab 进入内容，Esc 关闭并回到触发器。",
+      "guidance": "把浮层限制在一个对象内，复杂内容移入 Drawer。",
+      "avoid": "不要把必须阅读的执行后果藏在浮层。",
+      "props": [
+        [
+          "label",
+          "string",
+          "打开补充信息的按钮名称。"
+        ],
+        [
+          "title",
+          "string",
+          "浮层标题，应说明当前对象。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "简短说明、属性或低风险入口。"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-elevated",
+        "--ah-layer-menu",
+        "--ah-popup",
+        "--ah-space-16"
+      ],
+      "composeWith": [
+        "Button",
+        "Drawer",
+        "Tooltip"
+      ],
+      "ant": "Popover"
+    },
+    {
+      "name": "Tooltip",
+      "title": "文字提示",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "usage",
+      "purpose": "用一句补充说明解释不常见的指标或术语。",
+      "anatomy": [
+        "帮助图标",
+        "说明文本"
+      ],
+      "states": [
+        "静止",
+        "悬停",
+        "聚焦",
+        "关闭"
+      ],
+      "keyboard": "Tab 聚焦即出现，Esc 隐藏，移出或失焦后消失。",
+      "guidance": "同时支持焦点与悬停，触屏可以点按查看。",
+      "avoid": "不能在文字提示内放链接，也不能只靠悬停解释必填项。",
+      "props": [
+        [
+          "label",
+          "string",
+          "帮助按钮的名称。"
+        ],
+        [
+          "content",
+          "string",
+          "无需操作的补充文字。"
+        ],
+        [
+          "children",
+          "(id) => ReactNode",
+          "自定义链接或按钮触发器，关联提示 ID"
+        ]
+      ],
+      "tokens": [
+        "--ah-action-primary-bg",
+        "--ah-action-primary-text",
+        "--ah-layer-tooltip",
+        "--ah-radius-item"
+      ],
+      "composeWith": [
+        "IconButton",
+        "Popover"
+      ],
+      "ant": "Tooltip"
+    },
+    {
+      "name": "Popconfirm",
+      "title": "气泡确认框",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "在可撤回操作旁就近核对一次简单选择。",
+      "anatomy": [
+        "触发器",
+        "确认问题",
+        "取消",
+        "确认"
+      ],
+      "states": [
+        "收起",
+        "待选择",
+        "已确认",
+        "已取消",
+        "禁用"
+      ],
+      "keyboard": "打开后焦点优先落在取消按钮，Esc 退出且不触发动作。",
+      "guidance": "确认按钮重复具体动作，例如何时清空筛选。",
+      "avoid": "生产写入、吊销和审批要用完整的审查与确认流程。",
+      "props": [
+        [
+          "label",
+          "string",
+          "低风险操作的入口文案。"
+        ],
+        [
+          "question",
+          "string",
+          "确认问题，写清具体对象和影响。"
+        ],
+        [
+          "confirmLabel",
+          "string",
+          "确认按钮说明执行的动作。"
+        ],
+        [
+          "onConfirm",
+          "()=>void",
+          "仅在用户主动确认后调用。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "禁止发起动作。"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-elevated",
+        "--ah-popup",
+        "--ah-layer-menu",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "Button",
+        "Dialog"
+      ],
+      "ant": "Popconfirm"
+    },
+    {
+      "name": "Drawer",
+      "title": "抽屉",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "在保留列表上下文的同时查看详情或编辑局部字段。",
+      "anatomy": [
+        "入口",
+        "不透明侧板",
+        "标题",
+        "内容",
+        "操作区"
+      ],
+      "states": [
+        "关闭",
+        "打开",
+        "焦点受限",
+        "返回"
+      ],
+      "keyboard": "打开后焦点进入抽屉。Tab 在抽屉中移动，Esc 关闭并还原焦点。",
+      "guidance": "保留列表与滚动位置。默认点击蒙层关闭，受控编辑关闭前检查未保存字段。",
+      "avoid": "不能用透明背景让底层表格穿过正文。",
+      "props": [
+        [
+          "label",
+          "string",
+          "非受控模式的打开按钮。"
+        ],
+        [
+          "title",
+          "string",
+          "抽屉标题，同时作为对话框名称。"
+        ],
+        [
+          "description",
+          "string",
+          "补充当前对象、项目或环境。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "正文或编辑字段。"
+        ],
+        [
+          "footer",
+          "ReactNode",
+          "底部操作。"
+        ],
+        [
+          "placement",
+          "'start'|'end'",
+          "贴靠逻辑起点或末端。"
+        ],
+        [
+          "open",
+          "boolean",
+          "外部控制显示时不再渲染内置按钮。"
+        ],
+        [
+          "onChange",
+          "(open:boolean)=>void",
+          "通知外层开关状态。"
+        ],
+        [
+          "busy",
+          "boolean",
+          "提交中锁定蒙层、关闭按钮和 Esc。自定义页脚由调用方禁用。"
+        ],
+        [
+          "dismissOnBackdrop",
+          "boolean",
+          "默认 true，点击蒙层请求关闭。设为 false 时保留关闭按钮和 Esc。"
+        ],
+        [
+          "initialFocus / customHeader",
+          "RefObject / boolean",
+          "自定义导航抬头时传入首个焦点"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-elevated",
+        "--ah-mask",
+        "--ah-popup",
+        "--ah-motion-panel"
+      ],
+      "composeWith": [
+        "Dialog",
+        "Descriptions"
+      ],
+      "ant": "Drawer"
+    },
+    {
+      "name": "Tour",
+      "title": "漫游式引导",
+      "category": "数据展示",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "按步骤介绍现有界面中的入口，并高亮相应目标。",
+      "anatomy": [
+        "启动按钮",
+        "目标轮廓",
+        "说明",
+        "步骤操作"
+      ],
+      "states": [
+        "未启动",
+        "引导中",
+        "上一步",
+        "完成",
+        "退出"
+      ],
+      "keyboard": "启动后聚焦下一步，随时可退出；Esc 关闭并返回入口。",
+      "guidance": "仅在用户主动启动时显示，一步只介绍一个目标。",
+      "avoid": "不要将引导中的下一步和业务确认绑定在一起。",
+      "props": [
+        [
+          "label",
+          "string",
+          "用户主动启动引导的入口。"
+        ],
+        [
+          "steps",
+          "readonly {title:string;description:string;target?:string}[]",
+          "每一步的正文和可选定位名，对应子树的 data-tour 值。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "放置引导目标的界面片段。"
+        ],
+        [
+          "onFinish",
+          "()=>void",
+          "只在完成最后一步后触发。"
+        ]
+      ],
+      "tokens": [
+        "--ah-focus-ring",
+        "--ah-bg-subtle",
+        "--ah-radius-item",
+        "--ah-space-12"
+      ],
+      "composeWith": [
+        "Button",
+        "Space"
+      ],
+      "ant": "Tour"
+    },
+    {
+      "name": "Message",
+      "title": "全局提示",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "把复制、保存等低风险动作的短反馈播报给用户。",
+      "anatomy": [
+        "状态图标",
+        "结果文本"
+      ],
+      "states": [
+        "正常",
+        "成功",
+        "警告",
+        "错误"
+      ],
+      "keyboard": "不抢焦点。普通反馈礼貌播报，紧急失败立即播报。",
+      "guidance": "保持状态区挂载并更新文字，持续时间由调用方控制。",
+      "avoid": "需要重试或影响生产的错误必须保留在原位置。",
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "一句话说明刚完成的动作，不包含需要用户操作的内容。"
+        ],
+        [
+          "tone",
+          "'info'|'success'|'warning'|'error'",
+          "反馈类型，同时用文字说明结果。"
+        ],
+        [
+          "floating",
+          "boolean",
+          "固定在当前视口下方，嵌入示例中关闭。"
+        ],
+        [
+          "className",
+          "string",
+          "额外布局类名。"
+        ]
+      ],
+      "tokens": [
+        "--ah-layer-toast",
+        "--ah-popup",
+        "--ah-bg-elevated",
+        "--ah-radius-item"
+      ],
+      "composeWith": [
+        "Notice",
+        "Notification"
+      ],
+      "ant": "Message"
+    },
+    {
+      "name": "Notification",
+      "title": "通知提醒框",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "让跨页面事件保留可回看的说明和后续操作。",
+      "anatomy": [
+        "事件标题",
+        "影响",
+        "入口",
+        "关闭"
+      ],
+      "states": [
+        "出现",
+        "等待处理",
+        "已关闭"
+      ],
+      "keyboard": "不强制移动焦点，Tab 可访问操作与关闭按钮。",
+      "guidance": "同一事件只提示一次，处理后由调用方移出队列。",
+      "avoid": "不要把关闭通知等同于审批或恢复任务。",
+      "props": [
+        [
+          "title",
+          "string",
+          "事件和对象的简明名称。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "后果与后续处理说明。"
+        ],
+        [
+          "tone",
+          "'info'|'success'|'warning'|'error'",
+          "事件级别。"
+        ],
+        [
+          "action",
+          "ReactNode",
+          "进入详情或恢复的操作。"
+        ],
+        [
+          "onClose",
+          "()=>void",
+          "关闭时通知上层，按事件标识重置实例。"
+        ],
+        [
+          "floating",
+          "boolean",
+          "固定在视口末端。"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-elevated",
+        "--ah-layer-toast",
+        "--ah-popup",
+        "--ah-radius-item"
+      ],
+      "composeWith": [
+        "Notice",
+        "IconButton"
+      ],
+      "ant": "Notification"
+    },
+    {
+      "name": "Progress",
+      "title": "进度条",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "在总量已知时表达当前完成比例。",
+      "anatomy": [
+        "任务名",
+        "进度条",
+        "完成比例"
+      ],
+      "states": [
+        "未开始",
+        "进行中",
+        "完成"
+      ],
+      "keyboard": "不新增焦点，使用原生 progress 暴露当前值和最大值。",
+      "guidance": "根据已完成的真实条目更新，只有全部结束才显示 100%。",
+      "avoid": "无法估算总量时使用 Spin。",
+      "props": [
+        [
+          "label",
+          "string",
+          "说明正在处理的动作。"
+        ],
+        [
+          "value",
+          "number",
+          "已完成份数，自动限制在 0 与 max 之间。"
+        ],
+        [
+          "max",
+          "number",
+          "总份数，默认 100。"
+        ],
+        [
+          "showText",
+          "boolean",
+          "是否同时显示说明与百分比。"
+        ]
+      ],
+      "tokens": [
+        "--ah-text-secondary",
+        "--ah-chart",
+        "--ah-bg-selected",
+        "--ah-radius-pill"
+      ],
+      "composeWith": [
+        "Spin",
+        "Statistic"
+      ],
+      "ant": "Progress"
+    },
+    {
+      "name": "Result",
+      "title": "结果",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "changes",
+      "purpose": "在一个完整流程结束时说明最终结论和下一步。",
+      "anatomy": [
+        "结果图标",
+        "标题",
+        "说明",
+        "后续操作"
+      ],
+      "states": [
+        "成功",
+        "失败",
+        "需处理",
+        "信息"
+      ],
+      "keyboard": "抵达结果页后将焦点放到页面标题，随后按 Tab 访问下一步。",
+      "guidance": "用业务语言说明已生效的范围，失败时提供恢复路径。",
+      "avoid": "处理中不能提前显示成功结果。",
+      "props": [
+        [
+          "title",
+          "string",
+          "明确最终结论。"
+        ],
+        [
+          "tone",
+          "'info'|'success'|'warning'|'error'",
+          "结果类型。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "影响范围、原因或后续说明。"
+        ],
+        [
+          "action",
+          "ReactNode",
+          "下一步最重要的入口。"
+        ]
+      ],
+      "tokens": [
+        "--ah-text-primary",
+        "--ah-text-secondary",
+        "--ah-type-section",
+        "--ah-space-12"
+      ],
+      "composeWith": [
+        "Button",
+        "Notice"
+      ],
+      "ant": "Result"
+    },
+    {
+      "name": "Spin",
+      "title": "加载中",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "audit",
+      "purpose": "在无法计算完成比例时说明当前等待的动作。",
+      "anatomy": [
+        "指示符",
+        "动作文本",
+        "替换内容"
+      ],
+      "states": [
+        "加载中",
+        "已完成",
+        "减少动效"
+      ],
+      "keyboard": "不抢焦点，文字说明持续可读，遵循减少动态效果偏好。",
+      "guidance": "只有短暂等待时使用。长任务展示真实状态和取消入口。",
+      "avoid": "不能用无限旋转替代失败、审批或暂停状态。",
+      "props": [
+        [
+          "label",
+          "string",
+          "说明等待的具体动作。"
+        ],
+        [
+          "active",
+          "boolean",
+          "加载结束后展示实际内容。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "完成后替换等待提示。"
+        ]
+      ],
+      "tokens": [
+        "--ah-text-secondary",
+        "--ah-border-default",
+        "--ah-motion-slow"
+      ],
+      "composeWith": [
+        "Skeleton",
+        "Progress"
+      ],
+      "ant": "Spin"
+    },
+    {
+      "name": "Watermark",
+      "title": "水印",
+      "category": "反馈",
+      "kind": "react",
+      "scene": "audit",
+      "purpose": "为预览内容提供低干扰的来源或保密级别标记。",
+      "anatomy": [
+        "内容层",
+        "重复标注层"
+      ],
+      "states": [
+        "默认",
+        "自定义倾角"
+      ],
+      "keyboard": "覆盖层不参与指针和读屏交互，正文仍可选中和操作。",
+      "guidance": "用短名称标注来源，同样在正文说明保密范围。",
+      "avoid": "水印不能替代访问控制或敏感字段脱敏。",
+      "props": [
+        [
+          "text",
+          "string",
+          "经授权可显示的项目或保密级别。"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "需要标注的预览内容。"
+        ],
+        [
+          "angle",
+          "number",
+          "文字倾角，单位为度。"
+        ]
+      ],
+      "tokens": [
+        "--ah-text-primary",
+        "--ah-type-meta",
+        "--ah-space-24"
+      ],
+      "composeWith": [
+        "Card"
+      ],
+      "ant": "Watermark"
+    },
+    {
+      "name": "Affix",
+      "title": "固钉",
+      "category": "其他",
+      "kind": "react",
+      "scene": "edit",
+      "purpose": "在滚动区域内保留持续需要的操作或上下文。",
+      "anatomy": [
+        "停靠区",
+        "偏移量",
+        "不透明表面"
+      ],
+      "states": [
+        "随内容滚动",
+        "停靠",
+        "触及父级边界"
+      ],
+      "keyboard": "不改变原有焦点顺序，父级应为停靠区域留足滚动内边距。",
+      "guidance": "放在真正的滚动容器内，保留其他控件的焦点可见性。",
+      "avoid": "不要同时叠加多层遮挡内容的吸顶栏。",
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "固定时需要保留的操作或导航。"
+        ],
+        [
+          "edge",
+          "'top'|'bottom'",
+          "停靠滚动区顶部或底部。"
+        ],
+        [
+          "offset",
+          "number",
+          "距离指定边缘的像素数。"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-surface",
+        "--ah-layer-sticky",
+        "--ah-space-12"
+      ],
+      "composeWith": [
+        "Button",
+        "Menu"
+      ],
+      "ant": "Affix"
+    },
+    {
+      "name": "App",
+      "title": "包裹组件",
+      "category": "其他",
+      "kind": "react",
+      "scene": "home",
+      "purpose": "为同一应用作用域提供消息、通知和轻量确认入口。",
+      "anatomy": [
+        "应用内容",
+        "消息区",
+        "通知区",
+        "确认层"
+      ],
+      "states": [
+        "闲置",
+        "短消息",
+        "持续通知",
+        "确认中"
+      ],
+      "keyboard": "短反馈不抢焦点，确认层先聚焦取消，Esc 关闭并返回发起控件。",
+      "guidance": "在同一主题作用域内调用反馈，让异步操作的结果靠近上下文。",
+      "avoid": "生产审批须保留证据，不应简化成一次 confirm 调用。",
+      "props": [
+        [
+          "children",
+          "ReactNode | ((feedback:FeedbackActions)=>ReactNode)",
+          "应用内容，函数形式可以获取 message、notify 和 confirm。"
+        ],
+        [
+          "duration",
+          "number",
+          "短消息停留毫秒数，默认 3000，设为 0 持续显示。"
+        ]
+      ],
+      "tokens": [
+        "--ah-layer-toast",
+        "--ah-bg-elevated",
+        "--ah-popup",
+        "--ah-mask"
+      ],
+      "composeWith": [
+        "Notification",
+        "Message",
+        "Dialog",
+        "Button"
+      ],
+      "ant": "App"
+    },
+    {
+      "name": "BorderBeam",
+      "title": "边框流光",
+      "category": "其他",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "以一次短暂的中性描边提示刚出现的内容。",
+      "anatomy": [
+        "内容区",
+        "轮廓",
+        "装饰亮段"
+      ],
+      "states": [
+        "静止",
+        "播放",
+        "减少动效"
+      ],
+      "keyboard": "不新增焦点，装饰不拦截点击，减少动效时保持静止。",
+      "guidance": "仅在新的结果首次出现时播放一次，同时给出文本提示。",
+      "avoid": "不使用持续闪动的边框表达错误、等待或审批。",
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "需要提示用户注意的新内容。"
+        ],
+        [
+          "active",
+          "boolean",
+          "从关闭变为开启时播放一次，减少动效模式下使用静态描边。"
+        ]
+      ],
+      "tokens": [
+        "--ah-border-default",
+        "--ah-text-primary",
+        "--ah-radius-panel",
+        "--ah-motion-slow"
+      ],
+      "composeWith": [
+        "Card"
+      ],
+      "ant": "BorderBeam"
+    },
+    {
+      "name": "ConfigProvider",
+      "title": "全局化配置",
+      "category": "其他",
+      "kind": "react",
+      "scene": "admin",
+      "purpose": "给应用或局部预览指定主题、语言标记、方向和表单禁用范围。",
+      "anatomy": [
+        "配置边界",
+        "主题",
+        "控件树"
+      ],
+      "states": [
+        "继承",
+        "浅色",
+        "深色",
+        "表单锁定"
+      ],
+      "keyboard": "禁用区域内原生表单项退出 Tab 序列，普通链接仍保持可访问。",
+      "guidance": "优先继承现有主题。语言标记仅声明内容语言，文案由业务提供。",
+      "avoid": "前端禁用不代替权限校验，不能用方向配置翻转数据含义。",
+      "props": [
+        [
+          "children",
+          "ReactNode",
+          "共享配置的组件树。"
+        ],
+        [
+          "mode",
+          "'light'|'dark'",
+          "显式指定主题，省略时继承上层主题。"
+        ],
+        [
+          "locale",
+          "string",
+          "作用域语言标签，如 zh-CN。"
+        ],
+        [
+          "direction",
+          "'ltr'|'rtl'",
+          "内容阅读方向。"
+        ],
+        [
+          "disabled",
+          "boolean",
+          "通过 fieldset 禁用范围内的原生表单控件。"
+        ],
+        [
+          "label",
+          "string",
+          "批量禁用时供辅助技术识别的分组名。"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-canvas",
+        "--ah-text-primary",
+        "--ah-field-border"
+      ],
+      "composeWith": [
+        "Theme",
+        "Field",
+        "Button"
+      ],
+      "ant": "ConfigProvider"
+    },
+    {
+      "name": "Link",
+      "title": "链接",
+      "category": "导航",
+      "scene": "run",
+      "kind": "react",
+      "purpose": "打开另一个页面、文档或可分享的业务对象。",
+      "anatomy": [
+        "目标名称",
+        "可选图标",
+        "焦点环"
+      ],
+      "states": [
+        "默认",
+        "悬停",
+        "焦点"
+      ],
+      "keyboard": "Tab 聚焦，Enter 跳转。保留浏览器复制链接和在新标签中打开的能力。",
+      "guidance": "导航提供真实 href。整行链接选择 block，正文链接说明目标，作为页面主入口时使用 primary。",
+      "avoid": "不要用链接批准请求或删除对象。写入使用 Button。",
+      "props": [
+        [
+          "href",
+          "string",
+          "可分享的目标地址"
+        ],
+        [
+          "variant",
+          "text / inline / block / primary / secondary / quiet",
+          "按上下文选择链接外观"
+        ],
+        [
+          "size",
+          "sm / md",
+          "按钮外观的尺寸"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "给出明确的跳转目标"
+        ]
+      ],
+      "tokens": [
+        "--ah-accent-fg",
+        "--ah-text-primary",
+        "--ah-border-control",
+        "--ah-focus-ring"
+      ]
+    },
+    {
+      "name": "TextArea",
+      "title": "多行输入",
+      "category": "输入",
+      "scene": "new",
+      "kind": "react",
+      "purpose": "输入任务目标、拒绝理由或变更说明。",
+      "anatomy": [
+        "常驻标签",
+        "输入区",
+        "字数提示",
+        "错误说明"
+      ],
+      "states": [
+        "默认",
+        "聚焦",
+        "输入",
+        "只读",
+        "错误",
+        "禁用"
+      ],
+      "keyboard": "Tab 聚焦，Enter 换行。多行编辑不会提交所在表单。",
+      "guidance": "使用 maxLength 限制长度，受控输入可显示实时计数。拒绝或取消仍需保留草稿。",
+      "avoid": "不要仅用占位文字说明必填原因。",
+      "props": [
+        [
+          "label",
+          "string",
+          "常驻名称"
+        ],
+        [
+          "rows",
+          "number",
+          "初始可见行数"
+        ],
+        [
+          "value / onChange",
+          "string / ChangeEventHandler",
+          "同步原始文本"
+        ],
+        [
+          "maxLength / showCount",
+          "number / boolean",
+          "长度上限与受控计数"
+        ],
+        [
+          "hint / error",
+          "ReactNode / string",
+          "输入帮助与可恢复错误"
+        ]
+      ],
+      "tokens": [
+        "--ah-field-h",
+        "--ah-field-border",
+        "--ah-field-radius",
+        "--ah-field-invalid",
+        "--ah-text-muted",
+        "--ah-focus-ring"
+      ]
+    },
+    {
+      "name": "CommandSearch",
+      "title": "命令搜索",
+      "category": "导航",
+      "scene": "tasks",
+      "kind": "react",
+      "purpose": "在当前身份可见的页面、命令或记录中搜索并跳转。",
+      "anatomy": [
+        "搜索框",
+        "结果列表",
+        "活动项",
+        "空态"
+      ],
+      "states": [
+        "初始",
+        "输入",
+        "键盘定位",
+        "空结果"
+      ],
+      "keyboard": "上、下键循环浏览，Enter 选择当前结果。输入法组字期间不拦截按键。",
+      "guidance": "使用稳定的结果 ID，输入框保留焦点。与 Dialog 组合时把同一个引用传给 inputRef 和 initialFocus。",
+      "avoid": "搜索结果由调用方先按权限和项目过滤。不要在选中时直接执行高风险写入。",
+      "props": [
+        [
+          "label / placeholder",
+          "string",
+          "搜索范围与输入提示"
+        ],
+        [
+          "value / onChange",
+          "string / (query) => void",
+          "由调用方维护查询和匹配规则"
+        ],
+        [
+          "items",
+          "{id, label, detail?}[]",
+          "按相关性排列可访问结果"
+        ],
+        [
+          "onSelect",
+          "(id) => void",
+          "选择结果后打开记录"
+        ],
+        [
+          "selectFirst",
+          "boolean",
+          "空查询时是否也预选首项"
+        ],
+        [
+          "empty",
+          "ReactNode",
+          "没有结果时的恢复提示"
+        ],
+        [
+          "inputRef",
+          "RefObject",
+          "用于弹窗初始聚焦"
+        ]
+      ],
+      "tokens": [
+        "--ah-queue-selected-bg",
+        "--ah-queue-selected-fg",
+        "--ah-accent-mark",
+        "--ah-bg-hover",
+        "--ah-field-border",
+        "--ah-focus-ring"
+      ]
+    },
+    {
+      "name": "ChartCursor",
+      "title": "图表游标",
+      "category": "数据",
+      "scene": "usage",
+      "kind": "react",
+      "purpose": "按时间或分桶核对一条序列的具体数值。",
+      "anatomy": [
+        "采样范围",
+        "图形",
+        "读数",
+        "焦点环"
+      ],
+      "states": [
+        "概览",
+        "指向",
+        "键盘定位",
+        "边界"
+      ],
+      "keyboard": "方向键逐点，Home、End 跳到首尾，PageUp、PageDown 跳 10 个点，Esc 恢复概览。",
+      "guidance": "传入完整的时间、数值和单位作为 valueText。折线使用 point，分桶柱状图使用 band，回调索引从 0 开始。",
+      "avoid": "游标不包含其他交互控件。无采样时应给出 EmptyState。",
+      "props": [
+        [
+          "label",
+          "string",
+          "说明序列含义"
+        ],
+        [
+          "count / index",
+          "number",
+          "样本数与当前索引"
+        ],
+        [
+          "scale",
+          "point / band",
+          "最近采样点或分桶"
+        ],
+        [
+          "valueText",
+          "string",
+          "可读的当前采样值"
+        ],
+        [
+          "onInspect",
+          "(index | null) => void",
+          "退出查看时接收 null"
+        ],
+        [
+          "children",
+          "ReactNode",
+          "由业务提供的图形与标注"
+        ]
+      ],
+      "tokens": [
+        "--ah-chart",
+        "--ah-target-min",
+        "--ah-focus-width",
+        "--ah-focus-ring",
+        "--ah-focus-offset"
+      ]
+    },
+    {
+      "name": "ResizeHandle",
+      "title": "宽度调节柄",
+      "category": "布局",
+      "scene": "home",
+      "kind": "react",
+      "purpose": "在不更改页面上下文的情况下调整相邻区域宽度。",
+      "anatomy": [
+        "目标区域",
+        "分隔条",
+        "范围与步长"
+      ],
+      "states": [
+        "默认",
+        "悬停",
+        "焦点",
+        "拖动",
+        "边界"
+      ],
+      "keyboard": "左右键微调，Home、End 到达边界。Enter 或双击恢复默认宽度。",
+      "guidance": "独立侧栏使用 px，按占比平分容器可选用 Splitter。上下限需给相邻内容保留可读宽度。",
+      "avoid": "不能只提供鼠标拖动，也不能把收起状态与最小宽度混为一谈。",
+      "props": [
+        [
+          "label / controls",
+          "string",
+          "说明调节对象并关联区域 ID"
+        ],
+        [
+          "min / max",
+          "number",
+          "允许的宽度范围"
+        ],
+        [
+          "value / defaultValue",
+          "number",
+          "当前宽度和复位宽度"
+        ],
+        [
+          "unit / step",
+          "px 或 % / number",
+          "单位与键盘步长"
+        ],
+        [
+          "onChange",
+          "(width) => void",
+          "同步新宽度"
+        ]
+      ],
+      "tokens": [
+        "--ah-target-min",
+        "--ah-border-control",
+        "--ah-focus-ring"
+      ]
+    },
+    {
+      "name": "AppShell",
+      "title": "应用壳层",
+      "category": "产品模式",
+      "kind": "pattern",
+      "scene": "home",
+      "purpose": "固定工作区、项目范围和当前环境。",
+      "anatomy": [
+        "导航轨",
+        "账户与项目",
+        "主体",
+        "工具组"
+      ],
+      "states": [
+        "收起",
+        "展开",
+        "调整宽度",
+        "移动抽屉"
+      ],
+      "keyboard": "提供跳至主内容的入口。抽屉打开后限制焦点，Esc 关闭并回到触发器。",
+      "guidance": "工作台与后台保留同一主题、项目范围和导航位置。用 Admin 和环境文字标识后台身份。导航轨与窄屏抽屉使用不透明的 --ah-bg-rail，仅在抽屉外显示 --ah-mask 遮罩。",
+      "avoid": "不要在工作区切换后遗留上一环境的提交动作。",
+      "tokens": [
+        "--ah-rail-width",
+        "--ah-bg-rail",
+        "--ah-mask",
+        "--ah-shell-h",
+        "--ah-queue-width",
+        "--ah-panel-inset",
+        "--ah-panel-bg",
+        "--ah-panel-radius",
+        "--ah-panel-shadow"
+      ],
+      "composeWith": [
+        "DshMark",
+        "Theme",
+        "SplitView",
+        "Queue",
+        "IconButton"
+      ]
+    },
+    {
+      "name": "CommandPalette",
+      "title": "全局搜索",
+      "category": "产品模式",
+      "kind": "pattern",
+      "scene": "tasks",
+      "purpose": "从键盘或导航搜索到当前项目内的资源。",
+      "anatomy": [
+        "搜索入口",
+        "输入框",
+        "分组结果",
+        "空结果"
+      ],
+      "states": [
+        "关闭",
+        "展开",
+        "匹配",
+        "无结果"
+      ],
+      "keyboard": "⌘ / Ctrl + K 打开，方向键定位，Enter 跳转，Esc 退出。",
+      "guidance": "仅列出有权访问的结果。显示对象类型和项目，避免相似名称选错。",
+      "avoid": "禁止在搜索结果中直接执行不可逆操作。",
+      "tokens": [
+        "--ah-bg-elevated",
+        "--ah-layer-dialog",
+        "--ah-mask",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "Field",
+        "Dialog",
+        "EmptyState"
+      ]
+    },
+    {
+      "name": "TaskComposer",
+      "title": "新建任务",
+      "category": "产品模式",
+      "kind": "pattern",
+      "scene": "new",
+      "purpose": "委派前明确目标与可写范围。",
+      "anatomy": [
+        "项目",
+        "目标",
+        "分支与智能体",
+        "权限和预算",
+        "确认计划"
+      ],
+      "states": [
+        "草稿",
+        "校验失败",
+        "待确认",
+        "执行中"
+      ],
+      "keyboard": "标签与输入对应，提交后聚焦新对象标题。草稿按身份和项目恢复。",
+      "guidance": "新建任务保留可核对的目标、权限、预算和启动条件。写入前展示计划。",
+      "avoid": "项目改变后不能复用另一项目的分支或草稿。",
+      "tokens": [
+        "--ah-field-h",
+        "--ah-field-border",
+        "--ah-text-muted",
+        "--ah-button-bg"
+      ],
+      "composeWith": [
+        "SelectField",
+        "Field",
+        "Notice",
+        "Button"
+      ]
+    },
+    {
+      "name": "RunTimeline",
+      "title": "执行过程",
+      "category": "产品模式",
+      "kind": "pattern",
+      "scene": "run",
+      "purpose": "把运行事件组织成可以审查的时间线。",
+      "anatomy": [
+        "阶段",
+        "时间",
+        "结果摘要",
+        "日志与产物"
+      ],
+      "states": [
+        "等待",
+        "进行中",
+        "暂停",
+        "失败",
+        "完成"
+      ],
+      "keyboard": "按源顺序读，时间提供可理解文本。增量事件不移动当前焦点。",
+      "guidance": "阶段摘要与右侧证据属于同一运行及尝试，保留交接和恢复信息。",
+      "avoid": "勿把内部推理、原始凭证或高频 Token 流当成操作日志。",
+      "tokens": [
+        "--ah-agent-executing-fg",
+        "--ah-agent-waiting-fg",
+        "--ah-border-subtle",
+        "--ah-font-mono"
+      ],
+      "composeWith": [
+        "Status",
+        "Tabs",
+        "CodeDiff"
+      ]
+    },
+    {
+      "name": "ApprovalReview",
+      "title": "生产审批",
+      "category": "产品模式",
+      "kind": "pattern",
+      "scene": "approvals",
+      "purpose": "批准单次、限定范围的生产操作。",
+      "anatomy": [
+        "环境与风险",
+        "目标",
+        "完整请求",
+        "预检",
+        "拒绝或授权"
+      ],
+      "states": [
+        "待审批",
+        "已拒绝",
+        "待执行",
+        "已执行",
+        "失效"
+      ],
+      "keyboard": "审查区在确认按钮前。可用键盘阅读全部请求。二次确认不自动聚焦批准。",
+      "guidance": "明确“授权一次”的范围。授权后回到运行待执行，执行结果另行记录。",
+      "avoid": "审批通过不能直接显示任务已完成。任何证据变化都应让旧授权失效。",
+      "tokens": [
+        "--ah-warn",
+        "--ah-bg-warn",
+        "--ah-critical-ink",
+        "--ah-critical-bg",
+        "--ah-code-surface"
+      ],
+      "composeWith": [
+        "CodeDiff",
+        "Status",
+        "Dialog",
+        "Field",
+        "Button"
+      ],
+      "aliases": [
+        "待审批任务",
+        "待审批任务队列",
+        "人工审批",
+        "授权",
+        "HITL"
+      ],
+      "additionalStories": [
+        "flow--refuse-request"
+      ]
+    },
+    {
+      "name": "SandboxRecovery",
+      "title": "沙箱恢复",
+      "category": "产品模式",
+      "kind": "pattern",
+      "scene": "sandboxes",
+      "purpose": "对照资源上限和最后快照，确定是否可继续。",
+      "anatomy": [
+        "失败原因",
+        "资源曲线",
+        "快照与恢复点",
+        "恢复动作"
+      ],
+      "states": [
+        "失败",
+        "可恢复",
+        "恢复中",
+        "恢复成功",
+        "无权限"
+      ],
+      "keyboard": "操作前给出恢复位置和资源影响。无法恢复时提供回到任务或申请权限的入口。",
+      "guidance": "明确重放边界和增量资源，不重复产生外部副作用。",
+      "avoid": "没有可用快照时不可展示为从断点继续。",
+      "tokens": [
+        "--ah-bg-error",
+        "--ah-negative-ink",
+        "--ah-bg-warn",
+        "--ah-warn"
+      ],
+      "composeWith": [
+        "Notice",
+        "Button",
+        "Dialog",
+        "Status"
+      ]
+    },
+    {
+      "name": "UsageChart",
+      "title": "用量趋势",
+      "category": "产品模式",
+      "kind": "pattern",
+      "scene": "usage",
+      "purpose": "比较不同项目和智能体的已结算历史用量。",
+      "anatomy": [
+        "周期",
+        "单位",
+        "趋势",
+        "明细与统计截止时间"
+      ],
+      "states": [
+        "切换分组",
+        "无数据",
+        "更新中",
+        "已结算"
+      ],
+      "keyboard": "数值提供正文或表格等价信息，指针浮层提供键盘路径。",
+      "guidance": "周期变化后同步统计口径、刻度和明细。说明实时任务和历史账单之间的边界。",
+      "avoid": "禁止用当前路由配置重新计算历史账单。",
+      "tokens": [
+        "--ah-chart",
+        "--ah-type-metric",
+        "--ah-font-mono"
+      ],
+      "composeWith": [
+        "SegmentedControl",
+        "DataTable",
+        "EmptyState"
+      ]
+    },
+    {
+      "name": "LatencyChart",
+      "title": "延迟监控",
+      "category": "产品模式",
+      "kind": "pattern",
+      "scene": "admin",
+      "purpose": "将突增、阈值触发和分流事件放在同一时间范围。",
+      "anatomy": [
+        "当前读数",
+        "阈值线",
+        "观察窗口",
+        "分流事件",
+        "流量分配"
+      ],
+      "states": [
+        "健康",
+        "降级",
+        "备用",
+        "无样本"
+      ],
+      "keyboard": "曲线可以方向键读取数据，事件提供可访问的文本链接。",
+      "guidance": "注明单位、聚合窗口和采样时间。当前 5 分钟均值与可调观察区间分别标注。",
+      "avoid": "没有流量时展示无样本，不能当成 0 ms。",
+      "tokens": [
+        "--ah-chart",
+        "--ah-warn",
+        "--ah-good-dot"
+      ],
+      "composeWith": [
+        "SegmentedControl",
+        "Notice",
+        "Status"
+      ]
+    },
+    {
+      "name": "RouteEditor",
+      "title": "路由编辑",
+      "category": "产品模式",
+      "kind": "pattern",
+      "scene": "edit",
+      "purpose": "在变更前识别目标、生效配置和候选差异。",
+      "anatomy": [
+        "项目与名称",
+        "原版本",
+        "主备比例",
+        "理由",
+        "提交审核"
+      ],
+      "states": [
+        "草稿",
+        "无变更",
+        "校验失败",
+        "待审核",
+        "版本过期"
+      ],
+      "keyboard": "使用数字可读的输入方式，按顺序聚焦，首个错误可定位。",
+      "guidance": "主备权重之和为 100%，写入理由后提交。未获批配置用“申请值”标注。",
+      "avoid": "不可把待审权重合并进正在服务的流量。",
+      "tokens": [
+        "--ah-field-h",
+        "--ah-field-border",
+        "--ah-field-invalid",
+        "--ah-bg-warn"
+      ],
+      "composeWith": [
+        "Field",
+        "SelectField",
+        "Notice",
+        "CodeDiff",
+        "Dialog"
+      ],
+      "additionalStories": [
+        "flow--read-only"
+      ]
+    },
+    {
+      "name": "ChangeReview",
+      "title": "配置审核",
+      "category": "产品模式",
+      "kind": "pattern",
+      "scene": "changes",
+      "purpose": "让独立审核人基于同一基线批准或驳回配置。",
+      "anatomy": [
+        "申请人",
+        "申请理由",
+        "版本差异",
+        "风险",
+        "审核动作"
+      ],
+      "states": [
+        "待审核",
+        "已驳回",
+        "已生效",
+        "已过期",
+        "只读"
+      ],
+      "keyboard": "对比区按字段给出变更前后值。不可提交时显示明确原因，保留查看入口。",
+      "guidance": "核对申请人与审核人不同，重新校验当前配置版本、权限及环境。",
+      "avoid": "不允许自审、重复处理、审批已过期的基线。",
+      "tokens": [
+        "--ah-diff-add",
+        "--ah-diff-remove",
+        "--ah-critical-ink"
+      ],
+      "composeWith": [
+        "Queue",
+        "SplitView",
+        "CodeDiff",
+        "Dialog"
+      ],
+      "aliases": [
+        "双人复核",
+        "过期变更",
+        "路由审核"
+      ],
+      "additionalStories": [
+        "flow--own-change",
+        "flow--stale-change"
+      ]
+    },
+    {
+      "name": "AuditRecord",
+      "title": "审计详情",
+      "category": "产品模式",
+      "kind": "pattern",
+      "scene": "event",
+      "purpose": "还原事件发生时的事实，允许回到当前资源。",
+      "anatomy": [
+        "事件 ID",
+        "操作者",
+        "时间",
+        "主体",
+        "差异与结果"
+      ],
+      "states": [
+        "已记录",
+        "已脱敏",
+        "原资源不可见"
+      ],
+      "keyboard": "保留结构化表头和可读时间，资源回链清楚标明“当前”。",
+      "guidance": "快照按发生时的信息呈现。授权、执行、拒绝和撤销分别记录。",
+      "avoid": "历史详情不能覆盖为资源当前状态。",
+      "tokens": [
+        "--ah-font-mono",
+        "--ah-diff-add",
+        "--ah-diff-remove",
+        "--ah-detail-text"
+      ],
+      "composeWith": [
+        "DataTable",
+        "CodeDiff",
+        "Status"
+      ]
+    },
+    {
+      "ant": "ProLayout",
+      "name": "ConsoleLayout",
+      "title": "后台布局",
+      "category": "高级组合",
+      "kind": "pattern",
+      "storyId": "compose--console-layout",
+      "scene": "admin",
+      "purpose": "按项目切换管理内容，保留身份与环境。",
+      "anatomy": [
+        "环境",
+        "导航",
+        "内容"
+      ],
+      "states": [
+        "概览",
+        "切换分区"
+      ],
+      "keyboard": "使用 Tab 访问各项操作，保留可见焦点。反馈通过状态区或原生控件名称提供。",
+      "guidance": "切换分区只改变当前任务区，保留全局环境。",
+      "avoid": "切换视图不能同时更改生产目标。",
+      "tokens": [
+        "--ah-space-16",
+        "--ah-text-primary",
+        "--ah-border-default",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "Layout",
+        "SegmentedControl",
+        "Descriptions",
+        "Statistic",
+        "Grid",
+        "Tag"
+      ],
+      "aliases": [
+        "ProLayout"
+      ]
+    },
+    {
+      "ant": "ProForm",
+      "name": "PolicyForm",
+      "title": "策略表单",
+      "category": "高级组合",
+      "kind": "pattern",
+      "storyId": "compose--policy-form",
+      "scene": "add",
+      "purpose": "填写路由名称与权重，在写入前核算总量。",
+      "anatomy": [
+        "资源名",
+        "比例校验",
+        "回执"
+      ],
+      "states": [
+        "编辑",
+        "校验",
+        "保存草稿"
+      ],
+      "keyboard": "使用 Tab 访问各项操作，保留可见焦点。反馈通过状态区或原生控件名称提供。",
+      "guidance": "使用明确的单位，保留用户草稿并区分校验与发布。",
+      "avoid": "保存草稿不能自动发布。",
+      "tokens": [
+        "--ah-space-16",
+        "--ah-text-primary",
+        "--ah-border-default",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "Form",
+        "Field",
+        "InputNumber",
+        "Progress",
+        "Notice"
+      ],
+      "aliases": [
+        "ProForm"
+      ]
+    },
+    {
+      "ant": "ProTable",
+      "name": "QueryTable",
+      "title": "查询表格",
+      "category": "高级组合",
+      "kind": "pattern",
+      "storyId": "compose--query-table",
+      "scene": "routes",
+      "purpose": "结合搜索、排序与分页查找多条资源记录。",
+      "anatomy": [
+        "查询条件",
+        "结果表",
+        "分页"
+      ],
+      "states": [
+        "初始",
+        "查询",
+        "翻页",
+        "无结果"
+      ],
+      "keyboard": "使用 Tab 访问各项操作，保留可见焦点。反馈通过状态区或原生控件名称提供。",
+      "guidance": "先筛选和排序，再对结果分页。更改查询后回到第一页。",
+      "avoid": "不要只在当前页做搜索或排序。",
+      "tokens": [
+        "--ah-space-16",
+        "--ah-text-primary",
+        "--ah-border-default",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "Field",
+        "DataTable",
+        "Pagination",
+        "EmptyState",
+        "Status"
+      ],
+      "aliases": [
+        "ProTable"
+      ]
+    },
+    {
+      "ant": "ProDescriptions",
+      "name": "ResourceDetails",
+      "title": "资源详情",
+      "category": "高级组合",
+      "kind": "pattern",
+      "storyId": "compose--resource-details",
+      "scene": "route",
+      "purpose": "结合基本属性、状态和变更记录核实当前版本。",
+      "anatomy": [
+        "资源信息",
+        "版本说明",
+        "历史记录"
+      ],
+      "states": [
+        "展开",
+        "收起"
+      ],
+      "keyboard": "使用 Tab 访问各项操作，保留可见焦点。反馈通过状态区或原生控件名称提供。",
+      "guidance": "分开标识实时状态和历史快照，证据按时间顺序展示。",
+      "avoid": "不能用当前值替代事件发生时的记录。",
+      "tokens": [
+        "--ah-space-16",
+        "--ah-text-primary",
+        "--ah-border-default",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "Card",
+        "Descriptions",
+        "Status",
+        "Collapse",
+        "Timeline"
+      ],
+      "aliases": [
+        "ProDescriptions"
+      ]
+    },
+    {
+      "ant": "ProList",
+      "name": "ArtifactList",
+      "title": "产物清单",
+      "category": "高级组合",
+      "kind": "pattern",
+      "storyId": "compose--artifact-list",
+      "scene": "run",
+      "purpose": "按类别筛选交付物，在不离开列表的情况下查看依据。",
+      "anatomy": [
+        "范围",
+        "摘要",
+        "列表",
+        "详情"
+      ],
+      "states": [
+        "全部",
+        "筛选",
+        "详情"
+      ],
+      "keyboard": "使用 Tab 访问各项操作，保留可见焦点。反馈通过状态区或原生控件名称提供。",
+      "guidance": "资源摘要提供稳定标识，查看详情后返回同一范围。",
+      "avoid": "浏览产物不能触发发布。",
+      "tokens": [
+        "--ah-space-16",
+        "--ah-text-primary",
+        "--ah-border-default",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "SegmentedControl",
+        "RecordList",
+        "Drawer",
+        "Button",
+        "Descriptions"
+      ],
+      "aliases": [
+        "ProList"
+      ]
+    },
+    {
+      "ant": "EditableProTable",
+      "name": "EditableTable",
+      "title": "行内编辑",
+      "category": "高级组合",
+      "kind": "pattern",
+      "storyId": "compose--editable-table",
+      "scene": "edit",
+      "purpose": "在同一行核对和调整项目配额，保存与取消明确分开。",
+      "anatomy": [
+        "当前值",
+        "草稿",
+        "输入校验",
+        "确认与取消"
+      ],
+      "states": [
+        "浏览",
+        "编辑",
+        "无效",
+        "已保存",
+        "已还原"
+      ],
+      "keyboard": "使用 Tab 访问各项操作，保留可见焦点。在本行按 Esc 退出编辑，焦点回到编辑按钮。",
+      "guidance": "每次只编辑一行，提交前提示上限，取消后清理未保存的输入。",
+      "avoid": "禁止在失焦时自动提交。",
+      "tokens": [
+        "--ah-space-16",
+        "--ah-text-primary",
+        "--ah-border-default",
+        "--ah-focus-ring"
+      ],
+      "composeWith": [
+        "DataTable",
+        "InputNumber",
+        "Button",
+        "Space",
+        "Message"
+      ],
+      "aliases": [
+        "EditableProTable"
+      ]
+    },
+    {
+      "name": "BulkActionBar",
+      "title": "批量操作",
+      "category": "扩展约定",
+      "kind": "contract",
+      "scene": "tasks",
+      "purpose": "对同类项目执行有边界的批量操作。",
+      "anatomy": [
+        "选择数",
+        "当前范围",
+        "动作",
+        "取消选择",
+        "逐项结果"
+      ],
+      "states": [
+        "未选",
+        "部分选择",
+        "当前页全选",
+        "跨页全选",
+        "部分失败"
+      ],
+      "keyboard": "选择框有对象名称，数量变化用状态区播报。操作结束恢复至列表。",
+      "guidance": "跨页全选要求显式升级范围。保留失败 ID，支持仅重试失败项。",
+      "avoid": "高风险生产审批和个人授权禁止无差别批量通过。",
+      "tokens": [
+        "--ah-layer-sticky",
+        "--ah-bg-elevated",
+        "--ah-border-default"
+      ],
+      "composeWith": [
+        "DataTable",
+        "Checkbox",
+        "Button",
+        "Dialog",
+        "Notice"
+      ]
+    },
+    {
+      "name": "PermissionMatrix",
+      "title": "权限矩阵",
+      "category": "扩展约定",
+      "kind": "contract",
+      "scene": "admin",
+      "purpose": "按主体、动作和作用域展示权限。",
+      "anatomy": [
+        "主体",
+        "资源",
+        "动作",
+        "继承来源",
+        "授权变化"
+      ],
+      "states": [
+        "允许",
+        "拒绝",
+        "继承",
+        "冲突",
+        "不可编辑"
+      ],
+      "keyboard": "表格有行列头。每个复选框同时标明主体、资源和动作。",
+      "guidance": "有效权限优先展示。高权限提升需独立确认与审计，服务端再授权。",
+      "avoid": "禁用态不可仅靠悬停说明原因，不要混淆继承与直接授予。",
+      "tokens": [
+        "--ah-control-check",
+        "--ah-control-checked",
+        "--ah-row"
+      ],
+      "composeWith": [
+        "DataTable",
+        "Checkbox",
+        "Notice"
+      ]
+    },
+    {
+      "name": "StreamLog",
+      "title": "流式日志",
+      "category": "扩展约定",
+      "kind": "contract",
+      "scene": "run",
+      "purpose": "在持续输出时保留阅读位置和可检索的上下文。",
+      "anatomy": [
+        "时间与来源",
+        "事件内容",
+        "最新计数",
+        "回到最新",
+        "连接状态"
+      ],
+      "states": [
+        "跟随",
+        "阅读历史",
+        "断线",
+        "补齐",
+        "已结束"
+      ],
+      "keyboard": "滚动区有名称，可暂停跟随。只播报关键节点，逐行更新不打断读屏。",
+      "guidance": "按稳定游标去重。用户上翻即暂停自动滚动，显示新增数量。",
+      "avoid": "不能在自动重连时重新执行命令或再次授权。",
+      "tokens": [
+        "--ah-font-mono",
+        "--ah-code-text",
+        "--ah-code-surface"
+      ],
+      "composeWith": [
+        "Status",
+        "Notice",
+        "Button"
+      ]
+    },
+    {
+      "name": "Evaluation",
+      "title": "评测对照",
+      "category": "扩展约定",
+      "kind": "contract",
+      "scene": "run",
+      "purpose": "在相同评测集与版本范围内展示候选运行的回归。",
+      "anatomy": [
+        "基线",
+        "候选",
+        "样本数",
+        "差值",
+        "失败证据"
+      ],
+      "states": [
+        "运行中",
+        "已完成",
+        "不可比",
+        "回归",
+        "无样本"
+      ],
+      "keyboard": "指标和增减方向均用文字与数字，表格列名包含单位。",
+      "guidance": "记录数据集版本、模型、评分口径和重跑次数。保留逐条失败样本入口。",
+      "avoid": "模型、样本或阈值不相同时禁止直接得出胜负结论。",
+      "tokens": [
+        "--ah-row",
+        "--ah-positive-ink",
+        "--ah-negative-ink"
+      ],
+      "composeWith": [
+        "DataTable",
+        "Status",
+        "CodeDiff"
+      ]
+    }
+  ],
+  "coverage": {
+    "edition": "6.7.4",
+    "source": "https://ant.design/components/overview-cn/",
+    "rows": [
+      {
+        "ant": "Button",
+        "title": "按钮",
+        "category": "通用",
+        "focus": "Button",
+        "status": "existing"
+      },
+      {
+        "ant": "FloatButton",
+        "title": "悬浮按钮",
+        "category": "通用",
+        "focus": "FloatButton",
+        "status": "new"
+      },
+      {
+        "ant": "Icon",
+        "title": "图标",
+        "category": "通用",
+        "focus": "Icon",
+        "status": "new"
+      },
+      {
+        "ant": "Typography",
+        "title": "排版",
+        "category": "通用",
+        "focus": "Typography",
+        "status": "new"
+      },
+      {
+        "ant": "Divider",
+        "title": "分割线",
+        "category": "布局",
+        "focus": "Divider",
+        "status": "new"
+      },
+      {
+        "ant": "Flex",
+        "title": "弹性布局",
+        "category": "布局",
+        "focus": "Flex",
+        "status": "new"
+      },
+      {
+        "ant": "Grid",
+        "title": "栅格",
+        "category": "布局",
+        "focus": "Grid",
+        "status": "new"
+      },
+      {
+        "ant": "Layout",
+        "title": "布局",
+        "category": "布局",
+        "focus": "Layout",
+        "status": "new"
+      },
+      {
+        "ant": "Masonry",
+        "title": "瀑布流",
+        "category": "布局",
+        "focus": "Masonry",
+        "status": "new"
+      },
+      {
+        "ant": "Space",
+        "title": "间距",
+        "category": "布局",
+        "focus": "Space",
+        "status": "new"
+      },
+      {
+        "ant": "Splitter",
+        "title": "分隔面板",
+        "category": "布局",
+        "focus": "Splitter",
+        "status": "new"
+      },
+      {
+        "ant": "Anchor",
+        "title": "锚点",
+        "category": "导航",
+        "focus": "Anchor",
+        "status": "new"
+      },
+      {
+        "ant": "Breadcrumb",
+        "title": "面包屑",
+        "category": "导航",
+        "focus": "Breadcrumb",
+        "status": "new"
+      },
+      {
+        "ant": "Dropdown",
+        "title": "下拉菜单",
+        "category": "导航",
+        "focus": "Dropdown",
+        "status": "new"
+      },
+      {
+        "ant": "Menu",
+        "title": "导航菜单",
+        "category": "导航",
+        "focus": "Menu",
+        "status": "new"
+      },
+      {
+        "ant": "Pagination",
+        "title": "分页",
+        "category": "导航",
+        "focus": "Pagination",
+        "status": "new"
+      },
+      {
+        "ant": "Steps",
+        "title": "步骤条",
+        "category": "导航",
+        "focus": "Steps",
+        "status": "new"
+      },
+      {
+        "ant": "Tabs",
+        "title": "标签页",
+        "category": "导航",
+        "focus": "Tabs",
+        "status": "existing"
+      },
+      {
+        "ant": "AutoComplete",
+        "title": "自动完成",
+        "category": "数据录入",
+        "focus": "AutoComplete",
+        "status": "new"
+      },
+      {
+        "ant": "Cascader",
+        "title": "级联选择",
+        "category": "数据录入",
+        "focus": "Cascader",
+        "status": "new"
+      },
+      {
+        "ant": "Checkbox",
+        "title": "多选框",
+        "category": "数据录入",
+        "focus": "Checkbox",
+        "status": "existing"
+      },
+      {
+        "ant": "ColorPicker",
+        "title": "颜色选择器",
+        "category": "数据录入",
+        "focus": "ColorPicker",
+        "status": "new"
+      },
+      {
+        "ant": "DatePicker",
+        "title": "日期选择框",
+        "category": "数据录入",
+        "focus": "DatePicker",
+        "status": "new"
+      },
+      {
+        "ant": "Form",
+        "title": "表单",
+        "category": "数据录入",
+        "focus": "Form",
+        "status": "new"
+      },
+      {
+        "ant": "Input",
+        "title": "输入框",
+        "category": "数据录入",
+        "focus": "Field",
+        "status": "existing"
+      },
+      {
+        "ant": "InputNumber",
+        "title": "数字输入框",
+        "category": "数据录入",
+        "focus": "InputNumber",
+        "status": "new"
+      },
+      {
+        "ant": "Mentions",
+        "title": "提及",
+        "category": "数据录入",
+        "focus": "Mentions",
+        "status": "new"
+      },
+      {
+        "ant": "Radio",
+        "title": "单选框",
+        "category": "数据录入",
+        "focus": "Radio",
+        "status": "new"
+      },
+      {
+        "ant": "Rate",
+        "title": "评分",
+        "category": "数据录入",
+        "focus": "Rate",
+        "status": "new"
+      },
+      {
+        "ant": "Select",
+        "title": "选择器",
+        "category": "数据录入",
+        "focus": "SelectField",
+        "status": "existing"
+      },
+      {
+        "ant": "Slider",
+        "title": "滑动输入条",
+        "category": "数据录入",
+        "focus": "Slider",
+        "status": "new"
+      },
+      {
+        "ant": "Switch",
+        "title": "开关",
+        "category": "数据录入",
+        "focus": "Switch",
+        "status": "existing"
+      },
+      {
+        "ant": "TimePicker",
+        "title": "时间选择框",
+        "category": "数据录入",
+        "focus": "TimePicker",
+        "status": "new"
+      },
+      {
+        "ant": "Transfer",
+        "title": "穿梭框",
+        "category": "数据录入",
+        "focus": "Transfer",
+        "status": "new"
+      },
+      {
+        "ant": "TreeSelect",
+        "title": "树选择",
+        "category": "数据录入",
+        "focus": "TreeSelect",
+        "status": "new"
+      },
+      {
+        "ant": "Upload",
+        "title": "上传",
+        "category": "数据录入",
+        "focus": "Upload",
+        "status": "new"
+      },
+      {
+        "ant": "Avatar",
+        "title": "头像",
+        "category": "数据展示",
+        "focus": "Avatar",
+        "status": "new"
+      },
+      {
+        "ant": "Badge",
+        "title": "徽标数",
+        "category": "数据展示",
+        "focus": "Badge",
+        "status": "new"
+      },
+      {
+        "ant": "Calendar",
+        "title": "日历",
+        "category": "数据展示",
+        "focus": "Calendar",
+        "status": "new"
+      },
+      {
+        "ant": "Card",
+        "title": "卡片",
+        "category": "数据展示",
+        "focus": "Card",
+        "status": "new"
+      },
+      {
+        "ant": "Carousel",
+        "title": "走马灯",
+        "category": "数据展示",
+        "focus": "Carousel",
+        "status": "new"
+      },
+      {
+        "ant": "Collapse",
+        "title": "折叠面板",
+        "category": "数据展示",
+        "focus": "Collapse",
+        "status": "new"
+      },
+      {
+        "ant": "Descriptions",
+        "title": "描述列表",
+        "category": "数据展示",
+        "focus": "Descriptions",
+        "status": "new"
+      },
+      {
+        "ant": "Empty",
+        "title": "空状态",
+        "category": "数据展示",
+        "focus": "EmptyState",
+        "status": "existing"
+      },
+      {
+        "ant": "Image",
+        "title": "图片",
+        "category": "数据展示",
+        "focus": "Image",
+        "status": "new"
+      },
+      {
+        "ant": "List",
+        "title": "列表",
+        "category": "数据展示",
+        "focus": "RecordList",
+        "status": "migration"
+      },
+      {
+        "ant": "Listy",
+        "title": "虚拟列表",
+        "category": "数据展示",
+        "focus": "VirtualList",
+        "status": "new"
+      },
+      {
+        "ant": "Popover",
+        "title": "气泡卡片",
+        "category": "数据展示",
+        "focus": "Popover",
+        "status": "new"
+      },
+      {
+        "ant": "QRCode",
+        "title": "二维码",
+        "category": "数据展示",
+        "focus": "QRCode",
+        "status": "new"
+      },
+      {
+        "ant": "Segmented",
+        "title": "分段控制器",
+        "category": "数据展示",
+        "focus": "SegmentedControl",
+        "status": "existing"
+      },
+      {
+        "ant": "Statistic",
+        "title": "统计数值",
+        "category": "数据展示",
+        "focus": "Statistic",
+        "status": "new"
+      },
+      {
+        "ant": "Table",
+        "title": "表格",
+        "category": "数据展示",
+        "focus": "DataTable",
+        "status": "existing"
+      },
+      {
+        "ant": "Tag",
+        "title": "标签",
+        "category": "数据展示",
+        "focus": "Tag",
+        "status": "new"
+      },
+      {
+        "ant": "Timeline",
+        "title": "时间轴",
+        "category": "数据展示",
+        "focus": "Timeline",
+        "status": "new"
+      },
+      {
+        "ant": "Tooltip",
+        "title": "文字提示",
+        "category": "数据展示",
+        "focus": "Tooltip",
+        "status": "new"
+      },
+      {
+        "ant": "Tour",
+        "title": "漫游式引导",
+        "category": "数据展示",
+        "focus": "Tour",
+        "status": "new"
+      },
+      {
+        "ant": "Tree",
+        "title": "树形控件",
+        "category": "数据展示",
+        "focus": "Tree",
+        "status": "new"
+      },
+      {
+        "ant": "Alert",
+        "title": "警告提示",
+        "category": "反馈",
+        "focus": "Notice",
+        "status": "existing"
+      },
+      {
+        "ant": "Drawer",
+        "title": "抽屉",
+        "category": "反馈",
+        "focus": "Drawer",
+        "status": "new"
+      },
+      {
+        "ant": "Message",
+        "title": "全局提示",
+        "category": "反馈",
+        "focus": "Message",
+        "status": "new"
+      },
+      {
+        "ant": "Modal",
+        "title": "对话框",
+        "category": "反馈",
+        "focus": "Dialog",
+        "status": "existing"
+      },
+      {
+        "ant": "Notification",
+        "title": "通知提醒框",
+        "category": "反馈",
+        "focus": "Notification",
+        "status": "new"
+      },
+      {
+        "ant": "Popconfirm",
+        "title": "气泡确认框",
+        "category": "反馈",
+        "focus": "Popconfirm",
+        "status": "new"
+      },
+      {
+        "ant": "Progress",
+        "title": "进度条",
+        "category": "反馈",
+        "focus": "Progress",
+        "status": "new"
+      },
+      {
+        "ant": "Result",
+        "title": "结果",
+        "category": "反馈",
+        "focus": "Result",
+        "status": "new"
+      },
+      {
+        "ant": "Skeleton",
+        "title": "骨架屏",
+        "category": "反馈",
+        "focus": "Skeleton",
+        "status": "existing"
+      },
+      {
+        "ant": "Spin",
+        "title": "加载中",
+        "category": "反馈",
+        "focus": "Spin",
+        "status": "new"
+      },
+      {
+        "ant": "Watermark",
+        "title": "水印",
+        "category": "反馈",
+        "focus": "Watermark",
+        "status": "new"
+      },
+      {
+        "ant": "Affix",
+        "title": "固钉",
+        "category": "其他",
+        "focus": "Affix",
+        "status": "new"
+      },
+      {
+        "ant": "App",
+        "title": "包裹组件",
+        "category": "其他",
+        "focus": "App",
+        "status": "new"
+      },
+      {
+        "ant": "BorderBeam",
+        "title": "边框流光",
+        "category": "其他",
+        "focus": "BorderBeam",
+        "status": "new"
+      },
+      {
+        "ant": "ConfigProvider",
+        "title": "全局化配置",
+        "category": "其他",
+        "focus": "ConfigProvider",
+        "status": "new"
+      },
+      {
+        "ant": "Util",
+        "title": "工具类",
+        "category": "其他",
+        "focus": "GetProps / GetProp / GetRef",
+        "status": "types"
+      }
+    ]
+  }
+}

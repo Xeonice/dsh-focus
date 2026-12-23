@@ -1,0 +1,28 @@
+pre > code.g-syntax {
+  font: inherit;
+  color: var(--ah-text-primary);
+  background: transparent;
+  tab-size: 2;
+  font-variant-ligatures: none;
+}
+.g-syntax [data-syntax='keyword'] {
+  color: var(--ah-syntax-keyword);
+}
+.g-syntax [data-syntax='symbol'] {
+  color: var(--ah-syntax-symbol);
+}
+.g-syntax [data-syntax='attribute'] {
+  color: var(--ah-syntax-attribute);
+}
+.g-syntax [data-syntax='literal'] {
+  color: var(--ah-syntax-literal);
+}
+.g-syntax [data-syntax='value'] {
+  color: var(--ah-syntax-value);
+}
+.g-syntax [data-syntax='comment'] {
+  color: var(--ah-syntax-comment);
+}
+.g-syntax [data-syntax='punctuation'] {
+  color: var(--ah-syntax-punctuation);
+}

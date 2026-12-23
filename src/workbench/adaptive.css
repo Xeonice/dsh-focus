@@ -1,0 +1,83 @@
+/* The usable width can change independently when the sidebar is expanded. */
+@container (max-width: 793px) {
+  .metric {
+    padding-inline: 13px;
+  }
+}
+@container (max-width: 680px) {
+  .metric {
+    padding-block: 11px;
+    gap: 1px;
+  }
+  .metric:nth-child(3) {
+    border-left: none;
+  }
+  .metric:nth-child(2) {
+    border-top-right-radius: var(--ah-radius);
+  }
+  .metric:last-child {
+    border-radius: 0;
+  }
+  .metric[aria-pressed='true'] {
+    border-bottom-color: var(--ah-border-subtle);
+  }
+}
+@media (min-width: 541px) {
+}
+@container (max-width: 353px) {
+  .metric {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 540px) {
+  .page-head {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 375px) {
+  .layer-foot .btn {
+    padding-inline: 8px;
+  }
+  .layer-foot .btn svg {
+    display: none;
+  }
+}
+.resize {
+  display: none;
+}
+@media (min-width: 1101px) {
+  .shell:not(.narrow) {
+    --ws-sidebar: var(--sidebar-size);
+  }
+  .resize {
+    display: block;
+    position: absolute;
+    inset: 0 -5px 0 auto;
+    width: 9px;
+    cursor: col-resize;
+    touch-action: none;
+    z-index: var(--ah-layer-raised);
+  }
+  .resize:after {
+    content: '';
+    position: absolute;
+    inset: 0 4px;
+    background: transparent;
+    transition: background-color 0.18s;
+  }
+  .resize:hover:after,
+  .resize:active:after {
+    background: var(--ah-border-strong);
+  }
+  .resize:focus-visible {
+    outline: none;
+  }
+  .resize:focus-visible:after {
+    background: var(--ah-focus-ring);
+    box-shadow: 0 0 0 1px var(--ah-focus-ring);
+  }
+  body:has(.resize:active) {
+    cursor: col-resize;
+    user-select: none;
+  }
+}

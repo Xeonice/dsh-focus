@@ -1,0 +1,343 @@
+.ws-profile {
+  padding: 0;
+  border-radius: 100%;
+  display: flex;
+  flex: none;
+}
+.ws-profile:focus-visible {
+  outline-offset: 3px;
+}
+.ws-page {
+  min-width: 0;
+  container-type: inline-size;
+}
+.ws-body {
+  --pad: 21px;
+  --ws-blue: var(--ah-accent-fg);
+  --ws-hair: 1px solid var(--edge);
+  --ws-rule: 1px solid var(--line);
+}
+.ws-body .app-columns,
+.ws-body .app-master,
+.ws-body .app-agent-grid {
+  gap: 20px;
+}
+.ws-body .app-head {
+  margin-bottom: 21px;
+  min-height: 35px;
+}
+.ws-body .app-head h1 {
+  font-size: 25px;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+.ws-body :is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head) {
+  min-height: 51px;
+}
+.ws-body :is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head) h2 {
+  font-size: 15.5px;
+}
+.ws-body .app-desc {
+  gap: 7px 14px;
+  font-size: 13px;
+}
+.ws-body .app-review-top p a,
+.app-shell .app-review-top p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+.ws-body .app-back {
+  font-size: 13px;
+  margin: 0 0 8px;
+  min-height: 25px;
+}
+.ws-body .app-bottom {
+  min-height: 55px;
+}
+.ws-body .app-bottom .link {
+  min-height: 25px;
+}
+.ws-body .app-code pre {
+  tab-size: 2;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ws-body .app-title {
+  gap: 12px;
+}
+.ws-body .app-validation {
+  overflow-wrap: anywhere;
+}
+.ws-body .app-form {
+  gap: 16px;
+}
+.ws-body .app-title .app-dot,
+.ws-body .app-title .status {
+  white-space: nowrap;
+}
+.ws-body .app-weight-track > div {
+  background: var(--ah-chart);
+}
+.ws-body .app-queue-summary {
+  overflow-wrap: anywhere;
+}
+.ws-body > * {
+  min-width: 0;
+}
+.ws-row-head strong,
+.ws-row-head > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ws-state {
+  font-size: 12px;
+  font-weight: 490;
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--fg2);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.ws-state:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.ws-state.wait {
+  color: var(--warn);
+}
+.ws-state.good {
+  color: var(--green);
+}
+.ws-state.bad {
+  color: var(--red);
+}
+.ws-state.active {
+  color: var(--ws-blue);
+}
+.ws-row-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ws-row-head strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 535;
+  line-height: 1.45;
+}
+.ws-row-head small {
+  display: block;
+  font-size: 12px;
+  margin-top: 2px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.ws-row-head > svg,
+.ws-row-head > span {
+  flex: none;
+}
+.ws-wave {
+  display: block;
+  width: 100%;
+  height: 80px;
+  overflow: visible;
+  color: var(--ah-chart);
+}
+.ws-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  flex: none;
+}
+.ws-ring svg {
+  inset: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  color: currentColor;
+}
+.ws-ring b {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+.ws-phase-empty {
+  display: flex;
+  gap: 6px 15px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 14px 0;
+  color: var(--fg2);
+  font-size: 13px;
+}
+.ws-phases {
+  padding: 8px 0;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  --ph-0: var(--muted);
+  --ph-1: var(--ah-success);
+  --ph-2: var(--ah-accent-fg);
+  --ph-3: var(--ah-chart);
+}
+.ws-tickline,
+.ws-phase-legend,
+.ws-phase-legend span {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 420;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.ws-tickline {
+  justify-content: space-between;
+  gap: 5px;
+}
+.ws-phase-legend {
+  gap: 8px 20px;
+  flex-wrap: wrap;
+}
+.ws-phase-legend span {
+  gap: 6px;
+}
+.ws-phase-legend b {
+  font-weight: 540;
+  color: var(--fg);
+}
+.ws-strata {
+  height: 24px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--soft);
+  position: relative;
+}
+.ws-strata span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--s);
+  width: var(--w);
+  border-right: 2px solid var(--paper);
+}
+.ws-strata span,
+.ws-phase-legend i {
+  background: var(--ph-0);
+}
+.ws-strata span:nth-child(4n + 2),
+.ws-phase-legend i[data-color='1'] {
+  background: var(--ph-1);
+}
+.ws-strata span:nth-child(4n + 3),
+.ws-phase-legend i[data-color='2'] {
+  background: var(--ph-2);
+}
+.ws-strata span:nth-child(4n + 4),
+.ws-phase-legend i[data-color='3'] {
+  background: var(--ph-3);
+}
+.ws-phase-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+@container (max-width:1000px) {
+  .ws-body .app-columns,
+  .ws-body .app-master,
+  .ws-body .app-agent-grid {
+    gap: 15px;
+    --pad: 17px;
+  }
+  .ws-body .app-head h1 {
+    font-size: 23px;
+  }
+  .ws-body .app-desc {
+    gap: 4px 10px;
+  }
+  .ws-body .app-timeline {
+    padding-right: 17px;
+  }
+}
+@container (max-width:680px) {
+  .ws-body .app-head,
+  .ws-body .app-head .page-actions {
+    flex-wrap: wrap;
+  }
+  .ws-body .app-head h1 {
+    font-size: 21px;
+  }
+  .ws-body .app-back {
+    margin-bottom: 6px;
+  }
+  .ws-body .app-head {
+    margin-bottom: 14px;
+  }
+  .ws-tickline {
+    font-size: 10px;
+  }
+  .ws-tickline span:nth-child(even) {
+    display: none;
+  }
+  .ws-body .app-queue-row .app-pair {
+    flex-wrap: wrap;
+  }
+  .ws-body .app-review-data .app-props dd {
+    min-width: 0;
+  }
+}
+/* The Y labels are absolutely positioned just to the left of each plot. */
+.ws-body :is(.app-gridline > span, .app-bars > span) {
+  white-space: nowrap;
+  width: max-content;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-variant-numeric: tabular-nums;
+}
+.ws-body .app-plot {
+  margin-left: 50px;
+}
+.ws-body .app-volume {
+  padding-left: 50px;
+}
+.ws-body .app-plot .app-ticks,
+.ws-body .app-bars,
+.ws-body .app-ticks {
+  font-variant-numeric: tabular-nums;
+}
+.ws-body .app-plot .app-ticks span {
+  white-space: nowrap;
+}
+.ws-body .app-weight-control input[type='range'] {
+  accent-color: var(--ah-chart);
+}
+.ws-body .app-code code,
+.ws-body .app-change-table span,
+.ws-body .app-evt-title strong,
+.ws-body .app-heading h1,
+.ws-body .app-agent-info h2,
+.ws-body .app-review-data code {
+  overflow-wrap: anywhere;
+}
+.ws-body .app-run-layout .app-code pre {
+  white-space: pre-wrap;
+}
+
+.ws-body .more {
+  margin-right: 0;
+}
+.ws-body .app-bars .peak i {
+  background: var(--ah-chart);
+}

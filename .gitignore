@@ -1,0 +1,23 @@
+node_modules/
+.storybook/generated/
+storybook-static/
+/dist/
+/preview/
+/.release/
+/.vercel/
+/.playwright/
+playwright-report/
+test-results/
+*.pem
+*.key
+*.p12
+*.pfx
+*.tgz
+*.log
+__screenshots__/
+.DS_Store
+
+# Local, untrusted design reports and development credentials
+.focus-feedback/
+.env
+.env.*

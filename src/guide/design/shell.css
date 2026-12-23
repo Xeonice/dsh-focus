@@ -1,0 +1,126 @@
+/* Reading surface. The product, sample viewer and implementation handbook retain their own geometry. */
+.fd-reader {
+  background: var(--ah-bg-surface);
+}
+.fd-reader .g-top {
+  border-bottom: 1px solid var(--ah-border-default);
+}
+.fd-reader .g-sidebar {
+  background: var(--ah-bg-surface);
+  padding: 0 12px 28px;
+  margin-block-start: 0;
+  padding-block-start: var(--ah-space-16);
+  border-inline-end: 1px solid var(--ah-border-default);
+}
+.fd-reader .g-main,
+.g-app.fd-reader.g-fold .g-main {
+  /* Keep absolute labels and table captions in this scroll area when jumping to source code. */
+  position: relative;
+  margin: 0;
+  background: var(--ah-bg-surface);
+  scroll-padding-top: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.fd-nav {
+  --indent: 8px;
+  font: var(--ah-type-body)/1.5 var(--ah-font-sans);
+  color: var(--ah-text-primary);
+}
+.fd-nav-group .fd-nav-group {
+  --indent: 22px;
+}
+.fd-nav-group .fd-nav-group .fd-nav-group {
+  --indent: 36px;
+}
+.fd-nav :is(.ah-menu a, .ah-collapse button) {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  min-height: 34px;
+  margin-block: 2px;
+  text-align: start;
+  white-space: normal;
+  line-height: 1.45;
+  text-decoration: none;
+  border-radius: var(--ah-radius-item);
+  padding: 6px 8px 6px var(--indent);
+  color: var(--ah-text-secondary);
+  font-size: var(--ah-type-body);
+  overflow-wrap: anywhere;
+}
+.fd-nav .ah-menu a {
+  padding-inline-start: calc(var(--indent) + 20px);
+}
+.fd-nav .ah-collapse button .ah-button-label {
+  flex-direction: row-reverse;
+  justify-content: start;
+  gap: 6px;
+  font-weight: var(--ah-weight-medium);
+  font-size: var(--ah-type-body);
+}
+.fd-nav > .fd-nav-group > button {
+  color: var(--ah-text-primary);
+  margin-block-start: var(--ah-space-4);
+}
+.fd-nav > .fd-nav-group > button .ah-button-label {
+  font-weight: var(--ah-weight-semibold);
+}
+.fd-nav .ah-collapse > .ah-button svg {
+  flex: none;
+  color: var(--ah-text-secondary);
+  transform: rotate(-90deg);
+  transition: transform var(--ah-motion-normal) ease;
+}
+.fd-nav .ah-collapse > .ah-button[aria-expanded='true'] svg {
+  transform: none;
+}
+.fd-nav :is(button, a):hover {
+  background: var(--ah-bg-subtle);
+}
+.fd-nav a[aria-current] {
+  color: var(--ah-queue-selected-fg);
+  position: relative;
+  font-weight: 550;
+  background: var(--ah-queue-selected-bg);
+}
+.fd-nav a[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: 10px auto 10px 0;
+  width: var(--ah-queue-active-bar);
+  background: var(--ah-accent-mark);
+  border-radius: var(--ah-radius-pill);
+}
+@media screen and (min-width: 881px) {
+  .fd-reader:not(.g-fold) {
+    --sidebar: 248px;
+  }
+  .fd-reader {
+    grid-template-rows: var(--ah-shell-h) minmax(0, 1fr);
+  }
+  .g-top .g-search {
+    width: clamp(160px, 19vw, 230px);
+  }
+}
+@media screen and (max-width: 680px) {
+  .g-top .g-search {
+    width: 34px;
+    justify-content: center;
+    padding: 0;
+  }
+  .g-top .g-search .ah-button-label > span,
+  .g-top .g-search-wrap kbd {
+    display: none;
+  }
+}
+@media screen and (max-width: 410px) {
+  .g-top .g-brand span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-nav button svg {
+    transition: none;
+  }
+}

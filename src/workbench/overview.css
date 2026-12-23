@@ -1,0 +1,243 @@
+/* Status, heading and responsive navigation. */
+.metric {
+  position: relative;
+  padding: 17px 24px 15px;
+  display: grid;
+  gap: 5px;
+  border-bottom: 1px solid var(--ah-border-subtle);
+}
+.metric + .metric {
+  border-left: 1px solid var(--ah-border-subtle);
+}
+.metric:first-child {
+  border-top-left-radius: var(--ah-radius);
+}
+.metric:last-child {
+  border-top-right-radius: var(--ah-radius);
+}
+.metric[aria-pressed='true'] {
+  border-bottom-color: transparent;
+}
+.metric[aria-pressed='false'] {
+  background: var(--ah-bg-hover);
+}
+.metric[aria-pressed='false']:hover {
+  background: var(--ah-bg-subtle);
+}
+.metric:focus-visible {
+  outline-offset: -3px;
+}
+.series {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Lists share the same row and column geometry across the two workspaces. */
+.entity-list {
+  overflow: hidden;
+}
+.branch {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.branch {
+  gap: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.branch [data-ah-icon] {
+  color: var(--ah-text-faint);
+}
+.entity-go {
+  color: var(--ah-text-faint);
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--ah-text-primary);
+  font-size: 13.5px;
+  font-weight: 450;
+}
+.status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot-color, var(--ah-text-faint));
+}
+.s-healthy,
+.s-succeeded {
+  --dot-color: var(--ah-good-dot);
+}
+.s-running,
+.s-planning {
+  --dot-color: var(--ah-agent-executing-fg);
+}
+.s-waiting_approval,
+.s-waiting_input,
+.s-degraded,
+.s-pending {
+  --dot-color: var(--ah-agent-waiting-fg);
+}
+.s-failed,
+.s-budget_exceeded {
+  --dot-color: var(--ah-error);
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: var(--ah-text-muted);
+  padding: 48px 20px;
+}
+.empty .btn {
+  color: var(--ah-text-primary);
+}
+@media (max-width: 1200px) {
+  :root {
+    --ws-gutter: 32px;
+  }
+  .metric {
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 1000px) {
+  .metric {
+    padding: 16px;
+  }
+}
+@media (max-width: 800px) {
+  :root {
+    --ws-gutter: 22px;
+    --ws-shell-h: var(--ah-shell-mobile);
+  }
+  .shell {
+    display: block;
+  }
+  .side {
+    display: none;
+  }
+  .nav-open .side {
+    display: flex;
+  }
+  body:has(.nav-open) {
+    overflow: hidden;
+  }
+  .open-nav,
+  .quick-search {
+    display: inline-flex;
+  }
+  .top {
+    padding-inline: 14px 20px;
+  }
+  .breadcrumb {
+    gap: 9px;
+  }
+  main {
+    padding-block: 24px;
+  }
+  .user-tools {
+    gap: 5px;
+  }
+  .metric {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .metric {
+    padding: 12px 17px;
+    gap: 1px;
+  }
+  .metric:nth-child(3) {
+    border-left: none;
+  }
+  .metric:nth-child(2) {
+    border-top-right-radius: var(--ah-radius);
+  }
+  .metric:last-child {
+    border-radius: 0;
+  }
+  .metric[aria-pressed='true'] {
+    border-bottom-color: var(--ah-border-subtle);
+  }
+}
+@media (max-width: 540px) {
+  :root {
+    --ws-gutter: 16px;
+    --ws-h: 34px;
+  }
+  .top {
+    padding: 0 14px 0 9px;
+  }
+  .workspace,
+  .breadcrumb .slash {
+    display: none;
+  }
+  .breadcrumb {
+    gap: 4px;
+  }
+  .project-picker {
+    padding-inline: 4px;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .user-tools {
+    gap: 2px;
+  }
+  .page-head {
+    margin-bottom: 18px;
+    gap: 5px;
+  }
+  .page-actions {
+    gap: 7px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  .page-actions .btn {
+    font-size: 13px;
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .range-picker svg:first-child {
+    display: none;
+  }
+  .metric {
+    padding-inline: 14px;
+  }
+  .entity-go {
+    display: none;
+  }
+  .status i {
+    width: 7px;
+    height: 7px;
+  }
+  .section-title {
+    gap: 6px;
+  }
+  .recent {
+    margin-top: 20px;
+  }
+}
+@media (max-width: 380px) {
+  .page-actions .btn {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .metric {
+    padding-inline: 10px;
+  }
+  .quick-search {
+    display: none;
+  }
+  .project-picker .project-mark {
+    display: none;
+  }
+  .page-head h1 {
+    font-size: 20px;
+  }
+}

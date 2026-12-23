@@ -1,0 +1,74 @@
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+.nav-link[aria-current] {
+  position: relative;
+}
+.nav-link[aria-current]:before {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 15px;
+  left: 0;
+  border-radius: 2px;
+  background: currentColor;
+}
+.approval-head h4 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 540px) {
+  .rail-admin {
+    display: none;
+  }
+}
+.tiny-head,
+.tiny-action,
+.minor-heading {
+  display: flex;
+  align-items: center;
+}
+.tiny-head {
+  justify-content: space-between;
+  gap: 14px;
+}
+.ah-button.tiny-action {
+  padding: 0;
+  min-height: 30px;
+  gap: 4px;
+  color: var(--ah-text-secondary);
+  font-size: 13px;
+  font-weight: 470;
+}
+.tiny-action:hover {
+  color: var(--ah-accent-fg);
+}
+.minor-heading {
+  gap: 7px;
+  font-weight: 520;
+  color: var(--ah-text-secondary);
+  font-size: 13px;
+}
+.minor-heading svg {
+  color: var(--ah-text-muted);
+}
+.tiny-head h2 {
+  font-size: 16px;
+}
+.muted {
+  color: var(--ah-text-muted);
+}
+.ellipsis {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 420px) {
+  .tiny-head {
+    gap: 6px;
+  }
+  .tiny-action {
+    font-size: 12px;
+  }
+}

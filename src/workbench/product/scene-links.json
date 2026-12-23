@@ -1,0 +1,95 @@
+{
+  "home": [
+    "Queue",
+    "SplitView",
+    "Status",
+    "Button"
+  ],
+  "admin": [
+    "LatencyChart",
+    "ChartCursor",
+    "SegmentedControl",
+    "Queue"
+  ],
+  "tasks": [
+    "Queue",
+    "SplitView",
+    "Status"
+  ],
+  "new": [
+    "TaskComposer",
+    "Form",
+    "TextArea",
+    "Radio"
+  ],
+  "run": [
+    "RunTimeline",
+    "Timeline",
+    "Tabs",
+    "CodeDiff"
+  ],
+  "approvals": [
+    "ApprovalReview",
+    "Notice",
+    "Descriptions",
+    "Button"
+  ],
+  "sandboxes": [
+    "SandboxRecovery",
+    "Progress",
+    "Status"
+  ],
+  "agents": [
+    "Card",
+    "Tag",
+    "Link",
+    "Status"
+  ],
+  "usage": [
+    "UsageChart",
+    "ChartCursor",
+    "Statistic",
+    "DataTable"
+  ],
+  "routes": [
+    "Queue",
+    "SplitView",
+    "Status",
+    "RouteEditor"
+  ],
+  "add": [
+    "RouteEditor",
+    "Form",
+    "InputNumber",
+    "TextArea"
+  ],
+  "route": [
+    "LatencyChart",
+    "ChartCursor",
+    "DataTable",
+    "Descriptions"
+  ],
+  "edit": [
+    "RouteEditor",
+    "InputNumber",
+    "Slider",
+    "DataTable"
+  ],
+  "changes": [
+    "ChangeReview",
+    "Descriptions",
+    "DataTable",
+    "Notice"
+  ],
+  "audit": [
+    "AuditRecord",
+    "Queue",
+    "SplitView",
+    "Pagination"
+  ],
+  "event": [
+    "AuditRecord",
+    "CodeDiff",
+    "Status"
+  ]
+}

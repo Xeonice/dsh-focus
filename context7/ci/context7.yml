@@ -1,0 +1,32 @@
+name: Sync Context7
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: context7-public-main
+  cancel-in-progress: false
+
+jobs:
+  index:
+    if: github.repository_id == '1508804852' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: context7
+    timeout-minutes: 15
+    steps:
+      - name: Check out the published reference
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the release tag and content
+        id: release
+        run: node .github/context7.mjs verify
+      - name: Verify ${{ steps.release.outputs.marker }}
+        env:
+          CONTEXT7_API_KEY: ${{ secrets.CONTEXT7_API_KEY }}
+          EXPECTED_MARKER: ${{ steps.release.outputs.marker }}
+        run: node .github/context7.mjs sync

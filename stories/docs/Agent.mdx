@@ -1,0 +1,87 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { ChapterLinks } from '../../.storybook/DocParts'
+
+<Meta title="研发指南/Agent 与 MCP" id="Agent 与 MCP" />
+
+# 让 Agent 查询 Focus
+
+`@dsh/focus` 同时提供本地命令和只读 MCP 服务。两者都从已安装版本的 Storybook 索引取数。查看组件签名、定位示例、选取浅深主题令牌时无需打开浏览器。
+
+<ChapterLinks />
+
+## 先安装项目规则
+
+按[快速开始](?path=/docs/快速开始--使用规范)安装本地包。在业务项目根目录执行 `npx --no-install dsh-focus init src`。它把[消费方规则](./bundle/examples/AGENTS.md)追加到 `AGENTS.md`，将版本与检查范围写入 `dsh-focus.json`。已有项目可以先加 `--dry-run`。如果 Agent 使用其他规则入口，在该入口引用同一份文件。
+
+## 项目 Skill 与 Context7
+
+从[快速开始](?path=/docs/快速开始--使用规范)下载独立 Skill，或让本地组件包安装到当前应用。React 起步模板已内置同一份 Skill。已有文件不一致时先对比差异。
+
+```sh
+npx --no-install dsh-focus skill --dry-run
+npx --no-install dsh-focus skill
+```
+
+通过 Context7 的 `query-docs` 检索 `/xeonice/dsh-focus-docs`。只用公开名称和属性提问，例如 `Dialog dismissOnBackdrop busy Storybook`。远程库未收录、内容过期或版本不同时，使用本地 CLI 和对应版本 Storybook 确认。详见[外部接入与反馈](?path=/docs/手册-10-agent-实现--使用规范)。
+
+示例操作栏的「反馈此示例」会把版本、主题和 Story ID 带到反馈弹窗。下载后先脱敏，通过内部渠道交给维护者。可对照[审批原因草稿](?path=/story/focus-dialog--draft)和[一次性确认词](?path=/story/focus-dialog--typed)了解如何复现与回填。
+
+## 合并前的检查
+
+```sh
+npm ci
+npx --no-install dsh-focus check src --json
+```
+
+用受保护的 CI 任务固定检查范围。失败时保留非零退出码，要求维护者审查配置、依赖、规则和视觉基准的改动。MCP 提供只读检索。业务权限、审批结果和画面仍需测试及评审。
+
+## 启用本地 MCP 服务
+
+使用 Node.js 24。在客户端中添加一个 stdio 服务。下面的示例适用于使用 `mcpServers` 键的客户端。进程的工作目录需要是已经安装组件库的项目根目录。客户端若从其他目录启动，改用 `mcp.mjs` 的绝对路径。
+
+```json
+{
+  "mcpServers": {
+    "dsh-focus": {
+      "command": "node",
+      "args": ["./node_modules/@dsh/focus/dist/mcp.mjs"]
+    }
+  }
+}
+```
+
+在本设计系统仓库可先运行 `npm run build:storybook`，再用 `node ./dist/mcp.mjs`。stdio 服务等待客户端的协议消息，终端交互查询请用下面的 CLI。升级包后重新启动客户端中的服务。
+
+## 可以查询什么
+
+| 工具 | 参数 | 示例 |
+| --- | --- | --- |
+| `list_components` | 无 | 列出公开组件、业务模式、扩展约定和页面 |
+| `find_design` | `query` | `待审批任务` |
+| `get_reference` | `name` | `Queue` 或 `focus-queue--keyboard`，按 Story ID 获取可运行示例 |
+| `get_reference` | `name` | `design/approvals`，读取[生产审批](?path=/docs/设计规范-智能体与治理-生产审批--使用规范)的规则和关联示例 |
+| `get_token` | `query` | `queue-selected`，取得两种主题的值与 CSS 用法 |
+
+服务仅读取安装包中的索引和令牌目录。它不读取业务仓库文件、不执行代码、不监听网络端口。仅 `kind=react` 可作为组件名导入。`pattern` 提供组合规则，`contract` 仍需业务项目实现。
+
+## 同一查询的命令行用法
+
+```sh
+npx --no-install dsh-focus find 待审批任务
+npx --no-install dsh-focus show design/approvals --json
+npx --no-install dsh-focus show Queue --json
+npx --no-install dsh-focus show focus-queue--keyboard --json
+npx --no-install dsh-focus show compose--query-table --json
+npx --no-install dsh-focus show Modal --json
+npx --no-install dsh-focus token queue-selected
+```
+
+## 从需求到验收
+
+在公开组件或[高级组合](?path=/docs/recipe-query-table--使用规范)的示例下点击「复制 Story ID」，就能把同一个示例交给 Agent。用 `get_reference` 查询这个 ID，读取 `selected.storyExample` 中的初始 TSX。`docsHref` 相对于同一版本的 Storybook 根目录。也可以把阅读页或 Storybook 的完整地址交给 `get_reference`。查询公开组件时，`selected.docsHref` 和 `selected.offline` 指向同一示例。需要保留自行修改的参数时，另附当前的「复制代码」结果。
+
+可用 Ant 组件名称查询对应的 Focus 能力。[组件对照](?path=/docs/手册-11-组件对照--使用规范)说明了三种结果。`Modal` 对应可导入的 `Dialog`，`ProTable` 对应需要组合的 `QueryTable`，`GetProp` 只用作类型。
+
+以新增待审批队列为例。先找到 [Queue 文档](?path=/docs/focus-queue--使用规范)，核对 `items`、`value` 和 `onChange`。按 [SplitView 示例](?path=/story/focus-splitview--default)联动详情。用[任务收件箱](?path=/story/integration--task-inbox-example)检查项目切换，补充键盘、权限不足和列表为空的故事。
+
+消费项目使用 `npx --no-install dsh-focus check` 运行项目检查，并执行类型和浏览器测试。维护此设计系统时运行 `npm run verify`。详见 [Agent 实现手册](?path=/docs/手册-10-agent-实现--使用规范)和[仓库规则](./bundle/AGENTS.md)。

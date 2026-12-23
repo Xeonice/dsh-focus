@@ -1,0 +1,49 @@
+.ah-affix {
+  position: sticky;
+  z-index: var(--ah-layer-sticky);
+  background: var(--ah-bg-surface);
+  padding-block: var(--ah-space-8);
+}
+.ah-config > fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.ah-beam {
+  position: relative;
+  border-radius: var(--ah-radius-panel);
+}
+.ah-beam > .ah-beam-line {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  padding: 1px;
+  background: var(--ah-border-default);
+  mask:
+    linear-gradient(currentColor 0 0) content-box,
+    linear-gradient(currentColor 0 0);
+  mask-composite: exclude;
+}
+.ah-beam > .ah-beam-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, currentColor, transparent 70%);
+  animation: ah-beam 1.4s ease-in-out both;
+}
+@keyframes ah-beam {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ah-beam > .ah-beam-line::after {
+    animation: none;
+  }
+}

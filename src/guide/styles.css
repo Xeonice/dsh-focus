@@ -1,0 +1,31 @@
+@import '../system/styles.css';
+@import './shell.css';
+@import './navigation.css';
+@import './library/gallery.css';
+@import './library/guide.css';
+@import './content.css';
+@import './code.css';
+@import './responsive.css';
+@import './design/shell.css';
+@import './design/article.css';
+@import './library/reference.css';
+@import './syntax.css';
+
+.focus-report {
+  display: grid;
+  gap: var(--ah-space-12);
+  text-align: start;
+}
+.focus-report > p {
+  margin: 0;
+  font-size: var(--ah-type-caption);
+  color: var(--ah-text-secondary);
+  line-height: 1.65;
+}
+.fd-feedback-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ah-space-12);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}

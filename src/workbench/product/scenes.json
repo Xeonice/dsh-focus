@@ -1,0 +1,114 @@
+[
+  {
+    "id": "home",
+    "label": "工作台",
+    "path": "home",
+    "help": "从队列选择任务，核对执行摘要、待审操作与同项目任务。",
+    "admin": false
+  },
+  {
+    "id": "tasks",
+    "label": "任务列表",
+    "path": "tasks",
+    "help": "按任务状态、智能体或分支查找运行记录。",
+    "admin": false
+  },
+  {
+    "id": "new",
+    "label": "新建任务",
+    "path": "new?example=1",
+    "help": "指定分支、智能体和写入范围，创建后先确认计划。",
+    "admin": false
+  },
+  {
+    "id": "run",
+    "label": "执行详情",
+    "path": "run/run_7a94c112",
+    "help": "对照执行过程和代码变更，检查首屏依赖拆分。",
+    "admin": false
+  },
+  {
+    "id": "approvals",
+    "label": "生产操作审批",
+    "path": "approvals/apr_312",
+    "help": "核对请求与预检结果，批准只为该次请求授权。",
+    "admin": false
+  },
+  {
+    "id": "sandboxes",
+    "label": "沙箱恢复",
+    "path": "sandboxes/run_4e11b209",
+    "help": "检查内存峰值和快照，从第 7 个测试恢复。",
+    "admin": false
+  },
+  {
+    "id": "agents",
+    "label": "智能体",
+    "path": "agents",
+    "help": "查看不同智能体的能力、使用情况和任务入口。",
+    "admin": false
+  },
+  {
+    "id": "usage",
+    "label": "用量分析",
+    "path": "usage",
+    "help": "按项目和智能体核对 Token 消耗与运行次数。",
+    "admin": false
+  },
+  {
+    "id": "admin",
+    "label": "管理概览",
+    "path": "admin",
+    "help": "按健康状态选择路由，查看延迟、主备权重与最近活动。",
+    "admin": true
+  },
+  {
+    "id": "routes",
+    "label": "模型路由",
+    "path": "routes",
+    "help": "检查每条路由的主备权重、延迟和变更状态。",
+    "admin": true
+  },
+  {
+    "id": "add",
+    "label": "新增路由",
+    "path": "add?example=1",
+    "help": "为新用途分配独立路由名，预览流量分配和生效条件。",
+    "admin": true
+  },
+  {
+    "id": "route",
+    "label": "路由详情",
+    "path": "route/auth-eval",
+    "help": "从延迟曲线回看自动分流，检查当前生效的版本。",
+    "admin": true
+  },
+  {
+    "id": "edit",
+    "label": "编辑路由",
+    "path": "edit/auth-eval?example=1",
+    "help": "预览主备权重变化，提交后原版本继续服务。",
+    "admin": true
+  },
+  {
+    "id": "changes",
+    "label": "变更审核",
+    "path": "changes/chg_204",
+    "help": "审核 Min 的申请，逐项比对生效前后的配置。",
+    "admin": true
+  },
+  {
+    "id": "audit",
+    "label": "审计日志",
+    "path": "audit",
+    "help": "按项目、操作人或事件编号追踪每次操作。",
+    "admin": true
+  },
+  {
+    "id": "event",
+    "label": "审计详情",
+    "path": "event/act_817",
+    "help": "查看历史分流事件，跳转至对应路由的当前版本。",
+    "admin": true
+  }
+]

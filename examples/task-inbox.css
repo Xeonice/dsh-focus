@@ -1,0 +1,17 @@
+.inbox {
+  padding: var(--ah-space-12);
+}
+.inbox h2 {
+  color: var(--ah-text-primary);
+  font-size: var(--ah-type-title);
+  line-height: var(--ah-line-heading);
+  font-weight: var(--ah-weight-semibold);
+  margin: 0;
+}
+.inbox p {
+  color: var(--ah-text-secondary);
+  margin: 0;
+}
+.inbox .inbox-action {
+  align-self: flex-start;
+}

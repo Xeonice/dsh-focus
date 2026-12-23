@@ -1,0 +1,512 @@
+@container (max-width:1040px) {
+  .app-shell .metric {
+    padding-inline: 16px;
+  }
+  .app-master,
+  .app-columns,
+  .app-agent-grid {
+    gap: 18px;
+    --pad: 19px;
+  }
+  .app-search-row .search-field {
+    width: 195px;
+  }
+  .app-rule-grid,
+  .app-usage,
+  .app-usage-list {
+    --pad: 18px;
+  }
+  .app-diff-panel {
+    padding: 16px;
+  }
+}
+@container (max-width:886px) {
+  .app-head {
+    flex-wrap: wrap;
+  }
+  .app-desc {
+    gap: 8px 13px;
+  }
+  .app-columns,
+  .app-master,
+  .app-agent-grid {
+    gap: 15px;
+    --pad: 17px;
+  }
+  .app-head .page-actions {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+  }
+  .app-master {
+    grid-template-columns: minmax(247px, 32%) minmax(0, 1fr);
+  }
+  .app-route-layout,
+  .app-edit,
+  .app-new {
+    grid-template-columns: minmax(0, 1fr) minmax(284px, 36%);
+  }
+  .app-agent-info > .app-inline {
+    gap: 9px;
+  }
+  .app-agent-grid .btn.small {
+    padding-inline: 9px;
+  }
+  .app-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .app-skills {
+    gap: 8px 10px;
+  }
+  .app-props > div {
+    gap: 8px;
+  }
+  .app-review-data .app-props dt {
+    width: 66px;
+  }
+  .app-queue-row {
+    padding: 15px;
+  }
+  .app-queue-row .app-pair,
+  .app-review-top .app-pair,
+  .app-review-data .app-inline,
+  .app-box-meta .app-inline,
+  .app-recovery .app-pair,
+  .app-resources .app-pair {
+    flex-wrap: wrap;
+  }
+  .app-rule-grid > div {
+    padding-inline: 16px;
+  }
+  .app-shell .metric {
+    padding-inline: 12px;
+  }
+  .app-tools > .app-inline.app-search-row {
+    flex: 1;
+  }
+  .app-tools .app-search-row .search-field {
+    flex: 1;
+    min-width: 154px;
+  }
+  .app-run-layout .app-code pre {
+    font-size: 11.5px;
+  }
+  .app-timeline {
+    padding-left: 40px;
+  }
+  .app-fields {
+    gap: 12px;
+  }
+  .app-rail > span {
+    top: -21px;
+  }
+}
+@container (max-width:760px) {
+  .app-head {
+    row-gap: 13px;
+  }
+  .app-resources {
+    gap: 14px;
+  }
+  .app-run-strip > div,
+  .app-box-meta > div,
+  .app-usage-top > div {
+    padding-inline: 16px;
+  }
+  .app-change-table :is(th, td) {
+    padding: 10px;
+  }
+  .app-agent-grid {
+    gap: 14px;
+  }
+  .app-agent-info .btn svg {
+    display: none;
+  }
+  :is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .app-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:684px) {
+  .app-columns,
+  .app-master,
+  .app-agent-grid,
+  .app-rule-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-agent-info .btn svg {
+    display: block;
+  }
+  .app-flow {
+    gap: 15px;
+  }
+  .app-master > .app-flow > .app-inset {
+    display: none;
+  }
+  .app-master .app-queue {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .app-master .app-queue-row {
+    min-width: min(85%, 264px);
+    flex: 1;
+    scroll-snap-align: start;
+    padding: 13px 16px;
+    gap: 5px;
+  }
+  .app-master .app-queue-row + .app-queue-row {
+    border: 0;
+    border-left: 1px solid var(--line);
+  }
+  .app-master .app-queue :is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head) {
+    display: none;
+  }
+  .app-master .app-queue-row[aria-current]:before {
+    width: auto;
+    height: 2px;
+    inset: auto 0 0;
+  }
+  .app-queue-row .app-queue-summary {
+    font-size: 12.5px;
+  }
+  .app-rule-grid {
+    gap: 14px;
+  }
+  .app-rule-grid > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .app-run-strip {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 14px;
+    margin-bottom: 15px;
+  }
+  .app-run-strip > div:nth-child(3) {
+    border-left: none;
+  }
+  .app-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app-usage-top {
+    padding: 16px 0;
+  }
+  .app-usage-top > div {
+    padding-inline: 12px;
+  }
+  .app-usage-top strong {
+    font-size: 20px;
+  }
+  .app-usage-top strong small {
+    font-size: 13px;
+  }
+  .app-pagination .app-inline {
+    margin-left: auto;
+  }
+  .app-rule-grid > div {
+    padding-inline: var(--pad);
+  }
+  .app-tools > .search-field {
+    max-width: none;
+  }
+  .app-shell .app-tools .app-search-row {
+    flex-basis: 100%;
+  }
+  .app-shell .metric {
+    padding: 14px;
+  }
+  .app-ticks span:nth-child(even):not(:last-child) {
+    display: none;
+  }
+  .app-run-layout .app-code pre {
+    font-size: 12px;
+  }
+  .app-latency-plot {
+    padding-right: 26px;
+  }
+}
+@container (max-width:540px) {
+  .app-head .page-actions {
+    gap: 7px;
+  }
+  .app-head:has(.range-picker) {
+    align-items: center;
+  }
+  .app-head .range-picker svg:first-child {
+    display: none;
+  }
+  .app-shell .app-tools,
+  .app-tools .app-search-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .app-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-tools .app-tabs {
+    width: 100%;
+    overflow: auto;
+    flex-wrap: nowrap;
+  }
+  .app-tools .app-tabs .ah-segment label > span {
+    flex: 1;
+    gap: 4px;
+    min-width: max-content;
+  }
+  .app-shell .app-review-top .app-inline,
+  .app-review-data .app-inline,
+  .app-agent-info,
+  .app-bottom .app-inline,
+  .app-review-top .app-pair,
+  .app-new .app-pair,
+  .app-inset,
+  .app-confirm .app-pair {
+    flex-wrap: wrap;
+  }
+  .app-shell .app-inline {
+    overflow-wrap: anywhere;
+  }
+  .app-bottom .app-inline:has(.btn) {
+    margin-left: auto;
+  }
+  .app-review-data .app-props dt {
+    width: 58px;
+  }
+  .app-review-data .app-muted {
+    margin-left: 0;
+  }
+  .app-bar-heading {
+    font-size: 11.5px;
+  }
+  .app-usage-top {
+    grid-template-columns: minmax(max-content, 1.35fr) 1fr 1fr;
+  }
+  .app-usage-top strong {
+    font-size: 18px;
+  }
+  .app-usage-top strong small {
+    display: none;
+  }
+  .app-usage-top > div {
+    padding-inline: 9px;
+  }
+  .app-usage-top .ah-statistic > span {
+    font-size: 11.5px;
+  }
+  .app-bars {
+    height: 124px;
+  }
+  .app-shell .app-desc,
+  .app-review-data .app-props,
+  .app-queue-row .mono,
+  .app-fields label,
+  .app-code pre {
+    font-size: 12.5px;
+  }
+  .app-run-strip > div,
+  .app-box-meta > div {
+    padding-inline: 12px;
+  }
+  .app-resources {
+    grid-template-columns: 1fr;
+  }
+  .app-shell .app-title {
+    gap: 7px;
+  }
+  .app-shell .app-title .status {
+    font-size: 13px;
+  }
+  .app-recovery .app-pair {
+    flex-wrap: wrap;
+  }
+  .app-box-meta > div > span {
+    font-size: 12px;
+  }
+  .app-shell .app-desc {
+    gap: 6px 9px;
+  }
+  :is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head),
+  .app-pair {
+    flex-wrap: wrap;
+  }
+  .app-rail > span {
+    font-size: 11px;
+    top: -8px;
+  }
+  .app-rail {
+    margin-top: 13px;
+  }
+  .app-rail > span:after {
+    height: 8px;
+  }
+  .app-rail:has(> span) + .app-pair {
+    gap: 3px;
+  }
+  .app-summary > span {
+    font-size: 12px;
+  }
+  .app-recovery .app-code pre,
+  .app-run-layout .app-code pre {
+    font-size: 11.5px;
+  }
+  .app-review-top h2 {
+    overflow-wrap: anywhere;
+  }
+}
+@container (max-width:390px) {
+  .app-shell .app-head {
+    row-gap: 11px;
+    column-gap: 5px;
+  }
+  .app-shell .metric {
+    padding-inline: 10px;
+  }
+  .app-shell .app-head .range-picker {
+    padding-inline: 9px;
+  }
+  .app-shell .app-head .btn {
+    font-size: 12px;
+  }
+  .app-shell .app-tools .search-field {
+    min-width: 136px;
+  }
+  .app-bar-heading svg,
+  .app-queue-row .app-inline [data-ah-icon='ChevronRight'] {
+    display: none;
+  }
+  .app-agent-info .btn svg {
+    display: none;
+  }
+  .app-shell .app-usage-top strong {
+    font-size: 16px;
+  }
+  .app-shell .app-usage-top .ah-statistic > span {
+    font-size: 11px;
+  }
+  .app-agent h2 {
+    font-size: 16px;
+  }
+  .app-review-top > .app-pair > code {
+    font-size: 12px;
+  }
+  :is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head) h2 {
+    font-size: 15px;
+  }
+  .app-boxes :is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head) .link {
+    padding: 0;
+  }
+  .app-shell .app-volume .app-ticks span:nth-last-child(2) {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  :root {
+    --pad: 16px;
+  }
+  .app-shell .top .user-tools .quick-search {
+    display: none;
+  }
+  .app-shell .brand-button .admin-badge {
+    font-size: 11px;
+  }
+  .app-shell .project-picker {
+    font-size: 12.5px;
+  }
+  .app-shell .project-picker .project-mark {
+    display: none;
+  }
+  .app-shell .app-master .app-queue-row {
+    scroll-margin-inline: 8px;
+  }
+  .app-find [role='option'] {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 375px) {
+  .app-shell .top .notifications {
+    display: none;
+  }
+  .app-shell .prod {
+    font-size: 10px;
+    padding-inline: 4px;
+  }
+  .app-shell .project-picker {
+    font-size: 12px;
+    gap: 1px;
+  }
+  .app-shell .top .breadcrumb {
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.app-agent .app-last .more {
+  margin-right: 0;
+}
+.app-small-menu {
+  display: none;
+}
+@container (max-width:684px) {
+  .app-small-menu {
+    display: flex;
+    min-width: 0;
+    width: 100%;
+  }
+  .app-small-menu .ah-popup,
+  .app-small-menu button.btn {
+    min-width: 0;
+    width: 100%;
+  }
+  .app-small-menu .btn {
+    min-height: 40px;
+    height: auto;
+    white-space: normal;
+    text-align: left;
+    font-size: 13px;
+    justify-content: space-between;
+    overflow-wrap: anywhere;
+  }
+  .app-master .app-queue {
+    display: none;
+  }
+  .app-master:has(.app-small-menu) {
+    gap: 14px;
+  }
+  .app-shell .app-head .page-actions {
+    max-width: 100%;
+  }
+}
+@container (max-width:540px) {
+  .app-shell .app-tools .app-tabs {
+    gap: 1px;
+    overflow: visible;
+    flex-wrap: wrap;
+  }
+  .app-shell .app-tools .app-tabs .ah-segment label > span {
+    padding-inline: 5px;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+  .app-shell .app-tools .app-tabs .ah-segment label > span small {
+    font-size: 11px;
+  }
+}
+@container (max-width:353px) {
+  .app-shell .app-tools .app-tabs .ah-segment label > span small {
+    display: none;
+  }
+  .app-shell .app-tools .app-tabs .ah-segment label > span {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,80 @@
+.ah-upload > .ah-button {
+  min-height: var(--ah-space-64);
+  width: 100%;
+  border: 1px dashed var(--ah-border-control);
+  background: var(--ah-bg-subtle);
+}
+.ah-upload > .ah-button[data-drag='true'] {
+  border-color: var(--ah-focus-ring);
+  background: var(--ah-bg-selected);
+}
+.ah-upload > div[id],
+.ah-image figcaption,
+.ah-qr figcaption {
+  font-size: var(--ah-type-meta);
+  color: var(--ah-text-secondary);
+  margin-top: var(--ah-space-8);
+}
+.ah-upload-item,
+.ah-carousel > div:last-child {
+  display: flex;
+  gap: var(--ah-space-8);
+  align-items: center;
+  justify-content: space-between;
+}
+.ah-upload-item {
+  border-block-end: 1px solid var(--ah-border-subtle);
+  padding-block: var(--ah-space-6);
+}
+.ah-image,
+.ah-qr {
+  max-width: 100%;
+  margin: 0;
+}
+.ah-qr {
+  display: inline-grid;
+  text-align: center;
+  justify-items: center;
+}
+.ah-qr code {
+  display: block;
+  font: var(--ah-type-caption)/var(--ah-line-body) var(--ah-font-mono);
+}
+.ah-image img,
+.ah-image > button,
+.ah-qr svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--ah-radius-item);
+}
+.ah-image > button {
+  cursor: zoom-in;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.ah-image > .ah-dialog {
+  width: min(64rem, calc(100vw - var(--ah-space-16)));
+}
+.ah-image .ah-dialog-body {
+  padding-inline: var(--ah-space-12);
+}
+.ah-image .ah-dialog img {
+  width: 100%;
+  object-fit: contain;
+  max-height: 70dvh;
+}
+.ah-image > span {
+  display: flex;
+  align-items: center;
+  gap: var(--ah-space-8);
+  padding: var(--ah-space-16);
+  background: var(--ah-bg-subtle);
+}
+.ah-carousel > div:last-child {
+  margin-top: var(--ah-space-8);
+  justify-content: center;
+  font-size: var(--ah-type-meta);
+  color: var(--ah-text-secondary);
+}

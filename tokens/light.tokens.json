@@ -1,0 +1,309 @@
+{
+  "semantic": {
+    "bg-canvas": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.20}",
+      "$description": "工作台底色，分隔导航与内容"
+    },
+    "bg-surface": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.0}",
+      "$description": "主检查面板、数据表与输入区"
+    },
+    "bg-subtle": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.30}",
+      "$description": "次级信息带、代码上下文与只读字段"
+    },
+    "bg-hover": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.50}",
+      "$description": "可交互行的悬停底色"
+    },
+    "bg-selected": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.90}",
+      "$description": "低强调选中背景，需搭配文字与定位标记"
+    },
+    "bg-elevated": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.0}",
+      "$description": "浮层、菜单与对话框"
+    },
+    "bg-tint": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.60}",
+      "$description": "图标衬底与轻选中态"
+    },
+    "bg-rail": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.0}",
+      "$description": "导航轨与窄屏抽屉的底色，始终完全不透明"
+    },
+    "text-primary": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.910}",
+      "$description": "标题、正文及关键数值"
+    },
+    "text-secondary": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.720}",
+      "$description": "辅助说明与字段名"
+    },
+    "text-muted": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.600}",
+      "$description": "时间戳、次级注释和界面提示"
+    },
+    "text-faint": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.450}",
+      "$description": "装饰与不可用标记，禁止用于可读正文"
+    },
+    "border-subtle": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.60}",
+      "$description": "装饰性细分隔"
+    },
+    "border-default": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.100}",
+      "$description": "列表分割线和面板轮廓"
+    },
+    "border-control": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.150}",
+      "$description": "已有清晰文字标识的控件轮廓"
+    },
+    "border-strong": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.300}",
+      "$description": "图表刻度与非交互边界"
+    },
+    "border-field": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.470}",
+      "$description": "识别输入范围所必需的边框"
+    },
+    "action-primary-bg": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.910}",
+      "$description": "当前区域唯一主操作"
+    },
+    "action-primary-text": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.0}",
+      "$description": "主操作上的文字和图标"
+    },
+    "action-primary-hover": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.790}",
+      "$description": "主操作悬停"
+    },
+    "accent-pressed": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.960}",
+      "$description": "主操作按下"
+    },
+    "accent-fg": {
+      "$type": "color",
+      "$value": "{semantic.text-primary}",
+      "$description": "中性链接与导航文字，交互另配字重、形状或下划线"
+    },
+    "accent-mark": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.960}",
+      "$description": "单色品牌标记与当前位置"
+    },
+    "focus-ring": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.910}",
+      "$description": "键盘焦点外环，和选择状态独立"
+    },
+    "focus-inverse": {
+      "$type": "color",
+      "$value": "{semantic.focus-ring}",
+      "$description": "选中行上的内焦环"
+    },
+    "glow": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.470}",
+      "$description": "图表次数据系列，与主系列及背景保持可辨识的明度差"
+    },
+    "chart": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.840}",
+      "$description": "主数据系列及当前位置"
+    },
+    "success": {
+      "$type": "color",
+      "$value": "{primitive.palette.jade.665}",
+      "$description": "成功、已完成与健康状态文案"
+    },
+    "warn": {
+      "$type": "color",
+      "$value": "{primitive.palette.amber.1000}",
+      "$description": "需审批、警告与降级状态文案"
+    },
+    "error": {
+      "$type": "color",
+      "$value": "{primitive.palette.red.500}",
+      "$description": "失败、校验错误与风险文案"
+    },
+    "agent-executing-fg": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.720}",
+      "$description": "执行中状态点，须配文字"
+    },
+    "agent-waiting-fg": {
+      "$type": "color",
+      "$value": "{primitive.palette.amber.750}",
+      "$description": "等待审批状态点，须配文字"
+    },
+    "good-dot": {
+      "$type": "color",
+      "$value": "{primitive.palette.jade.500}",
+      "$description": "正常或完成状态点，须配文字"
+    },
+    "bg-warn": {
+      "$type": "color",
+      "$value": "{primitive.palette.amber.0}",
+      "$description": "审批与风险告知背景"
+    },
+    "bg-error": {
+      "$type": "color",
+      "$value": "{primitive.palette.red.0}",
+      "$description": "错误面板与删除行背景"
+    },
+    "bg-positive": {
+      "$type": "color",
+      "$value": "{primitive.palette.jade.0}",
+      "$description": "成功回执与新增行背景"
+    },
+    "positive-ink": {
+      "$type": "color",
+      "$value": "{primitive.palette.jade.835}",
+      "$description": "新增行文本和正向结果"
+    },
+    "negative-ink": {
+      "$type": "color",
+      "$value": "{primitive.palette.red.700}",
+      "$description": "删除行文本和错误说明"
+    },
+    "info-ink": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.800}",
+      "$description": "信息提示与选中标签文字"
+    },
+    "queue-fill": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.80}",
+      "$description": "首页队列当前项，配合起始侧标记"
+    },
+    "queue-ink": {
+      "$type": "color",
+      "$value": "{semantic.text-primary}",
+      "$description": "首页选中行文字"
+    },
+    "queue-icon": {
+      "$type": "color",
+      "$value": "{semantic.text-primary}",
+      "$description": "首页选中行项目图标"
+    },
+    "critical-bg": {
+      "$type": "color",
+      "$value": "{primitive.palette.red.700}",
+      "$description": "明确高风险后果的提交按钮"
+    },
+    "critical-ink": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.0}",
+      "$description": "高风险按钮文字"
+    },
+    "critical-hover": {
+      "$type": "color",
+      "$value": "{primitive.palette.red.800}",
+      "$description": "高风险按钮悬停"
+    },
+    "control-checked": {
+      "$type": "color",
+      "$value": "{semantic.action-primary-bg}",
+      "$description": "勾选与开关打开状态"
+    },
+    "control-check": {
+      "$type": "color",
+      "$value": "{semantic.action-primary-text}",
+      "$description": "选中控件内部符号"
+    },
+    "syntax-keyword": {
+      "$type": "color",
+      "$value": "{primitive.palette.red.700}",
+      "$description": "代码关键字与控制流"
+    },
+    "syntax-symbol": {
+      "$type": "color",
+      "$value": "{primitive.palette.blue.750}",
+      "$description": "代码中的组件、函数和类型"
+    },
+    "syntax-attribute": {
+      "$type": "color",
+      "$value": "{primitive.palette.amber.1000}",
+      "$description": "代码中的属性与参数"
+    },
+    "syntax-literal": {
+      "$type": "color",
+      "$value": "{primitive.palette.jade.835}",
+      "$description": "代码中的字符串与属性值"
+    },
+    "syntax-value": {
+      "$type": "color",
+      "$value": "{semantic.syntax-symbol}",
+      "$description": "代码中的布尔值、数值和常量"
+    },
+    "syntax-comment": {
+      "$type": "color",
+      "$value": "{semantic.text-muted}",
+      "$description": "代码注释"
+    },
+    "syntax-punctuation": {
+      "$type": "color",
+      "$value": "{semantic.text-secondary}",
+      "$description": "代码标点和运算符"
+    },
+    "code-surface": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.915}",
+      "$description": "终端固定深色表面"
+    },
+    "code-text": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.70}",
+      "$description": "终端上的普通文字"
+    },
+    "code-header": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.830}",
+      "$description": "终端标题带"
+    },
+    "code-edge": {
+      "$type": "color",
+      "$value": "{primitive.palette.gray.790}",
+      "$description": "终端外层描边"
+    },
+    "danger-solid": {
+      "$type": "color",
+      "$value": "{primitive.palette.red.600}",
+      "$description": "生产确认按钮底色，配白字"
+    },
+    "detail-fill": {
+      "$type": "color",
+      "$value": "{semantic.queue-fill}",
+      "$description": "详情页导航列表选中背景"
+    },
+    "detail-text": {
+      "$type": "color",
+      "$value": "{semantic.queue-ink}",
+      "$description": "详情页导航列表选中文字"
+    }
+  }
+}

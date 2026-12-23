@@ -1,0 +1,25 @@
+{
+  "viewport": { "width": 1440, "height": 900 },
+  "zones": {
+    ".side": { "x": 0, "y": 0, "width": 60, "height": 900 },
+    ".top": { "x": 60, "y": 0, "width": 1380, "height": 56 },
+    ".focus-queue": { "x": 60, "y": 56, "width": 345.6, "height": 844 },
+    "#inspector": { "x": 406.6, "y": 57, "width": 1021.4, "height": 831, "radius": 12 },
+    ".focus-title .ah-button": { "height": 36, "radius": 6 },
+    ".queue-item[aria-pressed=true]": { "x": 75, "width": 315.6, "radius": 8 }
+  },
+  "colors": {
+    "#inspector": {
+      "light": ["#171717", "#ffffff"],
+      "dark": ["#ededed", "#111111"]
+    },
+    ".focus-title .ah-button": {
+      "light": ["#ffffff", "#171717"],
+      "dark": ["#0a0a0a", "#ededed"]
+    },
+    ".queue-item[aria-pressed=true]": {
+      "light": ["#171717", "#ebebeb"],
+      "dark": ["#ededed", "#262626"]
+    }
+  }
+}

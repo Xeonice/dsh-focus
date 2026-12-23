@@ -1,0 +1,44 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="交付/使用 Storybook" />
+
+# dsh · Focus
+
+工作台和后台共用一套 React 组件与设计语言。从[快速开始](?path=/docs/快速开始--使用规范)进入[组件总览](?path=/docs/组件索引--使用规范)。在组件的 Docs 页尝试属性、复制当前示例，进入 Default 或对应变体独立调试。业务流程见[项目示例](?path=/docs/项目示例--使用规范)。
+
+## 评审界面
+
+从[设计规范](?path=/docs/设计规范-介绍--使用规范)浏览价值观、实践案例、全局样式、设计模式与专项规范。选择工具栏的「阅读版」可进入[同一份规范](./bundle/preview/spec.html#/design/introduce)。使用对应页面的「Storybook」返回，保留主题和已选章节或示例。
+
+| 想核对的内容 | 打开故事 | 检查方法 |
+| --- | --- | --- |
+| 工作台 | [任务队列](?path=/story/dsh--home) | 选择任务，核对右侧对象、审批请求与下一步 |
+| 管理后台 | [模型路由](?path=/story/admin--admin) | 检查自动分流、延迟告警、申请中的权重与当前生效值 |
+| 浅深两套外观 | [色彩与主题](?path=/story/foundation--colors) | 对照真实界面与实色计算，切换工具栏里的主题 |
+| 组件质量 | [按钮](?path=/story/focus-button--default) · [队列](?path=/story/focus-queue--keyboard) | 在 Controls 改参数，查看键盘操作与无障碍结果 |
+| 权限与风险 | [观察者](?path=/story/flow--read-only) · [生产确认](?path=/story/flow--approval-review) | 试用无权身份和错误目标，核对阻断原因 |
+| 提交证据 | [验收清单](?path=/story/review--review) | 复制勾选记录，附上 Story ID、截图和未验证的项目 |
+
+工具栏中可切换主题、视口和全屏。页面故事使用固定时间和模拟数据。一个故事里的操作不会改变另一个故事的身份、草稿或审批。需要跨页面保留本次会话时打开[完整原型](./bundle/preview/index.html)。
+
+## 让 Agent 参与实现
+
+打开[任务收件箱](?path=/story/integration--task-inbox-example)，切换项目，核对队列与空态。此故事直接运行[消费项目的源码](./bundle/examples/TaskInbox.tsx)。
+
+先读 [AGENTS.md](./bundle/AGENTS.md)。可按 [Agent 与 MCP](?path=/docs/agent-与-mcp--使用规范)接入本地只读查询，或从业务关键词检索现有实现。下面的命令可以在设计系统仓库运行。
+
+```sh
+npm run design -- find 队列
+npm run design -- show Queue
+npm run --silent design -- show focus-queue--keyboard --json
+npm run design -- token queue-selected
+npm run test:stories -- stories/components/Queue.stories.tsx
+```
+
+公开组件从 `@dsh/focus` 导入，业务模式通过组合实现。项目在本仓库之外时，使用随包提供的 `dsh-focus` 命令和[接入模板](./bundle/examples/AGENTS.md)。
+
+## 离线审阅
+
+- [独立工作台](./bundle/preview/index.html)与[独立后台](./bundle/preview/index.html#/admin)提供完整流程。
+- [离线手册](./bundle/preview/spec.html)适合逐页核对尺寸、对比和状态。
+- [组件清单](./bundle/component-manifest.json)和[Agent 索引](./bundle/dist/agent-index.json)供工具查询。

@@ -1,0 +1,73 @@
+.fc-home .fc-library {
+  padding-block-start: var(--ah-space-8);
+}
+.fc-variants {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ah-space-12);
+  margin-block-end: var(--ah-space-12);
+}
+.fc-variants {
+  justify-content: space-between;
+}
+.fc-variants .ah-field {
+  display: flex;
+  align-items: center;
+  gap: var(--ah-space-12);
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.fc-variants .ah-select {
+  max-width: 100%;
+}
+.fc-variants .ah-control {
+  width: auto;
+  max-width: 100%;
+  min-width: 10rem;
+}
+.fc-variants .ah-field > label {
+  font-size: var(--ah-type-meta);
+  color: var(--ah-text-secondary);
+}
+.fc-live {
+  line-height: var(--ah-line-body);
+}
+.fc-live,
+.fc-composition > div {
+  min-width: 0;
+  max-width: 100%;
+  width: fit-content;
+}
+.fc-composition > div,
+.fc-details
+  .g-demo:is(
+    .ex-DataTable,
+    .ex-SplitView,
+    .ex-Splitter,
+    .ex-Layout,
+    .ex-Flex,
+    .ex-Masonry,
+    .ex-Descriptions,
+    .ex-Calendar,
+    .ex-Grid,
+    .ex-Transfer,
+    .ex-Progress,
+    .ex-Slider,
+    .ex-RecordList,
+    .ex-VirtualList,
+    .ex-Divider,
+    .ex-Skeleton,
+    .ex-Tabs,
+    .ex-Collapse,
+    .ex-Affix,
+    .ex-Form
+  )
+  .fc-live {
+  width: 100%;
+}
+.fc-details
+  .g-demo:not(.fc-composition, .ex-SplitView, .ex-DataTable, .ex-Layout, .ex-Grid, .ex-Splitter, .ex-Masonry)
+  > .fc-live {
+  max-width: min(100%, 32rem);
+}

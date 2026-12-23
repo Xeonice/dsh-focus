@@ -1,0 +1,302 @@
+/* The Canvas uses the exported styles. Keep specimen framing outside the components. */
+:where(html, body) {
+  margin: 0;
+}
+body.sb-show-main {
+  background: var(--ah-bg-canvas);
+  color: var(--ah-text-primary);
+}
+[data-surface] {
+  box-sizing: border-box;
+  color: var(--ah-text-primary);
+  font: var(--ah-weight-regular) var(--ah-type-body)/var(--ah-line-body) var(--ah-font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+:is([data-surface='example'], [data-surface='recipe']) {
+  display: grid;
+  place-items: start;
+  min-height: 100dvh;
+  padding: clamp(16px, 2vw, 32px);
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--ah-bg-canvas);
+}
+[data-surface='recipe'] {
+  justify-items: stretch;
+}
+[data-surface='recipe'] > * {
+  min-width: 0;
+}
+.sbdocs :is([data-surface='example'], [data-surface='recipe']) {
+  min-height: 0;
+}
+.focus-docs {
+  min-height: 100vh;
+  background: var(--ah-bg-surface);
+  color: var(--ah-text-primary);
+}
+.focus-docs .sbdocs-wrapper {
+  padding: clamp(20px, 3vw, 40px) clamp(14px, 3.2vw, 44px) 76px;
+  background: var(--ah-bg-surface);
+}
+.focus-docs .sbdocs-content {
+  max-width: 1280px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.focus-docs .sbdocs-content :is(p, li, td, th, dd) code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.focus-docs .sbdocs-content a > code {
+  color: var(--ah-accent-fg);
+  background-color: var(--ah-bg-canvas);
+}
+.focus-docs .sbdocs-content > :is(h1, h2, h3) {
+  letter-spacing: -0.025em;
+}
+.focus-docs .sbdocs-content > h1 {
+  font-size: var(--ah-type-title);
+  line-height: var(--ah-line-heading);
+}
+.focus-docs .sbdocs-content > h2 {
+  font-size: var(--ah-type-form);
+  line-height: var(--ah-line-heading);
+}
+.focus-docs .sbdocs-content pre {
+  max-width: 100%;
+}
+.focus-docs .sbdocs-content pre:not(:has(> .g-syntax)) {
+  overflow: auto;
+}
+.focus-docs .sbdocs-content > table {
+  max-width: 100%;
+  width: 100%;
+  table-layout: auto;
+}
+.focus-docs .sbdocs-content div:has(> table.docblock-argstable) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.focus-docs :where([tabindex], button, a):focus-visible {
+  outline: var(--ah-focus-width) solid var(--ah-focus-ring);
+  outline-offset: var(--ah-focus-offset);
+}
+@media (max-width: 600px) {
+  .focus-docs .sbdocs-content > table :is(td, th) {
+    padding: 6px 5px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .focus-docs .sbdocs-content :where(h1, h2, h3) {
+    overflow-wrap: anywhere;
+  }
+  .focus-docs .sbdocs-content > h1 {
+    font-size: var(--ah-type-form);
+  }
+  .focus-docs .sbdocs-content > h2 {
+    font-size: var(--ah-type-section);
+  }
+  .focus-docs .sbdocs-content div:has(> table.docblock-argstable) {
+    scrollbar-width: thin;
+    padding: 1px;
+  }
+}
+
+.focus-client {
+  width: min(100%, 1080px);
+  min-width: 0;
+}
+.focus-client header,
+.focus-client-response {
+  display: flex;
+  align-items: center;
+  gap: var(--ah-space-12);
+  flex-wrap: wrap;
+  padding: var(--ah-space-12);
+}
+.focus-client header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ah-border-default);
+}
+.focus-client h1 {
+  margin: 0;
+  font-size: var(--ah-type-title);
+  line-height: var(--ah-line-heading);
+}
+.focus-client-response {
+  color: var(--ah-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Only the native Storybook wrappers and Controls need host-specific geometry. */
+.focus-docs .sbdocs-wrapper:has(.rf-host) {
+  padding: 0;
+  display: block;
+}
+.focus-docs .sbdocs-content:has(.rf-host) {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.rf-host .g-main {
+  min-height: 100dvh;
+  overflow: visible;
+  font: var(--ah-weight-regular) var(--ah-type-body)/1.5 var(--ah-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ah-text-primary);
+}
+
+.rf-host .fc-live .docs-story {
+  padding: 0;
+}
+.rf-host .fc-live .docs-story > div {
+  max-width: 100%;
+}
+.rf-host .rf-editor {
+  max-width: 100%;
+  min-width: 0;
+}
+.focus-docs .sbdocs-content > h1 {
+  font: var(--ah-weight-semibold) clamp(25px, 3vw, 32px)/var(--ah-line-heading) var(--ah-font-sans);
+  margin: 0 0 20px;
+  color: var(--ah-text-primary);
+}
+.focus-docs .sbdocs-content > h2,
+.focus-docs .ds-toc > h2 {
+  font: var(--ah-weight-semibold) var(--ah-type-form)/1.4 var(--ah-font-sans);
+  margin: 28px 0 12px;
+  color: var(--ah-text-primary);
+  letter-spacing: -0.018em;
+}
+.focus-docs .ds-toc > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+.focus-docs .ds-toc > div a {
+  color: var(--ah-text-secondary);
+  font: var(--ah-type-body)/1.6 var(--ah-font-sans);
+  text-underline-offset: 4px;
+}
+.focus-docs .ds-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ah-space-12);
+}
+.focus-docs .sbdocs-content > .g-copy-code,
+.focus-docs .ds-install .g-copy-code,
+.focus-docs .ds-first .g-copy-code {
+  margin-block: var(--ah-space-16);
+}
+.focus-docs .ds-first .ds-stage {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 8px;
+  border: 1px solid var(--ah-border-default);
+  background: var(--ah-bg-canvas);
+}
+/* Storybook attenuates the unchecked Boolean value using opacity. Keep
+   both choices readable without changing the selected segment. */
+.focus-docs table.docblock-argstable label:has(> input[role='switch']) > span[aria-hidden] {
+  opacity: 1;
+  color: var(--ah-text-primary);
+}
+.focus-docs table.docblock-argstable label:has(> input[role='switch']) {
+  background-color: var(--ah-bg-rail);
+}
+.focus-docs table.docblock-argstable label:has(> input[role='switch']:checked) > span:last-child,
+.focus-docs table.docblock-argstable label:has(> input[role='switch']:not(:checked)) > span:nth-child(2) {
+  color: var(--ah-text-primary);
+  background: var(--ah-bg-surface);
+  box-shadow: var(--ah-button-shadow);
+}
+
+/* Keep the native cells, column names and form controls. At reading
+   widths, show each property, its value and its editor together. */
+@media (max-width: 740px) {
+  .focus-docs .ds-reference table.docblock-argstable {
+    display: block;
+    width: calc(100% - 2px);
+    margin: var(--ah-space-12) 1px var(--ah-space-20);
+  }
+  .focus-docs .ds-controls table.docblock-argstable {
+    margin-top: 42px;
+  }
+  .focus-docs .ds-reference table.docblock-argstable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .focus-docs .ds-reference table.docblock-argstable tbody {
+    display: block;
+    width: 100%;
+    filter: none;
+    border: 1px solid var(--ah-border-default);
+    border-radius: var(--ah-radius-item);
+    background: var(--ah-bg-surface);
+  }
+  .focus-docs .ds-reference table.docblock-argstable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    gap: 8px 10px;
+    padding: 14px;
+    align-items: baseline;
+    line-height: 1.55;
+    border-top: 1px solid var(--ah-border-default);
+  }
+  .focus-docs .ds-reference table.docblock-argstable tbody tr:first-child {
+    border-top: 0;
+  }
+  .focus-docs .ds-reference table.docblock-argstable tr td {
+    display: block;
+    /* Storybook marks its first cell indentation as important. */
+    padding: 0 !important;
+    background: transparent;
+    box-shadow: none;
+    margin: 0;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    border: 0;
+    white-space: normal;
+  }
+  .focus-docs .ds-reference table.docblock-argstable tr td:first-child {
+    font-size: var(--ah-type-body);
+    font-family: var(--ah-font-mono);
+    font-weight: var(--ah-weight-semibold);
+  }
+  .focus-docs .ds-reference table.docblock-argstable td:nth-child(3) {
+    grid-area: 1 / 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    align-items: center;
+    font-size: var(--ah-type-meta);
+    color: var(--ah-text-secondary);
+    gap: 6px;
+  }
+  .focus-docs .ds-reference table.docblock-argstable td:nth-child(3):before {
+    content: '默认';
+    flex: none;
+    font-family: var(--ah-font-sans);
+  }
+  .focus-docs .ds-reference table.docblock-argstable tr td:nth-child(even) {
+    grid-column: 1/-1;
+  }
+  .focus-docs
+    .ds-reference
+    table.docblock-argstable
+    :is(div, fieldset, textarea, input:not([type='checkbox']), select) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .focus-docs .ds-reference table.docblock-argstable fieldset {
+    flex-wrap: wrap;
+  }
+}

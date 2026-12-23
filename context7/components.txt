@@ -1,0 +1,84 @@
+Button Trigger a primary, secondary, quiet or dangerous action. Disable duplicate submissions during loading.
+IconButton Give an icon-only action a name that screen readers can announce.
+Field Enter a single line of text with a visible label.
+SelectField Pick one value from a fixed set using native option children.
+Checkbox Select independent options and summarize a partial selection.
+Switch Apply a reversible, low-risk binary setting immediately.
+SegmentedControl Switch between a short set of mutually exclusive filters.
+Tabs Switch related views of the same entity without losing context.
+Queue Select a task or resource with the keyboard while keeping the list in view.
+SplitView Place a selectable queue beside its detail panel. Connect the queue controls to the panel ID.
+Status Pair a short status label with a visual indicator.
+Notice Explain the impact of an event near the affected content.
+EmptyState Explain why a view is empty and offer a useful next step.
+Skeleton Reserve space while the initial response loads.
+Dialog Confirm a decision in a modal. Backdrop dismissal requests cancellation by default. Set dismissOnBackdrop to false to disable that path. The ReviewReason example preserves an editable reason when the dialog closes. Set scope to a stable key derived from the actor, project, environment, request and revision. When this identity changes, React remounts ReasonDraft and clears the text. Clear one-time confirmation words on close.
+DataTable Compare structured rows with headers, a caption and stable row keys.
+CodeDiff Review line changes before approval or during audit.
+Theme Apply light or dark mode to a component tree.
+DshMark Render the shared workspace mark.
+Icon Choose a named icon from the public icon set.
+FloatButton Keep a frequently used action accessible on a long page.
+Typography Set the hierarchy for titles, body content and supporting text.
+Divider Separate adjacent content groups.
+Flex Align a group of controls on a single axis.
+Grid Arrange related content in responsive columns.
+Layout Arrange content within an application shell.
+Masonry Display items of uneven heights.
+Space Apply consistent spacing between related elements.
+Splitter Resize adjacent panels with a labelled divider.
+Anchor Navigate between sections of long content.
+Breadcrumb Show the hierarchy leading to the current page.
+Dropdown Present a list of actions from a labelled trigger.
+Menu Navigate a set of named destinations or actions.
+Pagination Move through pages of items.
+Steps Show progress through an ordered workflow.
+Avatar Represent a named person or account.
+Badge Display a count with an accessible description.
+Card Group related information in one surface.
+Collapse Disclose additional information under a title.
+Descriptions Show labelled values for a single entity.
+Statistic Display a labelled metric.
+Tag Show a compact category or attribute.
+Timeline Review an ordered sequence of events.
+DatePicker Select a date.
+TimePicker Select a time of day.
+ColorPicker Collect a user-selected color value as data.
+InputNumber Enter a numeric value with suitable bounds.
+Radio Choose one item from a visible option group.
+Rate Collect a rating.
+Slider Adjust a numeric value along a range.
+Form Group inputs, validation and submission in a labelled form.
+AutoComplete Suggest known values while the user types.
+Mentions Insert or replace a named reference at the text cursor.
+Cascader Select a hierarchical path one level at a time.
+Tree Browse a hierarchy of expandable items.
+TreeSelect Pick a value from hierarchical options.
+Transfer Move selected entries between two collections.
+Upload Select files for an application-managed upload.
+QRCode Encode a value as a labelled QR code.
+Image Render an image with alternative text.
+Carousel Move between related slides.
+Calendar Browse dates in a calendar view.
+RecordList Show a list of related records.
+VirtualList Render a window of a large collection.
+Popover Show contextual information near a trigger.
+Tooltip Explain a control with supplementary text.
+Popconfirm Ask for a quick confirmation near a low-risk action.
+Drawer Inspect details without losing the underlying list. Backdrop dismissal defaults to cancellation.
+Tour Explain parts of an existing interface in sequence.
+Message Give immediate feedback about a short action.
+Notification Describe an event that may require further attention.
+Progress Show a known completion value.
+Result Summarize the outcome of a completed process.
+Spin Announce ongoing work without a known completion percentage.
+Watermark Mark a preview with attribution or ownership text.
+Affix Keep a control visible within a scrolling section.
+App Provide application-scoped feedback surfaces.
+BorderBeam Briefly highlight changed content.
+ConfigProvider Share interface defaults across an application or local preview.
+Link Navigate to a URL while preserving native link behavior.
+TextArea Enter a multiline request, reason or explanation.
+CommandSearch Search visible commands and select one result.
+ChartCursor Inspect a point or bucket in a chart with keyboard support.
+ResizeHandle Resize a pane within bounds with a reset value.

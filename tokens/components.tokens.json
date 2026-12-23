@@ -1,0 +1,246 @@
+{
+  "component": {
+    "sidebar": {
+      "$type": "dimension",
+      "$value": {
+        "value": 228,
+        "unit": "px"
+      },
+      "$description": "默认展开宽度"
+    },
+    "sidebar-min": {
+      "$type": "dimension",
+      "$value": {
+        "value": 200,
+        "unit": "px"
+      },
+      "$description": "展开下限"
+    },
+    "sidebar-max": {
+      "$type": "dimension",
+      "$value": {
+        "value": 312,
+        "unit": "px"
+      },
+      "$description": "展开上限"
+    },
+    "rail-width": {
+      "$type": "dimension",
+      "$value": "{primitive.space.60}",
+      "$description": "收起后的导航轨宽"
+    },
+    "nav-target": {
+      "$type": "dimension",
+      "$value": "{primitive.space.40}",
+      "$description": "轨内图标区宽度"
+    },
+    "shell-h": {
+      "$type": "dimension",
+      "$value": "{primitive.space.56}",
+      "$description": "桌面顶栏高度"
+    },
+    "shell-mobile": {
+      "$type": "dimension",
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      },
+      "$description": "小屏顶栏高度"
+    },
+    "h": {
+      "$type": "dimension",
+      "$value": "{primitive.space.36}",
+      "$description": "常规按钮高度"
+    },
+    "button-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 30,
+        "unit": "px"
+      },
+      "$description": "小按钮高度"
+    },
+    "button-gap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 7,
+        "unit": "px"
+      },
+      "$description": "图标与按钮文字间距"
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": {
+        "value": 68,
+        "unit": "px"
+      },
+      "$description": "默认数据行基准"
+    },
+    "field-h": {
+      "$type": "dimension",
+      "$value": "{primitive.space.36}",
+      "$description": "常规输入框高度"
+    },
+    "queue-search-h": {
+      "$type": "dimension",
+      "$value": {
+        "value": 34,
+        "unit": "px"
+      },
+      "$description": "队列搜索框高度"
+    },
+    "queue-min": {
+      "$type": "dimension",
+      "$value": {
+        "value": 300,
+        "unit": "px"
+      },
+      "$description": "首页队列最小宽度"
+    },
+    "queue-max": {
+      "$type": "dimension",
+      "$value": {
+        "value": 370,
+        "unit": "px"
+      },
+      "$description": "首页队列最大宽度"
+    },
+    "queue-py": {
+      "$type": "dimension",
+      "$value": {
+        "value": 11,
+        "unit": "px"
+      },
+      "$description": "队列行上下内边距"
+    },
+    "context-min": {
+      "$type": "dimension",
+      "$value": {
+        "value": 245,
+        "unit": "px"
+      },
+      "$description": "详情列表最小宽度"
+    },
+    "context-max": {
+      "$type": "dimension",
+      "$value": {
+        "value": 318,
+        "unit": "px"
+      },
+      "$description": "详情列表最大宽度"
+    },
+    "panel-gap": {
+      "$type": "dimension",
+      "$value": "{primitive.space.22}",
+      "$description": "首页检查面板分区间距"
+    },
+    "panel-inset": {
+      "$type": "dimension",
+      "$value": "{primitive.space.12}",
+      "$description": "首页右下留白"
+    },
+    "queue-active-bar": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      },
+      "$description": "选中行起始侧标记"
+    },
+    "button-bg": {
+      "$type": "color",
+      "$value": "{semantic.action-primary-bg}",
+      "$description": "主按钮背景"
+    },
+    "button-fg": {
+      "$type": "color",
+      "$value": "{semantic.action-primary-text}",
+      "$description": "主按钮文字"
+    },
+    "button-hover": {
+      "$type": "color",
+      "$value": "{semantic.action-primary-hover}",
+      "$description": "主按钮悬停"
+    },
+    "button-pressed": {
+      "$type": "color",
+      "$value": "{semantic.accent-pressed}",
+      "$description": "主按钮按下"
+    },
+    "field-border": {
+      "$type": "color",
+      "$value": "{semantic.border-field}",
+      "$description": "输入框轮廓"
+    },
+    "field-invalid": {
+      "$type": "color",
+      "$value": "{semantic.error}",
+      "$description": "输入错误"
+    },
+    "queue-selected-bg": {
+      "$type": "color",
+      "$value": "{semantic.queue-fill}",
+      "$description": "首页选中背景"
+    },
+    "queue-selected-fg": {
+      "$type": "color",
+      "$value": "{semantic.queue-ink}",
+      "$description": "首页选中文字"
+    },
+    "panel-bg": {
+      "$type": "color",
+      "$value": "{semantic.bg-surface}",
+      "$description": "检查面板表面"
+    },
+    "tab-bg": {
+      "$type": "color",
+      "$value": "{semantic.bg-subtle}",
+      "$description": "分段容器"
+    },
+    "tab-current": {
+      "$type": "color",
+      "$value": "{semantic.bg-elevated}",
+      "$description": "已选择的页签"
+    },
+    "diff-add": {
+      "$type": "color",
+      "$value": "{semantic.bg-positive}",
+      "$description": "新增行底色"
+    },
+    "diff-remove": {
+      "$type": "color",
+      "$value": "{semantic.bg-error}",
+      "$description": "删除行底色"
+    },
+    "button-radius": {
+      "$type": "dimension",
+      "$value": "{semantic.radius-action}",
+      "$description": "按钮圆角"
+    },
+    "button-px": {
+      "$type": "dimension",
+      "$value": "{semantic.space-14}",
+      "$description": "按钮横向内边距"
+    },
+    "field-radius": {
+      "$type": "dimension",
+      "$value": "{semantic.control-radius}",
+      "$description": "输入框圆角"
+    },
+    "queue-radius": {
+      "$type": "dimension",
+      "$value": "{semantic.radius}",
+      "$description": "队列行圆角"
+    },
+    "queue-px": {
+      "$type": "dimension",
+      "$value": "{semantic.space-12}",
+      "$description": "队列行左右内边距"
+    },
+    "panel-radius": {
+      "$type": "dimension",
+      "$value": "{semantic.radius-panel}",
+      "$description": "检查面板圆角"
+    }
+  }
+}

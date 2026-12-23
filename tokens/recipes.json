@@ -1,0 +1,132 @@
+{
+  "mask": {
+    "description": "模态遮罩",
+    "light": "rgb(0 0 0 / .32)",
+    "dark": "rgb(0 0 0 / .62)"
+  },
+  "shadow": {
+    "description": "小型控件投影",
+    "light": "0 1px 2px rgb(0 0 0 / .035)",
+    "dark": "0 1px 2px rgb(0 0 0 / .12)"
+  },
+  "button-shadow": {
+    "description": "次按钮的内描边和投影",
+    "light": "0 1px 2px rgb(0 0 0 / .05), inset 0 0 0 1px var(--ah-border-default)",
+    "dark": "0 1px 2px rgb(0 0 0 / .14), inset 0 0 0 1px var(--ah-border-control)"
+  },
+  "floating": {
+    "description": "非模态菜单投影",
+    "light": "0 0 0 1px rgb(0 0 0 / .07), 0 2px 5px rgb(0 0 0 / .05), 0 12px 30px rgb(0 0 0 / .1)",
+    "dark": "0 0 0 1px var(--ah-border-control), 0 10px 30px #0007"
+  },
+  "popup": {
+    "description": "对话框投影",
+    "light": "0 0 0 1px rgb(0 0 0 / .08), 0 2px 6px rgb(0 0 0 / .06), 0 24px 68px rgb(0 0 0 / .2)",
+    "dark": "0 0 0 1px var(--ah-border-control), 0 24px 60px #0009"
+  },
+  "panel-shadow": {
+    "description": "检查面板边缘",
+    "light": "0 0 0 1px var(--ah-border-default), 0 2px 3px rgb(0 0 0 / .025)",
+    "dark": "0 0 0 1px var(--ah-border-default)"
+  },
+  "glass": {
+    "description": "搜索与工具组实色表面",
+    "light": "var(--ah-bg-surface)",
+    "dark": "var(--ah-bg-surface)"
+  },
+  "gutter": {
+    "description": "全宽页面两侧边距",
+    "light": "clamp(32px, 3.6vw, 64px)",
+    "dark": "clamp(32px, 3.6vw, 64px)"
+  },
+  "queue-width": {
+    "description": "首页队列自适应宽度",
+    "light": "clamp(var(--ah-queue-min), 24vw, var(--ah-queue-max))",
+    "dark": "clamp(var(--ah-queue-min), 24vw, var(--ah-queue-max))"
+  },
+  "split-queue-width": {
+    "description": "嵌入式分栏队列宽度，按 SplitView 容器计算",
+    "light": "clamp(var(--ah-queue-min), 24cqi, var(--ah-queue-max))",
+    "dark": "clamp(var(--ah-queue-min), 24cqi, var(--ah-queue-max))"
+  },
+  "split-panel-py": {
+    "description": "嵌入式检查面板上下内边距",
+    "light": "clamp(22px, 2.25cqi, 38px)",
+    "dark": "clamp(22px, 2.25cqi, 38px)"
+  },
+  "split-panel-px": {
+    "description": "嵌入式检查面板左右内边距",
+    "light": "clamp(24px, 3.1cqi, 64px)",
+    "dark": "clamp(24px, 3.1cqi, 64px)"
+  },
+  "context-width": {
+    "description": "详情页上下文列宽度",
+    "light": "clamp(var(--ah-context-min), 21vw, var(--ah-context-max))",
+    "dark": "clamp(var(--ah-context-min), 21vw, var(--ah-context-max))"
+  },
+  "panel-py": {
+    "description": "面板上下内边距",
+    "light": "clamp(22px, 2.25vw, 38px)",
+    "dark": "clamp(22px, 2.25vw, 38px)"
+  },
+  "panel-px": {
+    "description": "面板左右内边距",
+    "light": "clamp(24px, 3.1vw, 64px)",
+    "dark": "clamp(24px, 3.1vw, 64px)"
+  },
+  "detail-p": {
+    "description": "详情面板内边距",
+    "light": "clamp(18px, 1.8vw, 29px)",
+    "dark": "clamp(18px, 1.8vw, 29px)"
+  },
+  "queue-selected-shadow": {
+    "description": "当前队列项轮廓",
+    "light": "inset 0 0 0 1px color-mix(in srgb, var(--ah-text-primary) 4%, transparent)",
+    "dark": "inset 0 0 0 1px color-mix(in srgb, var(--ah-text-primary) 4%, transparent)"
+  },
+  "avatar-1": {
+    "description": "深灰头像，配 avatar-1-ink",
+    "light": "linear-gradient(135deg, #434343, #101010)",
+    "dark": "linear-gradient(135deg, #434343, #101010)"
+  },
+  "avatar-2": {
+    "description": "浅灰头像，配 avatar-2-ink",
+    "light": "linear-gradient(135deg, #fafafa, #dedede)",
+    "dark": "linear-gradient(135deg, #fafafa, #dedede)"
+  },
+  "avatar-3": {
+    "description": "中灰头像，配 avatar-3-ink",
+    "light": "linear-gradient(135deg, #dadada, #ababab)",
+    "dark": "linear-gradient(135deg, #dadada, #ababab)"
+  },
+  "avatar-shadow": {
+    "description": "头像内描边",
+    "light": "inset 0 0 0 1px #0001",
+    "dark": "inset 0 0 0 1px #0001"
+  },
+  "switch-shadow": {
+    "description": "开关滑块投影",
+    "light": "0 1px 4px #0003",
+    "dark": "0 1px 4px #0003"
+  },
+  "section-shadow": {
+    "description": "详情内部区块的浅投影",
+    "light": "0 1px 2px rgb(0 0 0 / .025)",
+    "dark": "0 1px 2px rgb(0 0 0 / .025)"
+  },
+  "detail-shadow": {
+    "description": "详情面板的浅投影",
+    "light": "0 1px 2px rgb(0 0 0 / .025)",
+    "dark": "0 1px 2px rgb(0 0 0 / .025)"
+  },
+  "search-shadow": {
+    "description": "搜索框内阴影",
+    "light": "0 1px 2px rgb(0 0 0 / .025)",
+    "dark": "0 1px 2px rgb(0 0 0 / .025)"
+  },
+  "tab-shadow": {
+    "description": "分段控件当前项轮廓",
+    "light": "0 1px 3px #0001, 0 0 0 1px var(--ah-border-default)",
+    "dark": "0 1px 3px #0004, inset 0 0 0 1px var(--ah-border-default)"
+  }
+}

@@ -1,0 +1,418 @@
+/* Shared workbench and administration surfaces. */
+:root {
+  --fg: var(--ah-text-primary);
+  --fg2: var(--ah-text-secondary);
+  --muted: var(--ah-text-muted);
+  --paper: var(--ah-bg-surface);
+  --soft: var(--ah-bg-subtle);
+  --hover: var(--ah-bg-hover);
+  --canvas: var(--ah-bg-canvas);
+  --edge: var(--ah-border-default);
+  --line: var(--ah-border-subtle);
+  --control: var(--ah-border-control);
+  --blue: var(--ah-accent-fg);
+  --green: var(--ah-success);
+  --warn: var(--ah-warn);
+  --red: var(--ah-error);
+  --mono: var(--ah-font-mono);
+  --pad: 24px;
+  --sidebar-size: 228px;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+main:focus {
+  outline: 0;
+}
+.app-shell small {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  font-weight: 400;
+}
+.app-shell .app-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  margin: -6px 0 13px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.app-shell .app-back:hover,
+.app-text:hover,
+.app-review-top p a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--fg);
+}
+.app-title,
+.app-desc,
+.app-pair,
+.app-inline,
+.app-project,
+.app-tools,
+.app-bottom,
+.app-note-block,
+:is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head),
+.app-code > div,
+.app-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.app-title,
+.app-desc,
+.app-tools,
+.app-bottom {
+  flex-wrap: wrap;
+}
+.app-inline,
+.app-project,
+.app-text {
+  display: inline-flex;
+  gap: 8px;
+}
+.app-heading {
+  min-width: 0;
+}
+.app-title {
+  gap: 15px;
+}
+.app-head {
+  gap: 15px;
+}
+.app-head h1 {
+  overflow-wrap: anywhere;
+}
+.app-described {
+  align-items: flex-start;
+}
+.app-head .page-actions {
+  flex-shrink: 0;
+}
+.app-title .status,
+.app-title .app-dot {
+  font-size: 14px;
+}
+.app-desc {
+  font-size: 13.5px;
+  gap: 9px 18px;
+  color: var(--muted);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.app-desc .app-project {
+  color: var(--fg2);
+}
+.app-desc code,
+.app-heading code,
+.app-props code,
+.app-review-top code {
+  font-size: 12.5px;
+}
+.app-margin-top {
+  margin-top: 16px;
+}
+.app-pair,
+.app-bottom.app-between,
+.app-tools,
+:is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head),
+.app-code > div {
+  justify-content: space-between;
+}
+.app-flow,
+.app-form,
+.app-fields,
+.app-columns,
+.app-master,
+.app-queue-row {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.app-flow > * {
+  min-width: 0;
+}
+.app-flow,
+.app-columns,
+.app-master {
+  align-items: start;
+}
+.app-columns {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 34%);
+  gap: 24px;
+}
+.app-master {
+  grid-template-columns: minmax(286px, 31%) minmax(0, 1fr);
+  gap: 24px;
+}
+.app-section,
+.app-review-body {
+  min-width: 0;
+}
+.app-section.ah-card {
+  padding: 0;
+}
+.app-artifacts .ah-tabs [role='tabpanel'] {
+  margin: 0;
+}
+:is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head) {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  min-height: 57px;
+  padding: 10px var(--pad);
+  gap: 12px;
+}
+:is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head) h2,
+.app-review-top h2 {
+  font-weight: 570;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+:is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head) > [data-ah-icon],
+.app-review-top [data-ah-icon] {
+  color: var(--muted);
+}
+:is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head) h2 .app-inline {
+  display: flex;
+}
+.app-props {
+  padding: 20px var(--pad);
+  display: grid;
+  gap: 15px;
+  font-size: 13.5px;
+}
+.app-props > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+.app-props dt {
+  font-weight: 420;
+  color: var(--muted);
+  flex: none;
+}
+.app-props dd {
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 465;
+}
+.app-props dd > .app-project {
+  display: flex;
+}
+.app-note-block {
+  border-top: 1px solid var(--line);
+  padding: 16px var(--pad);
+  background: var(--canvas);
+  border-radius: 0 0 var(--ah-radius) var(--ah-radius);
+  font-size: 13px;
+  color: var(--fg2);
+  align-items: flex-start;
+  line-height: 1.65;
+}
+.app-note-block > [data-ah-icon] {
+  margin-top: 2px;
+}
+.app-readonly {
+  margin-bottom: 18px;
+}
+.app-inset {
+  padding: 5px 10px;
+  color: var(--fg2);
+  line-height: 1.75;
+}
+.app-inset h3 {
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+.app-inset p,
+.app-footnote,
+.app-preference p,
+.app-pair p,
+.app-muted,
+.app-pagination {
+  color: var(--muted);
+  font-size: 13px;
+}
+.app-text {
+  color: var(--blue);
+  min-height: 26px;
+  font-size: 13px;
+}
+.app-footnote {
+  line-height: 1.7;
+  margin-top: 14px;
+  font-size: 12.5px;
+}
+.app-tools {
+  margin-bottom: 18px;
+  gap: 14px;
+}
+.app-tools .search-field {
+  border-color: var(--control);
+  font-size: 13.5px;
+}
+.search-field input {
+  color: var(--fg);
+}
+.app-tools > .search-field {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+.app-search-row .search-field {
+  width: 212px;
+}
+.app-tabs .ah-segment label > span {
+  min-height: 30px;
+}
+.app-tabs.mini .ah-segment label > span {
+  font-size: 12.5px;
+  min-height: 26px;
+  padding-inline: 10px;
+}
+.ah-form.app-feature-form {
+  gap: 0;
+}
+.app-feature-form > .ah-actions,
+.app-bottom {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  min-height: 68px;
+  padding: 15px var(--pad);
+  justify-content: flex-end;
+  background: var(--canvas);
+  border-radius: 0 0 var(--ah-radius) var(--ah-radius);
+}
+.app-bottom > span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.app-form {
+  padding: var(--pad);
+  gap: 21px;
+}
+.app-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.app-validation {
+  color: var(--red);
+  font-size: 13px;
+}
+.app-code {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 13px;
+  min-width: 0;
+  background: var(--paper);
+}
+.app-code > div {
+  padding: 5px 8px 5px 15px;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--line);
+  font: 12px/1.5 var(--mono);
+  color: var(--fg2);
+  overflow-wrap: anywhere;
+}
+.app-code .icon-btn {
+  width: 27px;
+  height: 27px;
+}
+.app-code pre {
+  font-size: 12.5px;
+  line-height: 1.76;
+  white-space: pre-wrap;
+  padding: 13px 15px;
+  overflow-wrap: anywhere;
+}
+.app-confirm {
+  line-height: 1.7;
+  color: var(--fg2);
+  overflow-wrap: anywhere;
+}
+.app-confirm code {
+  user-select: all;
+  background: var(--soft);
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: var(--fg);
+}
+.app-find .ah-dialog-body {
+  padding: 16px;
+}
+.app-find input {
+  height: 42px;
+}
+.app-toast {
+  position: fixed;
+  z-index: var(--ah-layer-toast);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  pointer-events: none;
+  border-radius: 10px;
+  background: var(--ah-bg-elevated);
+  box-shadow: var(--ah-floating);
+  padding: 6px 8px 6px 16px;
+  font-size: 13.5px;
+  max-width: calc(100% - 48px);
+}
+@media (max-width: 800px) {
+  .app-toast {
+    position: static;
+    width: 100%;
+    max-width: none;
+    justify-content: space-between;
+    overflow-wrap: anywhere;
+    transform: none;
+    border-radius: 0;
+    border-bottom: 1px solid var(--ah-border-default);
+    background: var(--ah-bg-subtle);
+    box-shadow: none;
+  }
+}
+.app-toast > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.app-toast button {
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+.app-queue-row:hover {
+  background: var(--hover);
+}
+.app-attention:hover {
+  background: var(--ah-bg-warn);
+}
+@media (max-width: 520px) {
+  .recent .section-title:has(.app-failure) {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .recent .section-title:has(.app-failure) .link {
+    padding-inline: 3px;
+  }
+}
+.app-attention .app-dot {
+  font-size: 13px;
+}
+.app-queue-row:focus-visible {
+  outline-offset: -3px;
+}

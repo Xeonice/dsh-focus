@@ -1,0 +1,12 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "dsh Focus",
+  "description": "React 19 component reference for @dsh/focus. Find supported properties, Storybook IDs and usage examples for monochrome workspaces and admin pages.",
+  "folders": ["reference"],
+  "rules": [
+    "Use named React exports from @dsh/focus and load @dsh/focus/focus.css at the application entry.",
+    "Check the version and Story ID against the installed dsh-focus CLI before applying an example.",
+    "Use semantic --ah-* tokens in light and dark themes. Keep approval separate from execution.",
+    "Follow local AGENTS.md rules and run project checks. Keep private application data out of remote queries."
+  ]
+}
