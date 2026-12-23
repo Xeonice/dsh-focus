@@ -25,12 +25,12 @@ function guideOrder(prefix = ''): Order {
 }
 
 const manifest = JSON.parse(readFileSync('component-manifest.json', 'utf8'))
-const rows: { category: string; focus: string }[] = manifest.coverage.rows
+const rows: { category: string; kijun: string }[] = manifest.coverage.rows
 const library: { kind: string; name: string; title: string; category: string }[] = manifest.components
 const byName = new Map(library.map((c) => [c.name, c.name + ' ' + c.title]))
 const groupOrder: Order = [...new Set(rows.map((r) => r.category))].flatMap((group) => [
   group,
-  rows.filter((r) => r.category === group && byName.has(r.focus)).map((r) => byName.get(r.focus)!),
+  rows.filter((r) => r.category === group && byName.has(r.kijun)).map((r) => byName.get(r.kijun)!),
 ])
 const pages: { route: string; section: string; title: string }[] = JSON.parse(
   readFileSync('.storybook/generated/routes.json', 'utf8'),
@@ -46,7 +46,7 @@ const config: StorybookConfig = {
     config.resolve ??= {}
     const aliases = config.resolve.alias ?? []
     config.resolve.alias = [
-      { find: /^@dsh\/focus$/, replacement: resolve('src/system/index.tsx') },
+      { find: /^@douglas-agent\/kijun$/, replacement: resolve('src/system/index.tsx') },
       ...(Array.isArray(aliases)
         ? aliases
         : Object.entries(aliases).map(([find, replacement]) => ({ find, replacement }))),
@@ -57,7 +57,7 @@ const config: StorybookConfig = {
     let updating: Promise<void> = Promise.resolve()
     config.plugins ??= []
     config.plugins.push({
-      name: 'focus-story-snippets',
+      name: 'kijun-story-snippets',
       async handleHotUpdate({ file }) {
         if (
           !/(?:stories\/components\/[^/]+\.stories\.tsx|stories\/fixtures\.ts|examples\/Compositions\.tsx|component-manifest\.json|src\/workbench\/product\/domain\.ts)$/.test(
@@ -83,9 +83,9 @@ const config: StorybookConfig = {
         '组件',
         ['组件总览', 'Ant Design 对照'],
         ...groupOrder,
-        'Focus 专用',
+        'Kijun 专用',
         library
-          .filter((c) => c.kind === 'react' && !rows.some((r) => r.focus === c.name))
+          .filter((c) => c.kind === 'react' && !rows.some((r) => r.kijun === c.name))
           .map((c) => byName.get(c.name)!),
         '高级组合',
         library.filter((c) => c.category === '高级组合').map((c) => byName.get(c.name)!),

@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 /** 通过系统日历控件选择生效日期，提交 YYYY-MM-DD 格式。 */
 const meta = {
-  id: 'focus-datepicker',
+  id: 'kijun-datepicker',
   title: '数据录入/DatePicker 日期选择框',
   component: DatePicker,
   tags: ['autodocs'],

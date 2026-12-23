@@ -5,18 +5,18 @@ import { join, resolve } from 'node:path'
 import { readFileSync, writeFileSync, readdirSync, copyFileSync, mkdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { allowed, verifyFiles } from '../context7/ci/context7.mjs'
-import { read, json, encode } from './release-version.mjs'
+import { read, json, encode, sourceRepo, site } from './release-version.mjs'
 
 export const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 export function assets(version) {
   assert.match(version, /^\d+\.\d+\.\d+$/)
   return [
-    'dsh-focus-' + version + '.tgz',
-    'dsh-focus-skill-' + version + '.zip',
-    'focus-react-starter-' + version + '.zip',
-    'dsh-focus-context7-' + version + '.zip',
-    'dsh-focus-offline-' + version + '.zip',
-    'dsh-focus-storybook-' + version + '.zip',
+    'kijun-' + version + '.tgz',
+    'kijun-skill-' + version + '.zip',
+    'kijun-react-starter-' + version + '.zip',
+    'kijun-context7-' + version + '.zip',
+    'kijun-offline-' + version + '.zip',
+    'kijun-storybook-' + version + '.zip',
   ]
 }
 
@@ -49,12 +49,16 @@ export function verifyAssets(version, dir = '.release') {
   const pkg = JSON.parse(
     execFileSync('tar', ['-xOzf', join(dir, names[0]), 'package/package.json'], { encoding: 'utf8' }),
   )
-  assert.equal(pkg.name, '@dsh/focus')
+  assert.equal(pkg.name, '@douglas-agent/kijun')
   assert.equal(pkg.version, version)
+  assert(!pkg.private)
+  assert.equal(pkg.repository.url, 'git+https://github.com/' + sourceRepo + '.git')
+  assert.equal(pkg.homepage, site + '/')
+  assert.deepEqual(pkg.publishConfig, { access: 'public', registry: 'https://registry.npmjs.org/' })
   assert.equal(hash(unzip('-p', join(dir, names[2]), 'vendor/' + names[0])), digests[names[0]])
   for (const name of names.slice(0, 4))
     assert.equal(hash(unzip('-p', join(dir, names[5]), 'bundle/' + name)), digests[name])
-  assert.deepEqual(JSON.parse(unzip('-p', join(dir, names[5]), 'focus-release.json')), contract)
+  assert.deepEqual(JSON.parse(unzip('-p', join(dir, names[5]), 'kijun-release.json')), contract)
   assert.equal(
     hash(unzip('-p', join(dir, names[4]), 'spec.html')),
     hash(unzip('-p', join(dir, names[5]), 'bundle/preview/spec.html')),
@@ -72,7 +76,7 @@ async function build() {
     copyFileSync(join('storybook-static/bundle', name), join('.release', name))
   const standalone = Object.fromEntries(['index.html', 'spec.html'].map((p) => [p, read('preview/' + p)]))
   writeFileSync(join('.release', names[4]), archive(standalone))
-  writeFileSync('storybook-static/focus-release.json', encode({ version, marker }))
+  writeFileSync('storybook-static/kijun-release.json', encode({ version, marker }))
   const { zipSync } = await import('fflate')
   const files = {}
   for (const item of readdirSync('storybook-static', { withFileTypes: true, recursive: true })) {

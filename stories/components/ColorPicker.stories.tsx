@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 为用户自定义的标注选择六位十六进制色值。 */
 const meta = {
-  id: 'focus-colorpicker',
+  id: 'kijun-colorpicker',
   title: '数据录入/ColorPicker 颜色选择器',
   component: ColorPicker,
   tags: ['autodocs'],

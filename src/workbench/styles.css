@@ -9,6 +9,6 @@
 @import './product/elements.css';
 @import './product/screens.css';
 @import './product/responsive.css';
-@import './focus.css';
+@import './workbench.css';
 @import './workspace/shared.css';
 @import './workspace/classic.css';

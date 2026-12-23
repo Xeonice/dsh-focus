@@ -5,15 +5,15 @@ const lower = (value) => String(value).toLocaleLowerCase('en-US')
 const read = async (name) =>
   JSON.parse(await readFile(new URL('../dist/' + name + '.json', import.meta.url), 'utf8'))
 const usage = [
-  'dsh-focus skill [--dry-run]    安装当前包的项目级 dsh-focus Skill，保留已有修改',
-  'dsh-focus feedback <Story ID 或规范路径>    输出反馈 JSON 草稿到标准输出',
-  'dsh-focus feedback --check <反馈文件>    仅在本地核对格式、引用和版本',
-  'dsh-focus init [src …] [--dry-run] [--json]    为当前应用合并 AGENTS.md 并创建 dsh-focus.json',
-  'dsh-focus check [src …] [--json]    核对范围、版本、控件、主题和令牌，违规退出 1，配置错误退出 2',
-  'dsh-focus find <关键词> [--json]     页面、组件、模式、故事和文档',
-  'dsh-focus show <名称、Story ID 或规范链接> [--json]    使用约束、API、令牌、故事与设计规范',
-  'dsh-focus token <用途或变量名> [--json]      浅深映射与 CSS',
-  'dsh-focus list [--json]     当前版本的页面与组件',
+  'kijun skill [--dry-run]    安装当前包的项目级 Kijun Design Skill，保留已有修改',
+  'kijun feedback <Story ID 或规范路径>    输出反馈 JSON 草稿到标准输出',
+  'kijun feedback --check <反馈文件>    仅在本地核对格式、引用和版本',
+  'kijun init [src …] [--dry-run] [--json]    为当前应用合并 AGENTS.md 并创建 kijun.json',
+  'kijun check [src …] [--json]    核对范围、版本、控件、主题和令牌，违规退出 1，配置错误退出 2',
+  'kijun find <关键词> [--json]     页面、组件、模式、故事和文档',
+  'kijun show <名称、Story ID 或规范链接> [--json]    使用约束、API、令牌、故事与设计规范',
+  'kijun token <用途或变量名> [--json]      浅深映射与 CSS',
+  'kijun list [--json]     当前版本的页面与组件',
 ]
 export async function loadIndex() {
   const [db, catalog] = await Promise.all([read('agent-index'), read('catalog')])
@@ -42,7 +42,7 @@ export function lookupDesign({ db, catalog }, command, query = '') {
   }))
   if (command === 'list') return { ...summary, pages: db.pages, items: list }
   if (!command || command === '--help' || command === 'help' || command === '-h') return { ...summary, usage }
-  if (!query) throw Error('请输入查询条件。使用 dsh-focus --help 查看示例。')
+  if (!query) throw Error('请输入查询条件。使用 kijun --help 查看示例。')
   if (command === 'token') {
     const exact = tokenMap.get(key) || tokenMap.get('--ah-' + key)
     const tokens = (
@@ -55,7 +55,7 @@ export function lookupDesign({ db, catalog }, command, query = '') {
   }
   const utilities = db.coverage.rows.find((row) => row.status === 'types')
   const typeEntry = db.entries.find((e) => e.id.startsWith('手册-11-'))
-  const typeNames = utilities?.focus.split(' / ') ?? []
+  const typeNames = utilities?.kijun.split(' / ') ?? []
   const typeSummary = {
     kind: 'types',
     name: 'Util',
@@ -113,7 +113,7 @@ export function lookupDesign({ db, catalog }, command, query = '') {
       entry: typeEntry,
       purpose: typeSummary.purpose,
       typeOnly: true,
-      typeImport: 'import type { ' + typeNames.join(', ') + " } from '@dsh/focus'",
+      typeImport: 'import type { ' + typeNames.join(', ') + " } from '@douglas-agent/kijun'",
       names: typeNames,
     }
   }
@@ -121,13 +121,22 @@ export function lookupDesign({ db, catalog }, command, query = '') {
   // Keep arbitrary query parameters, control values and drafts out of the result.
   let input
   try {
-    input = new URL(query, 'https://focus.invalid/')
+    input = new URL(query, 'https://kijun.invalid/')
   } catch {
     throw Error('无法识别该链接，请用规范路径或 Story ID 查询。')
   }
-  const path = input.hash.startsWith('#/') ? lower(input.hash.slice(2)) : key
+  // v2 bookmarks and bare Story IDs map to the installed Kijun index only.
+  const canonical = (value) =>
+    value
+      .replace(/(^|\/)dsh--/gi, '$1kijun--')
+      .replace(/(^|\/)focus-(?=[a-z0-9]+--)/gi, '$1kijun-')
+      .replace(/(^|\/)kijun-dshmark--/gi, '$1kijun-kijunmark--')
+      .replace(/(^|\/)dshmark(?=\/|$)/gi, '$1kijunmark')
+  key = canonical(key)
+  const path = input.hash.startsWith('#/') ? canonical(lower(input.hash.slice(2))) : key
   const target = input.searchParams.get('path')?.match(/^\/(?:docs|story)\/([^/]+)$/)
-  if (target) key = lower(target[1])
+  if (target) key = canonical(lower(target[1]))
+  const section = canonical(input.searchParams.get('kijunPart') ?? input.searchParams.get('focusPart') ?? '')
   const references = db.references ?? []
   // Bare component names (Layout, Typography) can differ from foundation paths only by case.
   const named = db.items.some((c) => c.name === query || c.ant === query)
@@ -140,15 +149,13 @@ export function lookupDesign({ db, catalog }, command, query = '') {
         row.parts?.some((part) => lower(row.route + '/' + part) === path),
     )
   const part = reference?.parts?.find(
-    (part) =>
-      lower(reference.route + '/' + part) === path ||
-      (target && reference.prefix + part === input.searchParams.get('focusPart')),
+    (part) => lower(reference.route + '/' + part) === path || (target && reference.prefix + part === section),
   )
   if (reference) key = part && reference.route.startsWith('components/') ? part : reference.id
   const entry = lookup.get(key)
   const addresses = (row, selection) => ({
     docsHref:
-      lookup.get(row.id).href + (selection ? '&focusPart=' + encodeURIComponent(row.prefix + selection) : ''),
+      lookup.get(row.id).href + (selection ? '&kijunPart=' + encodeURIComponent(row.prefix + selection) : ''),
     offline: row.offline + (selection ? '/' + selection : ''),
   })
   const links = reference ? addresses(reference, part) : {}

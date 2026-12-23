@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 逐层限定组织、项目和资源的选择范围。 */
 const meta = {
-  id: 'focus-cascader',
+  id: 'kijun-cascader',
   title: '数据录入/Cascader 级联选择',
   component: Cascader,
   tags: ['autodocs'],

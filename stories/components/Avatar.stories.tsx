@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 用稳定的视觉标记辨认操作者或团队。 */
 const meta = {
-  id: 'focus-avatar',
+  id: 'kijun-avatar',
   title: '数据展示/Avatar 头像',
   component: Avatar,
   tags: ['autodocs'],

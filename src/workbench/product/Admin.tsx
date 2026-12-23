@@ -13,7 +13,7 @@ import {
   TextArea,
   SelectField,
   Slider,
-} from '@dsh/focus'
+} from '@douglas-agent/kijun'
 import { RecordView } from '../workspace/Lists'
 import { useState } from 'react'
 import { agents, fmt, projects, type Project } from '../data'

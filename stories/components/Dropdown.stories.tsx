@@ -7,7 +7,7 @@ import { expect } from 'storybook/test'
 
 /** 收纳一组低频且上下文明确的操作。 */
 const meta = {
-  id: 'focus-dropdown',
+  id: 'kijun-dropdown',
   title: '导航/Dropdown 下拉菜单',
   component: Dropdown,
   tags: ['autodocs'],

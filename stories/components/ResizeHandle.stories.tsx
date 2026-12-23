@@ -6,8 +6,8 @@ import { useState, useId, useLayoutEffect } from 'react'
 
 /** 在不更改页面上下文的情况下调整相邻区域宽度。 */
 const meta = {
-  id: 'focus-resizehandle',
-  title: 'Focus 专用/ResizeHandle 宽度调节柄',
+  id: 'kijun-resizehandle',
+  title: 'Kijun 专用/ResizeHandle 宽度调节柄',
   component: ResizeHandle,
   tags: ['autodocs'],
   parameters: guidance('ResizeHandle'),

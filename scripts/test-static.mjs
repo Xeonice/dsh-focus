@@ -13,11 +13,17 @@ import { verifyPages } from './test-pages.mjs'
 import { verifyLibrary } from './test-library.mjs'
 import pkg from '../package.json' with { type: 'json' }
 import reference from '../tests/focus-reference.json' with { type: 'json' }
+import brand from '../src/system/brand.json' with { type: 'json' }
 
 // Deliberately independent from the token compiler. A changed token must not rewrite its own baseline.
 async function verifyReference(page, mode, caseName) {
   await page.setViewportSize(reference.viewport)
-  await page.locator('.focus-title .ah-button').waitFor()
+  await page.locator('.kijun-title .ah-button').waitFor()
+  assert.equal(await page.locator('.brand [data-kijun-logo=symbol]').count(), 1)
+  assert.equal(await page.locator('.brand svg path').first().getAttribute('d'), brand.path)
+  const rail = await page.locator('.side').first().boundingBox()
+  const glyph = await page.locator('.brand svg').first().boundingBox()
+  assert.ok(Math.abs(rail.x + rail.width / 2 - glyph.x - glyph.width / 2) <= 1, 'Centered Kijun mark')
   const actual = await page.evaluate(async (selectors) => {
     await document.fonts.ready
     const hex = (value) => {
@@ -32,7 +38,8 @@ async function verifyReference(page, mode, caseName) {
     }
     return Object.fromEntries(
       selectors.map((selector) => {
-        const node = document.querySelector(selector)
+        // Keep the reviewed geometry and color fixture unchanged across the v3 class rename.
+        const node = document.querySelector(selector.replace(/^\.focus-/, '.kijun-'))
         if (!node) throw new Error('Missing reference element ' + selector)
         const { x, y, width, height } = node.getBoundingClientRect()
         const style = getComputedStyle(node)
@@ -71,7 +78,7 @@ async function verifyReference(page, mode, caseName) {
 const require = createRequire(import.meta.url)
 const chrome =
   process.platform === 'darwin' && existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
-const channel = process.env.FOCUS_BROWSER_CHANNEL ?? (chrome ? 'chrome' : undefined)
+const channel = process.env.KIJUN_BROWSER_CHANNEL ?? (chrome ? 'chrome' : undefined)
 const server = await preview({
   configFile: false,
   logLevel: 'error',
@@ -97,6 +104,28 @@ try {
   })
   const page = await context.newPage()
   const surface = page.frameLocator('#storybook-preview-iframe')
+  const bookmark = await context.newPage()
+  await bookmark.goto(origin + '?path=/story/focus-button--default&globals=theme:dark')
+  await bookmark
+    .frameLocator('#storybook-preview-iframe')
+    .locator('#storybook-root .ah-button')
+    .first()
+    .waitFor()
+  const params = new URL(bookmark.url()).searchParams
+  assert.equal(params.get('path'), '/story/kijun-button--default')
+  assert.match(params.get('globals') ?? '', /theme:dark/)
+  await bookmark.goto(origin + 'iframe.html?id=focus-button--secondary&viewMode=story')
+  await bookmark.locator('#storybook-root .ah-button').first().waitFor()
+  assert.equal(new URL(bookmark.url()).searchParams.get('id'), 'kijun-button--secondary')
+  await bookmark.goto(origin + '?path=/story/dsh--home')
+  const app = bookmark.frameLocator('#storybook-preview-iframe')
+  await app.getByRole('button', { name: '展开侧栏', exact: true }).click()
+  const fullMark = app.locator('.brand [data-kijun-logo=wordmark]')
+  await fullMark.waitFor()
+  assert.equal(await fullMark.locator('path').nth(1).getAttribute('d'), brand.letters)
+  assert.equal(await app.locator('.brand svg').count(), 1)
+  assert.equal(new URL(bookmark.url()).searchParams.get('path'), '/story/kijun--home')
+  await bookmark.close()
   async function go(relative) {
     await page.goto(origin + relative, { waitUntil: 'domcontentloaded' })
   }
@@ -121,14 +150,18 @@ try {
   await surface.getByRole('heading', { level: 1, name: '实践案例' }).waitFor()
   await surface.frameLocator('.fd-crop iframe').first().locator('main').waitFor()
   await surface.locator('.fd-screen a').first().click()
-  await page.waitForURL(/path=\/story\/dsh--approvals/)
+  await page.waitForURL(/path=\/story\/kijun--approvals/)
   await surface.locator('[data-surface=product] main').waitFor()
   await go('?path=/docs/快速开始--使用规范')
-  await surface.getByRole('heading', { name: 'dsh Focus for React' }).waitFor()
-  const archive = 'dsh-focus-' + pkg.version + '.tgz'
+  await surface.getByRole('heading', { name: 'Kijun for React' }).waitFor()
+  await surface
+    .getByText('npm install --save-exact @douglas-agent/kijun@' + pkg.version, { exact: false })
+    .first()
+    .waitFor()
+  const archive = 'kijun-' + pkg.version + '.tgz'
   const install = surface.locator('.ds-install')
   assert.match(await install.locator('pre').first().innerText(), /npm ci/)
-  assert.match(await install.locator('pre').last().innerText(), /dsh-focus init src/)
+  assert.match(await install.locator('pre').last().innerText(), /kijun init src/)
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     install.getByRole('link', { name: '下载组件包 ' + pkg.version }).click(),
@@ -136,7 +169,7 @@ try {
   assert.equal(download.suggestedFilename(), archive)
   assert.ok(readFileSync(await download.path()).equals(readFileSync('storybook-static/bundle/' + archive)))
   await download.delete()
-  const zip = 'focus-react-starter-' + pkg.version + '.zip'
+  const zip = 'kijun-react-starter-' + pkg.version + '.zip'
   const [starter] = await Promise.all([
     page.waitForEvent('download'),
     install.getByRole('link', { name: '下载 React 起步模板' }).click(),
@@ -144,7 +177,7 @@ try {
   assert.equal(starter.suggestedFilename(), zip)
   assert.ok(readFileSync(await starter.path()).equals(readFileSync('storybook-static/bundle/' + zip)))
   await starter.delete()
-  const skillName = 'dsh-focus-skill-' + pkg.version + '.zip'
+  const skillName = 'kijun-skill-' + pkg.version + '.zip'
   const [skill] = await Promise.all([
     page.waitForEvent('download'),
     install.getByRole('link', { name: '下载 Agent Skill' }).click(),
@@ -158,7 +191,7 @@ try {
   await page.locator('dialog [role=option]').filter({ hasText: '智能体与治理' }).first().waitFor()
   await search.fill('placeholder')
   await page.locator('dialog [role=option]').filter({ hasText: 'Field 文本输入' }).first().waitFor()
-  await search.fill('focus-button--loading')
+  await search.fill('kijun-button--loading')
   await page.locator('dialog [role=option]').filter({ hasText: 'Button / 提交中' }).waitFor()
   await search.fill('Queue')
   await page
@@ -166,9 +199,9 @@ try {
     .filter({ hasText: 'Queue 对象队列' })
     .waitFor()
   await search.press('Enter')
-  const queue = surface.locator('[data-example=focus-queue--default]')
+  const queue = surface.locator('[data-example=kijun-queue--default]')
   await queue.waitFor()
-  assert.equal(await page.locator('.dsh-tools nav,.dsh-jumps').count(), 0)
+  assert.equal(await page.locator('.kijun-sb-tools nav,.kijun-sb-jumps').count(), 0)
   assert.equal(await surface.locator('.rf-reference > nav').count(), 0)
   const outline = surface.getByRole('button', { name: '本页目录', exact: true })
   await outline.press('ArrowDown')
@@ -180,8 +213,8 @@ try {
   await surface.locator('.ds-controls').getByText('auth', { exact: true }).first().click()
   await queue.locator('button[aria-pressed=true]').filter({ hasText: 'OAuth' }).waitFor()
 
-  await go('?path=/docs/focus-button--使用规范')
-  const example = surface.locator('[data-example=focus-button--default]')
+  await go('?path=/docs/kijun-button--使用规范')
+  const example = surface.locator('[data-example=kijun-button--default]')
   await example.getByRole('button', { name: '查看代码' }).click()
   await surface.locator('.ds-controls').getByText('danger', { exact: true }).first().click()
   await example.locator('[data-variant=danger]').waitFor()
@@ -215,9 +248,9 @@ try {
     1,
   )
   assert.match(copied, /variant="danger"/)
-  assert.ok(copied.includes("from '@dsh/focus'"))
+  assert.ok(copied.includes("from '@douglas-agent/kijun'"))
   await example.getByRole('button', { name: '复制 Story ID' }).click()
-  assert.equal(await example.evaluate(() => window.__focusCopy), 'focus-button--default')
+  assert.equal(await example.evaluate(() => window.__focusCopy), 'kijun-button--default')
   await example.evaluate(() => {
     delete navigator.clipboard
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
@@ -227,7 +260,7 @@ try {
   assert.equal(await manualCopy.inputValue(), copied)
   await example.getByRole('button', { name: '复制 Story ID' }).click()
   assert.equal(await manualCopy.count(), 1)
-  assert.equal(await manualCopy.inputValue(), 'focus-button--default')
+  assert.equal(await manualCopy.inputValue(), 'kijun-button--default')
   await example.getByRole('button', { name: '复制代码' }).click()
   assert.equal(await manualCopy.inputValue(), copied)
   await manualCopy.press('Escape')
@@ -236,7 +269,7 @@ try {
     await example.getByRole('button', { name: '复制代码' }).evaluate((el) => el === document.activeElement),
   )
   await example.getByRole('link', { name: '独立调试' }).click()
-  await page.waitForURL(/path=\/story\/focus-button--default/)
+  await page.waitForURL(/path=\/story\/kijun-button--default/)
   const controls = page.locator('table').filter({ hasText: 'variant' }).first()
   await controls.waitFor()
   const panel = await controls.boundingBox()
@@ -248,10 +281,10 @@ try {
   await surface.getByRole('heading', { name: '版本记录', level: 1, exact: true }).waitFor()
   await surface.locator('.g-prose h2').filter({ hasText: pkg.version }).waitFor()
   console.log(
-    'Focus · component discovery, Docs, live values, portable example and independent Canvas passed',
+    'Kijun · component discovery, Docs, live values, portable example and independent Canvas passed',
   )
 
-  await go('?path=/story/dsh--home')
+  await go('?path=/story/kijun--home')
   await surface.locator('[data-surface=product][data-theme=light] main').waitFor()
   async function checkSidebarSelection() {
     const queue = await surface
@@ -263,7 +296,7 @@ try {
         const style = getComputedStyle(el)
         return [style.color, style.backgroundColor]
       })
-    const row = page.locator('.sidebar-item[data-item-id="dsh--home"][aria-selected=true]')
+    const row = page.locator('.sidebar-item[data-item-id="kijun--home"][aria-selected=true]')
     const selected = await row.evaluate((el) => [
       getComputedStyle(el).color,
       getComputedStyle(el, '::before').backgroundColor,
@@ -272,7 +305,7 @@ try {
   }
   await checkSidebarSelection()
   const managerLayout = await surface
-    .locator('.focus-view > .ah-split-inner')
+    .locator('.kijun-view > .ah-split-inner')
     .evaluate((node) => getComputedStyle(node).gridTemplateColumns)
   assert.equal(
     managerLayout.split(' ').length,
@@ -281,16 +314,16 @@ try {
   )
   await page.setViewportSize({ width: 769, height: 820 })
   const historyButton = page.getByRole('button', { name: /版本记录/ })
-  await page.waitForSelector('.dsh-tools .dsh-history-icon:visible')
+  await page.waitForSelector('.kijun-sb-tools .kijun-sb-history-icon:visible')
   assert.ok(await historyButton.evaluate((el) => el.getBoundingClientRect().right <= innerWidth))
   await page.setViewportSize(reference.viewport)
-  await page.getByRole('button', { name: /切换 dsh 与管理后台的外观 浅色/ }).click()
+  await page.getByRole('button', { name: /切换 Kijun 工作台与管理后台的外观 浅色/ }).click()
   await page.getByText('深色', { exact: true }).last().click()
   await surface.locator('[data-surface=product][data-theme=dark] main').waitFor()
   await checkSidebarSelection()
 
   await go('?path=/docs/交付-使用-storybook--使用规范&globals=theme:dark')
-  await surface.locator('.focus-docs[data-theme=dark] h1').first().waitFor()
+  await surface.locator('.kijun-docs[data-theme=dark] h1').first().waitFor()
   const rules = await openSource('AGENTS.md')
   assert.match(await rules.locator('pre').innerText(), /Coding Agent 工作规则/)
   assert.equal(await rules.locator('a[download]').getAttribute('href'), './AGENTS.md')
@@ -301,32 +334,32 @@ try {
   assert.match(await admin.locator('body').innerText(), /模型路由/)
   await admin.close()
   await surface.getByRole('link', { name: '任务队列', exact: true }).click()
-  await page.waitForURL(/path=\/story\/dsh--home/)
+  await page.waitForURL(/path=\/story\/kijun--home/)
   await surface.locator('[data-surface=product][data-theme=dark] main').waitFor()
 
   await go('?path=/story/foundation--tokens&globals=theme:dark')
   await surface.getByRole('link', { name: '命名与使用规则' }).click()
-  await surface.locator('.focus-docs[data-theme=dark] h1').filter({ hasText: '基础与令牌' }).first().waitFor()
+  await surface.locator('.kijun-docs[data-theme=dark] h1').filter({ hasText: '基础与令牌' }).first().waitFor()
   await surface.locator('.g-prose').getByRole('heading', { level: 2 }).first().waitFor()
 
-  await go('?path=/docs/focus-queue--使用规范&globals=theme:dark')
+  await go('?path=/docs/kijun-queue--使用规范&globals=theme:dark')
   const source = await openSource('类型声明')
   assert.equal(new URL(source.url()).hash, '#QueueProps')
   await source.locator('#QueueProps:target [data-syntax="keyword"]').first().waitFor()
   assert.match(await source.locator('#QueueProps:target').textContent(), /^export type QueueProps\b/)
   await source.close()
   await surface.getByRole('link', { name: '对照工作台页面' }).click()
-  await page.waitForURL(/path=\/story\/dsh--home/)
+  await page.waitForURL(/path=\/story\/kijun--home/)
   await surface.locator('[data-surface=product][data-theme=dark] main').waitFor()
 
-  await go('?path=/story/focus-button--default')
+  await go('?path=/story/kijun-button--default')
   await page.locator('table').filter({ hasText: 'variant' }).first().waitFor()
   assert.doesNotMatch(await page.locator('body').innerText(), /\bonClick\b|\bSet object\b/)
   await surface.getByRole('button', { name: '审查请求' }).click()
   await page.locator('table').getByText('danger', { exact: true }).first().click()
   await surface.locator('button[data-variant="danger"]').waitFor()
 
-  await go('?path=/story/focus-switch--default')
+  await go('?path=/story/kijun-switch--default')
   const toggle = surface.getByRole('switch')
   await toggle.waitFor()
   const previewFrame = page.frames().find((f) => f.url().includes('/iframe.html'))
@@ -351,7 +384,7 @@ try {
     ['datatable', 'caption'],
     ['skeleton', 'rows'],
   ]) {
-    await go('?path=/story/focus-' + id + '--default')
+    await go('?path=/story/kijun-' + id + '--default')
     const table = page.locator('table').filter({ hasText: key }).first()
     await table.waitFor()
     assert.doesNotMatch(await table.innerText(), /Set object|Edit .+ as JSON/i, id)
@@ -370,7 +403,7 @@ try {
 
   for (const mode of ['light', 'dark']) {
     for (const [id, route] of [
-      ['dsh--home', 'home'],
+      ['kijun--home', 'home'],
       ['admin--admin', 'admin'],
     ]) {
       await go('iframe.html?viewMode=story&id=' + id + '&globals=theme:' + mode)
@@ -379,13 +412,13 @@ try {
       await verifyReference(page, mode, 'prototype ' + route + ' / ' + mode)
     }
   }
-  console.log('Focus · 8 visual reference checks for dsh and Admin in Storybook and standalone prototypes')
+  console.log('Kijun · 8 visual reference checks for Kijun and Admin in Storybook and standalone prototypes')
 
   // In the narrow shell the rail sits over live content. Its pixels must stay
   // identical even if a high-contrast chart or a whole table disappears below it.
   for (const mode of ['light', 'dark']) {
     for (const [id, width, height] of [
-      ['dsh--usage', 769, 780],
+      ['kijun--usage', 769, 780],
       ['admin--admin', 390, 844],
     ]) {
       await page.setViewportSize({ width, height })
@@ -415,12 +448,12 @@ try {
       await page.waitForSelector('.open-nav:focus')
     }
   }
-  console.log('Focus · 4 opaque navigation checks covering both themes, Escape and backdrop dismissal')
+  console.log('Kijun · 4 opaque navigation checks covering both themes, Escape and backdrop dismissal')
   for (const [id, width, mode] of [
-    ['dsh--home', 320, 'dark'],
-    ['dsh--home', 390, 'light'],
-    ['dsh--sandboxes', 320, 'dark'],
-    ['dsh--sandboxes', 390, 'light'],
+    ['kijun--home', 320, 'dark'],
+    ['kijun--home', 390, 'light'],
+    ['kijun--sandboxes', 320, 'dark'],
+    ['kijun--sandboxes', 390, 'light'],
     ['admin--admin', 950, 'light'],
     ['admin--admin', 1280, 'dark'],
     ['integration--task-inbox-example', 390, 'dark'],
@@ -433,13 +466,13 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       id + ' wider than ' + width,
     )
-    if (id === 'dsh--sandboxes') {
+    if (id === 'kijun--sandboxes') {
       const trigger = page.locator('.app-boxes .app-small-menu button[aria-haspopup="menu"]')
       const label = await trigger.innerText()
       assert.ok(label.includes(' · sbx_'))
       assert.ok((await trigger.getAttribute('aria-label')).startsWith(label))
     }
-    if (id === 'dsh--home') {
+    if (id === 'kijun--home') {
       assert.equal(
         await page
           .locator('.top')
@@ -452,13 +485,13 @@ try {
       const visible = await page.evaluate(
         () =>
           document.querySelectorAll('.queue-item')[2].getBoundingClientRect().bottom <=
-          document.querySelector('.focus-index').getBoundingClientRect().bottom,
+          document.querySelector('.kijun-index').getBoundingClientRect().bottom,
       )
       assert.ok(visible, 'Third queue item is clipped at ' + width)
     }
   }
   await page.setViewportSize({ width: 320, height: 820 })
-  await go('iframe.html?id=focus-field--使用规范&viewMode=docs&globals=theme:dark')
+  await go('iframe.html?id=kijun-field--使用规范&viewMode=docs&globals=theme:dark')
   const argsTable = page.locator('.ds-controls table.docblock-argstable')
   await argsTable.getByText('aria-describedby', { exact: true }).waitFor()
   assert.ok(
@@ -591,7 +624,17 @@ try {
   await page.goto(pathToFileURL('preview/spec.html').href + '#/design/resources')
   await page.locator('.fd-book h1').waitFor()
   const assets = await page.locator('.fd-links a[download]').all()
-  assert.equal(assets.length, 4)
+  assert.deepEqual(
+    (await Promise.all(assets.map((a) => a.getAttribute('download')))).sort(),
+    [
+      'dark.tokens.json',
+      'kijun-mark-dark.svg',
+      'kijun-mark-light.svg',
+      'kijun-wordmark-dark.svg',
+      'kijun-wordmark-light.svg',
+      'light.tokens.json',
+    ],
+  )
   for (const a of assets) {
     const [download] = await Promise.all([page.waitForEvent('download'), a.click()])
     const name = download.suggestedFilename()
@@ -607,7 +650,7 @@ try {
   await verifyParity(page, origin)
   assert.deepEqual(failures, [])
   console.log(
-    'Focus · static Storybook manager, theme switching, links, Controls, responsive previews and offline guide passed',
+    'Kijun · static Storybook manager, theme switching, links, Controls, responsive previews and offline guide passed',
   )
 } finally {
   await browser?.close()

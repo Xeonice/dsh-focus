@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 在总量已知时表达当前完成比例。 */
 const meta = {
-  id: 'focus-progress',
+  id: 'kijun-progress',
   title: '反馈/Progress 进度条',
   component: Progress,
   tags: ['autodocs'],

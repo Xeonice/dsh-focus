@@ -8,8 +8,8 @@ import { type ThemeProps, Status, Button } from '../../src/system'
 
 /** 让同一组件树使用一套明确的浅色或深色语义值。 */
 const meta = {
-  id: 'focus-theme',
-  title: 'Focus 专用/Theme 主题容器',
+  id: 'kijun-theme',
+  title: 'Kijun 专用/Theme 主题容器',
   component: Theme,
   tags: ['autodocs'],
   parameters: guidance('Theme'),

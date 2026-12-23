@@ -64,7 +64,7 @@ export async function publication(stories) {
     const recipe = c.category === '高级组合'
     const route = (react ? 'components/' : 'patterns/') + c.name
     const section =
-      coverage.rows.find((r) => r.focus === c.name)?.category ?? (react ? 'Focus 专用' : c.category)
+      coverage.rows.find((r) => r.kijun === c.name)?.category ?? (react ? 'Kijun 专用' : c.category)
     const title = c.name + ' ' + c.title
     const variants = stories.filter((s) => s.component === c.name)
     const canvas = react
@@ -72,7 +72,7 @@ export async function publication(stories) {
       : c.kind === 'pattern'
         ? (c.storyId ?? 'flow--' + slug(c.name))
         : undefined
-    const key = react ? 'focus-' + c.name.toLowerCase() : (recipe ? 'recipe-' : 'pattern-') + slug(c.name)
+    const key = react ? 'kijun-' + c.name.toLowerCase() : (recipe ? 'recipe-' : 'pattern-') + slug(c.name)
     const mdx = react ? undefined : (recipe ? '高级组合/' : '业务模式/' + section + '/') + title
     add(
       route,
@@ -111,7 +111,7 @@ export async function publication(stories) {
   for (const scene of scenes) {
     const context = scene.admin ? '管理后台' : '工作台'
     const title = scene.id === 'home' ? '工作台首页' : scene.id === 'admin' ? '后台首页' : scene.label
-    const canvas = (scene.admin ? 'admin' : 'dsh') + '--' + scene.id
+    const canvas = (scene.admin ? 'admin' : 'kijun') + '--' + scene.id
     add(
       'pages/' + scene.id,
       'page-' + scene.id + '--使用规范',

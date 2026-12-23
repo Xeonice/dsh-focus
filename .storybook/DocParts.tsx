@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { CopyBlock } from '../src/guide/CopyBlock'
-import { Button, Notice, Icon, Link } from '@dsh/focus'
+import { Button, Notice, Icon, Link } from '@douglas-agent/kijun'
 import { version } from '../component-manifest.json'
 import { Jump } from '../src/guide/library/Parts'
 
@@ -32,10 +32,10 @@ export function ChapterLinks() {
   )
 }
 
-export function FocusInstall() {
-  const archive = 'dsh-focus-' + version + '.tgz'
-  const skill = 'dsh-focus-skill-' + version + '.zip'
-  const starter = 'focus-react-starter-' + version + '.zip'
+export function KijunInstall() {
+  const archive = 'kijun-' + version + '.tgz'
+  const skill = 'kijun-skill-' + version + '.zip'
+  const starter = 'kijun-react-starter-' + version + '.zip'
   return (
     <div className="ds-install sb-unstyled">
       {import.meta.env.PROD ? (
@@ -60,17 +60,24 @@ export function FocusInstall() {
       )}
       <CopyBlock label="新项目 · 解压起步模板后执行" lang="sh" code={'npm ci\nnpm run dev'} />
       <CopyBlock
-        label="已有项目 · 将组件包存入 vendor/ 后执行"
+        label="React 19 项目 · 从 npm 安装"
         lang="sh"
-        code={'npm install ./vendor/' + archive + '\nnpx --no-install dsh-focus init src'}
+        code={
+          'npm install --save-exact @douglas-agent/kijun@' + version + '\nnpx --no-install kijun init src'
+        }
+      />
+      <CopyBlock
+        label="离线安装 · 将组件包存入 vendor/ 后执行"
+        lang="sh"
+        code={'npm install ./vendor/' + archive + '\nnpx --no-install kijun init src'}
       />
     </div>
   )
 }
 
 const firstExample = `import { useState } from 'react'
-import { Button, Notice, Theme } from '@dsh/focus'
-import '@dsh/focus/focus.css'
+import { Button, Notice, Theme } from '@douglas-agent/kijun'
+import '@douglas-agent/kijun/kijun.css'
 
 export default function Review({ mode }: { mode: 'light' | 'dark' }) {
   const [visible, setVisible] = useState(false)

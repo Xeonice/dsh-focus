@@ -45,7 +45,7 @@ export function publish({ files, version }, local, useDeployKey = false) {
   assert(files['reference/release.md'] && files['context7.json'])
   assert(files['.github/workflows/context7.yml'] && files['.github/context7.mjs'])
   if (!local) checkTarget(useDeployKey)
-  const cwd = mkdtempSync(join(tmpdir(), 'focus-reference-'))
+  const cwd = mkdtempSync(join(tmpdir(), 'kijun-reference-'))
   const env = Object.fromEntries(
     ['HOME', 'PATH', 'TMPDIR', 'GH_CONFIG_DIR', 'GH_TOKEN', 'GITHUB_TOKEN', 'XDG_CONFIG_HOME', 'LANG']
       .filter((k) => process.env[k])
@@ -73,7 +73,7 @@ export function publish({ files, version }, local, useDeployKey = false) {
         '-c',
         'core.hooksPath=/dev/null',
         '-c',
-        'user.name=dsh Focus',
+        'user.name=Kijun',
         '-c',
         'user.email=13403586+Xeonice@users.noreply.github.com',
         '-c',
@@ -101,7 +101,11 @@ export function publish({ files, version }, local, useDeployKey = false) {
       assert.equal(git('rev-parse', 'FETCH_HEAD'), main, '远端版本已改变，请重试')
       for (const entry of git('ls-tree', '-r', '--full-tree', 'FETCH_HEAD').split('\n')) {
         const [meta, path] = entry.split('\t')
-        if (!meta.startsWith('100644 blob ') || !allowed.test(path))
+        // The last v2 tree had the Skill at a different path. Only accept it in that exact commit.
+        const previousSkill =
+          main === '78a5defe276c524b6a1820bb8fc97408fec51a85' &&
+          ['skills/dsh-focus/SKILL.md', 'skills/dsh-focus/agents/openai.yaml'].includes(path)
+        if (!meta.startsWith('100644 blob ') || (!allowed.test(path) && !previousSkill))
           throw Error('远端存在手工文件，停止覆盖。')
       }
       const previous = [...current]
@@ -125,7 +129,7 @@ export function publish({ files, version }, local, useDeployKey = false) {
         throw Error('这个版本已发布且内容不同。请先升级组件库版本。')
       return { commit: main, tag, changed: false }
     }
-    git('commit', '-q', '-m', 'Publish dsh Focus ' + tag)
+    git('commit', '-q', '-m', 'Publish Kijun ' + tag)
     git('tag', tag)
     const commit = git('rev-parse', 'HEAD')
     git('push', '--quiet', '--atomic', dest, 'refs/heads/main:refs/heads/main', 'refs/tags/' + tag)

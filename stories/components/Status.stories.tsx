@@ -6,8 +6,8 @@ import { statusText, type RunStatus } from '../../src/system'
 
 /** 结合短标签与状态点表达当前事实。 */
 const meta = {
-  id: 'focus-status',
-  title: 'Focus 专用/Status 状态标识',
+  id: 'kijun-status',
+  title: 'Kijun 专用/Status 状态标识',
   component: Status,
   tags: ['autodocs'],
   parameters: guidance('Status'),

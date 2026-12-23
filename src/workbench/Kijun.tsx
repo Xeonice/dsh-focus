@@ -9,7 +9,7 @@ import {
   Queue,
   SplitView,
   Status as ResourceStatus,
-} from '@dsh/focus'
+} from '@douglas-agent/kijun'
 import { statusTone } from './workspace/tone'
 import { delayAt } from './workspace/model'
 import { useId, useState } from 'react'
@@ -87,7 +87,7 @@ function Latency({
       </div>
       {route.latency ? (
         <>
-          <div className="focus-reading">
+          <div className="kijun-reading">
             <b>
               {samples[at] ? fmt(samples[at]) : '无采样'}
               {!!samples[at] && <small> ms</small>}
@@ -169,13 +169,13 @@ function Insight({ route: r, p }: { route: Route; p: HomeView }) {
   const waiting = p.waiting?.find((change) => change.project === r.project && change.route === r.id)
   return (
     <>
-      <header className="focus-title">
-        <div className="focus-identity">
-          <span className="focus-symbol">
+      <header className="kijun-title">
+        <div className="kijun-identity">
+          <span className="kijun-symbol">
             <ProjectMark project={r.project} size={29} />
           </span>
           <div>
-            <div className="focus-name">
+            <div className="kijun-name">
               <h2>{r.id}</h2>
               <ResourceStatus label={routeStates[r.status]} tone={statusTone(r.status)} className="status" />
             </div>
@@ -193,7 +193,7 @@ function Insight({ route: r, p }: { route: Route; p: HomeView }) {
       {alert && (
         <Notice
           tone="warning"
-          className="focus-warning"
+          className="kijun-warning"
           action={
             incident && (
               <Button variant="quiet" size="sm" className="tiny-action" onClick={() => p.openEvent(incident)}>
@@ -213,7 +213,7 @@ function Insight({ route: r, p }: { route: Route; p: HomeView }) {
         hours={p.view?.hours ?? 1}
         setHours={(hours) => p.updateView({ hours })}
       />
-      <div className="focus-pair">
+      <div className="kijun-pair">
         <section className="surface">
           <div className="tiny-head">
             <h2>流量分配</h2>
@@ -276,7 +276,7 @@ function Insight({ route: r, p }: { route: Route; p: HomeView }) {
               <Icon name="ChevronRight" size={15} />
             </Button>
           </div>
-          <div className="focus-history">
+          <div className="kijun-history">
             {history.length ? (
               <Timeline
                 label="最近活动"
@@ -306,13 +306,13 @@ function TaskInsight({ task: t, p }: { task: Task; p: HomeProps }) {
     .slice(0, 3)
   return (
     <>
-      <header className="focus-title">
-        <div className="focus-identity">
-          <span className="focus-symbol">
+      <header className="kijun-title">
+        <div className="kijun-identity">
+          <span className="kijun-symbol">
             <ProjectMark project={t.project} size={29} />
           </span>
           <div>
-            <div className="focus-name">
+            <div className="kijun-name">
               <h2>{t.title}</h2>
               <Status status={taskTone(t)} label={taskLabel(t)} />
             </div>
@@ -328,7 +328,7 @@ function TaskInsight({ task: t, p }: { task: Task; p: HomeProps }) {
           <Icon name="ArrowRight" size={15} />
         </Button>
       </header>
-      <section className="surface focus-progress">
+      <section className="surface kijun-progress">
         <div className="tiny-head">
           <h2>执行摘要</h2>
           <span className="minor-heading">
@@ -352,7 +352,7 @@ function TaskInsight({ task: t, p }: { task: Task; p: HomeProps }) {
         {t.note && <p>{t.note}</p>}
       </section>
       {a ? (
-        <section className="approval focus-request">
+        <section className="approval kijun-request">
           <div className="approval-head">
             <Icon name="ShieldAlert" size={18} />
             <h2>{a.title}</h2>
@@ -367,18 +367,18 @@ function TaskInsight({ task: t, p }: { task: Task; p: HomeProps }) {
           <p>{a.impact}</p>
         </section>
       ) : t.result ? (
-        <section className="focus-progress surface">
+        <section className="kijun-progress surface">
           <h2>执行结果</h2>
           <pre>{t.result}</pre>
         </section>
       ) : null}
-      <div className="focus-specs">
+      <div className="kijun-specs">
         <span>{t.id}</span>
         <span>{agents[t.agent].model}</span>
         <span>{since(t.age)}更新</span>
       </div>
       {related.length > 0 && (
-        <section className="focus-related">
+        <section className="kijun-related">
           <div className="tiny-head">
             <h2>同项目任务</h2>
             <Button
@@ -399,7 +399,7 @@ function TaskInsight({ task: t, p }: { task: Task; p: HomeProps }) {
               size="sm"
               variant="quiet"
               key={item.id}
-              className="focus-peer"
+              className="kijun-peer"
               onClick={() => p.openTask(item)}
             >
               <span className="ellipsis">{item.title}</span>
@@ -432,7 +432,7 @@ export type QueueState = {
   query?: string
   filter?: string
 }
-export function FocusHome(p: HomeView) {
+export function KijunHome(p: HomeView) {
   const { chosen = '', expanded = false, query = '', filter = 'all' } = p.view ?? {}
   const pick = (chosen: string) => p.updateView({ chosen })
   const search = (query: string) => p.updateView({ query })
@@ -462,10 +462,10 @@ export function FocusHome(p: HomeView) {
   const label = p.admin ? '路由' : '任务'
   return (
     <SplitView
-      className="focus-view"
+      className="kijun-view"
       panelId="inspector"
       label={label + '详情'}
-      classNames={{ queue: 'focus-queue', panel: 'focus-inspector' }}
+      classNames={{ queue: 'kijun-queue', panel: 'kijun-inspector' }}
       queue={
         <>
           <div className="tiny-head">
@@ -486,7 +486,7 @@ export function FocusHome(p: HomeView) {
           <div className="queue-search">
             <SearchBox label={'搜索' + label + '…'} value={query} update={search} />
             <Picker
-              className="btn focus-filter"
+              className="btn kijun-filter"
               label={'筛选' + label + '，' + options.find((o) => o.value === activeFilter)?.label}
               options={options}
               value={activeFilter}
@@ -498,7 +498,7 @@ export function FocusHome(p: HomeView) {
               {activeFilter !== 'all' && <span>{activeFilter}</span>}
             </Picker>
           </div>
-          <div className="focus-index">
+          <div className="kijun-index">
             {selected && (
               <Queue
                 label={label + '队列'}

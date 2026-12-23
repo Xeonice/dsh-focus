@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 按需查看与当前对象相关的补充信息。 */
 const meta = {
-  id: 'focus-popover',
+  id: 'kijun-popover',
   title: '数据展示/Popover 气泡卡片',
   component: Popover,
   tags: ['autodocs'],

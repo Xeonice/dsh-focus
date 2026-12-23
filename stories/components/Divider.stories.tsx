@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 区分相邻内容组，保持阅读顺序。 */
 const meta = {
-  id: 'focus-divider',
+  id: 'kijun-divider',
   title: '布局/Divider 分割线',
   component: Divider,
   tags: ['autodocs'],

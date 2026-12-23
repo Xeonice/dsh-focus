@@ -6,7 +6,7 @@ import { guidance } from '../guidance'
 
 /** 在滚动区域内保留持续需要的操作或上下文。 */
 const meta = {
-  id: 'focus-affix',
+  id: 'kijun-affix',
   title: '其他/Affix 固钉',
   component: Affix,
   tags: ['autodocs'],

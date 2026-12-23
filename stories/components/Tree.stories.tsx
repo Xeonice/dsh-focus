@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 浏览和选择有明确父子关系的资源。 */
 const meta = {
-  id: 'focus-tree',
+  id: 'kijun-tree',
   title: '数据展示/Tree 树形控件',
   component: Tree,
   tags: ['autodocs'],

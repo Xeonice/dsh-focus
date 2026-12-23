@@ -34,18 +34,14 @@
   display: contents;
 }
 .side .brand-button.ah-button {
-  padding: 0;
+  margin-inline: -7px;
+  padding-inline: 7px;
   height: 36px;
-}
-.brand b {
-  font-size: 23px;
-  font-weight: 650;
-  letter-spacing: -0.065em;
-  line-height: 1;
+  justify-content: center;
 }
 .brand svg {
-  width: 26px;
-  height: 23px;
+  display: block;
+  flex-shrink: 0;
 }
 .collapse {
   color: var(--ah-text-muted);

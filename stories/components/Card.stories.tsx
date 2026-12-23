@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 把同一对象的标题、关键信息与动作组织在一起。 */
 const meta = {
-  id: 'focus-card',
+  id: 'kijun-card',
   title: '数据展示/Card 卡片',
   component: Card,
   tags: ['autodocs'],

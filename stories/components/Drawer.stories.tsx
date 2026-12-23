@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 在保留列表上下文的同时查看详情或编辑局部字段。 */
 const meta = {
-  id: 'focus-drawer',
+  id: 'kijun-drawer',
   title: '反馈/Drawer 抽屉',
   component: Drawer,
   tags: ['autodocs'],

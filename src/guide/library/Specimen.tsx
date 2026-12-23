@@ -1,17 +1,17 @@
-import * as Focus from '@dsh/focus'
-import DropdownSample from '../../../.storybook/generated/playground/focus-dropdown--default'
-import StatisticSample from '../../../.storybook/generated/playground/focus-statistic--default'
-import ColorPickerSample from '../../../.storybook/generated/playground/focus-colorpicker--default'
-import RateSample from '../../../.storybook/generated/playground/focus-rate--default'
-import SliderSample from '../../../.storybook/generated/playground/focus-slider--default'
-import TreeSelectSample from '../../../.storybook/generated/playground/focus-treeselect--default'
-import ImageSample from '../../../.storybook/generated/playground/focus-image--default'
-import PopoverSample from '../../../.storybook/generated/playground/focus-popover--default'
-import PopconfirmSample from '../../../.storybook/generated/playground/focus-popconfirm--default'
-import MessageSample from '../../../.storybook/generated/playground/focus-message--default'
-import ProgressSample from '../../../.storybook/generated/playground/focus-progress--default'
-import SpinSample from '../../../.storybook/generated/playground/focus-spin--default'
-import AppSample from '../../../.storybook/generated/playground/focus-app--default'
+import * as Kijun from '@douglas-agent/kijun'
+import DropdownSample from '../../../.storybook/generated/playground/kijun-dropdown--default'
+import StatisticSample from '../../../.storybook/generated/playground/kijun-statistic--default'
+import ColorPickerSample from '../../../.storybook/generated/playground/kijun-colorpicker--default'
+import RateSample from '../../../.storybook/generated/playground/kijun-rate--default'
+import SliderSample from '../../../.storybook/generated/playground/kijun-slider--default'
+import TreeSelectSample from '../../../.storybook/generated/playground/kijun-treeselect--default'
+import ImageSample from '../../../.storybook/generated/playground/kijun-image--default'
+import PopoverSample from '../../../.storybook/generated/playground/kijun-popover--default'
+import PopconfirmSample from '../../../.storybook/generated/playground/kijun-popconfirm--default'
+import MessageSample from '../../../.storybook/generated/playground/kijun-message--default'
+import ProgressSample from '../../../.storybook/generated/playground/kijun-progress--default'
+import SpinSample from '../../../.storybook/generated/playground/kijun-spin--default'
+import AppSample from '../../../.storybook/generated/playground/kijun-app--default'
 
 // The entire swatch is inert. Its single sibling link opens the real interactive example.
 const exampleItems = [
@@ -28,14 +28,14 @@ const noop = () => {}
 export function Specimen({ name }: { name: string }) {
   switch (name) {
     case 'Link':
-      return <Focus.Link href="#/pages/tasks">查看任务列表</Focus.Link>
+      return <Kijun.Link href="#/pages/tasks">查看任务列表</Kijun.Link>
     case 'TextArea':
-      return <Focus.TextArea label="任务目标" rows={2} defaultValue="检查回调处理" />
+      return <Kijun.TextArea label="任务目标" rows={2} defaultValue="检查回调处理" />
     case 'ResizeHandle':
       return (
-        <Focus.Flex align="center" gap={12}>
+        <Kijun.Flex align="center" gap={12}>
           队列
-          <Focus.ResizeHandle
+          <Kijun.ResizeHandle
             min={25}
             max={65}
             defaultValue={40}
@@ -45,11 +45,11 @@ export function Specimen({ name }: { name: string }) {
             onChange={noop}
           />
           详情
-        </Focus.Flex>
+        </Kijun.Flex>
       )
     case 'ChartCursor':
       return (
-        <Focus.ChartCursor count={5} index={3} label="用量" valueText="45 K Tokens" onInspect={noop}>
+        <Kijun.ChartCursor count={5} index={3} label="用量" valueText="45 K Tokens" onInspect={noop}>
           <svg width="140" height="56" aria-hidden="true">
             {[24, 32, 20, 45, 36].map((v, i) => (
               <rect
@@ -63,11 +63,11 @@ export function Specimen({ name }: { name: string }) {
               />
             ))}
           </svg>
-        </Focus.ChartCursor>
+        </Kijun.ChartCursor>
       )
     case 'CommandSearch':
       return (
-        <Focus.CommandSearch
+        <Kijun.CommandSearch
           label="搜索任务"
           hideLabel
           items={[{ id: 'run', label: '优化支付回调' }]}
@@ -78,41 +78,41 @@ export function Specimen({ name }: { name: string }) {
       )
     case 'Button':
       return (
-        <Focus.Space>
-          <Focus.Button variant="primary">提交</Focus.Button>
-          <Focus.Button>取消</Focus.Button>
-        </Focus.Space>
+        <Kijun.Space>
+          <Kijun.Button variant="primary">提交</Kijun.Button>
+          <Kijun.Button>取消</Kijun.Button>
+        </Kijun.Space>
       )
     case 'FloatButton':
-      return <Focus.FloatButton label="回到顶部" />
+      return <Kijun.FloatButton label="回到顶部" />
     case 'Icon':
       return (
-        <Focus.Space gap={16}>
+        <Kijun.Space gap={16}>
           {(['Search', 'Plus', 'Settings', 'FileText'] as const).map((icon) => (
-            <Focus.Icon name={icon} key={icon} size={20} />
+            <Kijun.Icon name={icon} key={icon} size={20} />
           ))}
-        </Focus.Space>
+        </Kijun.Space>
       )
     case 'Typography':
       return (
         <div className="fc-type">
-          <Focus.Typography as="h3">Aa 字</Focus.Typography>
-          <Focus.Typography tone="secondary">正文与辅助信息</Focus.Typography>
+          <Kijun.Typography as="h3">Aa 字</Kijun.Typography>
+          <Kijun.Typography tone="secondary">正文与辅助信息</Kijun.Typography>
         </div>
       )
     case 'Divider':
-      return <Focus.Divider>更多</Focus.Divider>
+      return <Kijun.Divider>更多</Kijun.Divider>
     case 'Flex':
       return (
-        <Focus.Flex justify="space-between" align="end" gap={8}>
+        <Kijun.Flex justify="space-between" align="end" gap={8}>
           {slots([24, 48, 36, 64])}
-        </Focus.Flex>
+        </Kijun.Flex>
       )
     case 'Grid':
       return (
-        <Focus.Grid minWidth={20} columns={3} gap={8}>
+        <Kijun.Grid minWidth={20} columns={3} gap={8}>
           {slots([27, 27, 27, 27, 27, 27])}
-        </Focus.Grid>
+        </Kijun.Grid>
       )
     case 'Layout':
     case 'ConsoleLayout':
@@ -124,20 +124,20 @@ export function Specimen({ name }: { name: string }) {
         </div>
       )
     case 'Masonry':
-      return <Focus.Masonry columns={3} minWidth={28} gap={4} items={slots([25, 47, 47, 25, 35, 37])} />
+      return <Kijun.Masonry columns={3} minWidth={28} gap={4} items={slots([25, 47, 47, 25, 35, 37])} />
     case 'Space':
       return (
-        <Focus.Space>
-          <Focus.Tag>生产</Focus.Tag>
-          <Focus.Tag>测试</Focus.Tag>
-          <Focus.Tag>开发</Focus.Tag>
-        </Focus.Space>
+        <Kijun.Space>
+          <Kijun.Tag>生产</Kijun.Tag>
+          <Kijun.Tag>测试</Kijun.Tag>
+          <Kijun.Tag>开发</Kijun.Tag>
+        </Kijun.Space>
       )
     case 'Splitter':
-      return <Focus.Splitter label="列表占比" first={slots([72])} second={slots([72])} />
+      return <Kijun.Splitter label="列表占比" first={slots([72])} second={slots([72])} />
     case 'Anchor':
       return (
-        <Focus.Anchor
+        <Kijun.Anchor
           label="本页目录"
           items={[
             { href: '#usage', label: '用法', current: true },
@@ -147,17 +147,17 @@ export function Specimen({ name }: { name: string }) {
       )
     case 'Breadcrumb':
       return (
-        <Focus.Breadcrumb items={[{ label: '项目', href: '#start' }, { label: '构建' }, { label: '详情' }]} />
+        <Kijun.Breadcrumb items={[{ label: '项目', href: '#start' }, { label: '构建' }, { label: '详情' }]} />
       )
     case 'Pagination':
       return (
         <div className="fc-pager">
-          <Focus.Pagination total={32} defaultPage={2} />
+          <Kijun.Pagination total={32} defaultPage={2} />
         </div>
       )
     case 'Menu':
       return (
-        <Focus.Menu
+        <Kijun.Menu
           label="导航"
           direction="row"
           items={[
@@ -168,10 +168,10 @@ export function Specimen({ name }: { name: string }) {
         />
       )
     case 'Steps':
-      return <Focus.Steps items={['创建', '审核', '发布']} current={1} />
+      return <Kijun.Steps items={['创建', '审核', '发布']} current={1} />
     case 'Tabs':
       return (
-        <Focus.Tabs
+        <Kijun.Tabs
           label="记录类型"
           items={exampleItems.map((o) => ({ ...o, content: null }))}
           value="recent"
@@ -179,89 +179,89 @@ export function Specimen({ name }: { name: string }) {
         />
       )
     case 'AutoComplete':
-      return <Focus.AutoComplete label="分支名称" defaultValue="fix/" options={[]} />
+      return <Kijun.AutoComplete label="分支名称" defaultValue="fix/" options={[]} />
     case 'Cascader':
-      return <Focus.Cascader label="项目范围" options={[{ value: 'all', label: '选择组织' }]} />
+      return <Kijun.Cascader label="项目范围" options={[{ value: 'all', label: '选择组织' }]} />
     case 'Checkbox':
       return (
-        <Focus.Space>
-          <Focus.Checkbox label="全部" mixed />
-          <Focus.Checkbox label="构建" defaultChecked />
-        </Focus.Space>
+        <Kijun.Space>
+          <Kijun.Checkbox label="全部" mixed />
+          <Kijun.Checkbox label="构建" defaultChecked />
+        </Kijun.Space>
       )
     case 'DatePicker':
-      return <Focus.DatePicker label="生效日期" defaultValue="2026-12-23" />
+      return <Kijun.DatePicker label="生效日期" defaultValue="2026-12-23" />
     case 'Form':
     case 'PolicyForm':
       return (
-        <Focus.Space vertical>
-          <Focus.Field label="项目名称" defaultValue="payments-api" />
-          <Focus.Button size="sm" variant="primary">
+        <Kijun.Space vertical>
+          <Kijun.Field label="项目名称" defaultValue="payments-api" />
+          <Kijun.Button size="sm" variant="primary">
             保存草稿
-          </Focus.Button>
-        </Focus.Space>
+          </Kijun.Button>
+        </Kijun.Space>
       )
     case 'Field':
-      return <Focus.Field label="任务名称" placeholder="输入名称" />
+      return <Kijun.Field label="任务名称" placeholder="输入名称" />
     case 'InputNumber':
-      return <Focus.InputNumber label="并发上限" defaultValue={4} />
+      return <Kijun.InputNumber label="并发上限" defaultValue={4} />
     case 'Mentions':
-      return <Focus.Mentions label="添加协作者" defaultValue="@reviewer" options={[]} />
+      return <Kijun.Mentions label="添加协作者" defaultValue="@reviewer" options={[]} />
     case 'Radio':
-      return <Focus.Radio label="可见范围" options={exampleItems} defaultValue="recent" />
+      return <Kijun.Radio label="可见范围" options={exampleItems} defaultValue="recent" />
     case 'SelectField':
       return (
-        <Focus.SelectField label="运行环境">
+        <Kijun.SelectField label="运行环境">
           <option>预发布</option>
-        </Focus.SelectField>
+        </Kijun.SelectField>
       )
     case 'Switch':
-      return <Focus.Switch label="自动重试" defaultChecked />
+      return <Kijun.Switch label="自动重试" defaultChecked />
     case 'TimePicker':
-      return <Focus.TimePicker label="执行时间" defaultValue="09:30" />
+      return <Kijun.TimePicker label="执行时间" defaultValue="09:30" />
     case 'Transfer':
       return (
-        <Focus.Space>
-          <Focus.Tag>候选项</Focus.Tag>
-          <Focus.Icon name="ArrowRight" size={15} />
-          <Focus.Tag>已选项</Focus.Tag>
-        </Focus.Space>
+        <Kijun.Space>
+          <Kijun.Tag>候选项</Kijun.Tag>
+          <Kijun.Icon name="ArrowRight" size={15} />
+          <Kijun.Tag>已选项</Kijun.Tag>
+        </Kijun.Space>
       )
     case 'Upload':
-      return <Focus.Upload label="选择文件" />
+      return <Kijun.Upload label="选择文件" />
     case 'Avatar':
       return (
-        <Focus.Space>
-          <Focus.Avatar name="许言" size={40} />
-          <Focus.Avatar name="Orbit Labs" size={40} square />
-        </Focus.Space>
+        <Kijun.Space>
+          <Kijun.Avatar name="许言" size={40} />
+          <Kijun.Avatar name="Orbit Labs" size={40} square />
+        </Kijun.Space>
       )
     case 'Badge':
       return (
-        <Focus.Badge label="未读" count={8}>
-          <Focus.Icon name="Bell" size={20} />
-        </Focus.Badge>
+        <Kijun.Badge label="未读" count={8}>
+          <Kijun.Icon name="Bell" size={20} />
+        </Kijun.Badge>
       )
     case 'Calendar':
       return (
         <div className="fc-mini-cal">
-          <Focus.Calendar label="发布计划" defaultValue="2026-12-23" />
+          <Kijun.Calendar label="发布计划" defaultValue="2026-12-23" />
         </div>
       )
     case 'Card':
     case 'ResourceDetails':
       return (
-        <Focus.Card title="payments-api" compact>
+        <Kijun.Card title="payments-api" compact>
           上次部署 · 2 分钟前
-        </Focus.Card>
+        </Kijun.Card>
       )
     case 'Carousel':
-      return <Focus.Carousel label="预览" items={[<Focus.Tag key={1}>变更摘要</Focus.Tag>, '测试报告']} />
+      return <Kijun.Carousel label="预览" items={[<Kijun.Tag key={1}>变更摘要</Kijun.Tag>, '测试报告']} />
     case 'Collapse':
-      return <Focus.Collapse title="部署详情">运行日志</Focus.Collapse>
+      return <Kijun.Collapse title="部署详情">运行日志</Kijun.Collapse>
     case 'Descriptions':
       return (
-        <Focus.Descriptions
+        <Kijun.Descriptions
           columns={1}
           items={[
             { label: '项目', value: 'payments-api' },
@@ -270,13 +270,13 @@ export function Specimen({ name }: { name: string }) {
         />
       )
     case 'EmptyState':
-      return <Focus.EmptyState title="暂无运行记录" />
+      return <Kijun.EmptyState title="暂无运行记录" />
     case 'RecordList':
     case 'ArtifactList':
-      return <Focus.RecordList items={services} label="最近任务" />
+      return <Kijun.RecordList items={services} label="最近任务" />
     case 'VirtualList':
       return (
-        <Focus.VirtualList
+        <Kijun.VirtualList
           items={Array.from({ length: 50 }, (_, i) => ({ id: String(i), text: '任务 ' + (i + 1) }))}
           label="任务日志"
           height={90}
@@ -286,16 +286,16 @@ export function Specimen({ name }: { name: string }) {
     case 'QRCode':
       return (
         <div className="fc-qr">
-          <Focus.QRCode label="项目编号" value="dsh-123" size={100} />
+          <Kijun.QRCode label="项目编号" value="kijun-123" size={100} />
         </div>
       )
     case 'SegmentedControl':
-      return <Focus.SegmentedControl label="选择范围" value="recent" options={exampleItems} onChange={noop} />
+      return <Kijun.SegmentedControl label="选择范围" value="recent" options={exampleItems} onChange={noop} />
     case 'DataTable':
     case 'QueryTable':
     case 'EditableTable':
       return (
-        <Focus.DataTable
+        <Kijun.DataTable
           caption="项目额度"
           rows={[
             { name: '支付', limit: 8 },
@@ -310,14 +310,14 @@ export function Specimen({ name }: { name: string }) {
       )
     case 'Tag':
       return (
-        <Focus.Space>
-          <Focus.Tag>进行中</Focus.Tag>
-          <Focus.Tag outlined>回归测试</Focus.Tag>
-        </Focus.Space>
+        <Kijun.Space>
+          <Kijun.Tag>进行中</Kijun.Tag>
+          <Kijun.Tag outlined>回归测试</Kijun.Tag>
+        </Kijun.Space>
       )
     case 'Timeline':
       return (
-        <Focus.Timeline
+        <Kijun.Timeline
           items={[
             { title: '提交变更', time: '09:41' },
             { title: '开始构建', time: '09:42' },
@@ -326,95 +326,95 @@ export function Specimen({ name }: { name: string }) {
       )
     case 'Tooltip':
       return (
-        <Focus.Space>
+        <Kijun.Space>
           <span>已结算用量</span>
-          <Focus.Tooltip label="用量说明" content="统计范围内的用量" />
-        </Focus.Space>
+          <Kijun.Tooltip label="用量说明" content="统计范围内的用量" />
+        </Kijun.Space>
       )
     case 'Tour':
-      return <Focus.Tour label="开始引导" steps={[{ title: '工作区', description: '查看最近任务。' }]} />
+      return <Kijun.Tour label="开始引导" steps={[{ title: '工作区', description: '查看最近任务。' }]} />
     case 'Tree':
       return (
-        <Focus.Tree
+        <Kijun.Tree
           label="项目"
           items={[{ label: '服务', value: 'svc', children: exampleItems }]}
           defaultValue="recent"
         />
       )
     case 'Notice':
-      return <Focus.Notice title="等待项目审批" />
+      return <Kijun.Notice title="等待项目审批" />
     case 'Dialog':
       return (
-        <Focus.Card title="确认保存？" compact>
-          <Focus.Space>
-            <Focus.Button size="sm">取消</Focus.Button>
-            <Focus.Button variant="primary" size="sm">
+        <Kijun.Card title="确认保存？" compact>
+          <Kijun.Space>
+            <Kijun.Button size="sm">取消</Kijun.Button>
+            <Kijun.Button variant="primary" size="sm">
               保存
-            </Focus.Button>
-          </Focus.Space>
-        </Focus.Card>
+            </Kijun.Button>
+          </Kijun.Space>
+        </Kijun.Card>
       )
     case 'Drawer':
       return (
         <div className="fc-drawer">
           <div>
-            <Focus.Skeleton label="预览" rows={2} />
+            <Kijun.Skeleton label="预览" rows={2} />
           </div>
         </div>
       )
     case 'Notification':
-      return <Focus.Notification title="构建完成">已生成预览。</Focus.Notification>
+      return <Kijun.Notification title="构建完成">已生成预览。</Kijun.Notification>
     case 'Result':
       return (
-        <Focus.Space vertical>
-          <Focus.Icon name="CircleCheck" size={28} />
+        <Kijun.Space vertical>
+          <Kijun.Icon name="CircleCheck" size={28} />
           <strong>配置已保存</strong>
-        </Focus.Space>
+        </Kijun.Space>
       )
     case 'Skeleton':
-      return <Focus.Skeleton label="载入中" rows={3} />
+      return <Kijun.Skeleton label="载入中" rows={3} />
     case 'Watermark':
       return (
-        <Focus.Watermark text="内部预览">
+        <Kijun.Watermark text="内部预览">
           <div className="fc-wm">
-            <Focus.Icon name="FileCheck2" size={26} />
+            <Kijun.Icon name="FileCheck2" size={26} />
           </div>
-        </Focus.Watermark>
+        </Kijun.Watermark>
       )
     case 'Affix':
       return (
-        <Focus.Affix>
-          <Focus.Space>
-            <Focus.Icon name="Settings2" size={15} /> 筛选条件
-          </Focus.Space>
-        </Focus.Affix>
+        <Kijun.Affix>
+          <Kijun.Space>
+            <Kijun.Icon name="Settings2" size={15} /> 筛选条件
+          </Kijun.Space>
+        </Kijun.Affix>
       )
     case 'ConfigProvider':
       return (
-        <Focus.ConfigProvider>
-          <Focus.Space>
-            <Focus.Tag>zh-CN</Focus.Tag>
-            <Focus.Switch label="可编辑" defaultChecked />
-          </Focus.Space>
-        </Focus.ConfigProvider>
+        <Kijun.ConfigProvider>
+          <Kijun.Space>
+            <Kijun.Tag>zh-CN</Kijun.Tag>
+            <Kijun.Switch label="可编辑" defaultChecked />
+          </Kijun.Space>
+        </Kijun.ConfigProvider>
       )
     case 'BorderBeam':
       return (
-        <Focus.BorderBeam>
-          <Focus.Card title="产物已就绪" compact>
+        <Kijun.BorderBeam>
+          <Kijun.Card title="产物已就绪" compact>
             仅提示一次
-          </Focus.Card>
-        </Focus.BorderBeam>
+          </Kijun.Card>
+        </Kijun.BorderBeam>
       )
     case 'IconButton':
       return (
-        <Focus.IconButton variant="secondary" label="打开链接">
-          <Focus.Icon name="ArrowUpRight" size={18} />
-        </Focus.IconButton>
+        <Kijun.IconButton variant="secondary" label="打开链接">
+          <Kijun.Icon name="ArrowUpRight" size={18} />
+        </Kijun.IconButton>
       )
     case 'Queue':
       return (
-        <Focus.Queue
+        <Kijun.Queue
           items={[{ ...services[0], subtitle: '支付服务', status: '完成' }]}
           value="1"
           onChange={noop}
@@ -425,7 +425,7 @@ export function Specimen({ name }: { name: string }) {
       return <div className="fc-split">{slots([72, 72])}</div>
     case 'CodeDiff':
       return (
-        <Focus.CodeDiff
+        <Kijun.CodeDiff
           label="配置变更"
           lines={[
             { kind: 'remove', text: 'limit: 4' },
@@ -435,24 +435,24 @@ export function Specimen({ name }: { name: string }) {
       )
     case 'Status':
       return (
-        <Focus.Space>
-          <Focus.Status status="running" />
-          <Focus.Status status="succeeded" />
-        </Focus.Space>
+        <Kijun.Space>
+          <Kijun.Status status="running" />
+          <Kijun.Status status="succeeded" />
+        </Kijun.Space>
       )
     case 'Theme':
       return (
-        <Focus.Space>
-          <Focus.Theme mode="light">
-            <Focus.Tag>浅色</Focus.Tag>
-          </Focus.Theme>
-          <Focus.Theme mode="dark">
-            <Focus.Tag>深色</Focus.Tag>
-          </Focus.Theme>
-        </Focus.Space>
+        <Kijun.Space>
+          <Kijun.Theme mode="light">
+            <Kijun.Tag>浅色</Kijun.Tag>
+          </Kijun.Theme>
+          <Kijun.Theme mode="dark">
+            <Kijun.Tag>深色</Kijun.Tag>
+          </Kijun.Theme>
+        </Kijun.Space>
       )
-    case 'DshMark':
-      return <Focus.DshMark width={58} height={50} />
+    case 'KijunMark':
+      return <Kijun.KijunMark width={58} height={50} />
     case 'Dropdown':
       return <DropdownSample />
     case 'Statistic':

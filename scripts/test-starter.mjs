@@ -8,12 +8,12 @@ import assert from 'node:assert/strict'
 import pkg from '../package.json' with { type: 'json' }
 
 const base = 'storybook-static/bundle/'
-const zip = 'focus-react-starter-' + pkg.version + '.zip'
-const archive = 'dsh-focus-' + pkg.version + '.tgz'
+const zip = 'kijun-react-starter-' + pkg.version + '.zip'
+const archive = 'kijun-' + pkg.version + '.tgz'
 const entries = unzipSync(readFileSync(base + zip))
-const folder = mkdtempSync(join(tmpdir(), 'focus-install-'))
-const output = process.env.FOCUS_SHOTS ? resolve(process.env.FOCUS_SHOTS) : join(folder, 'artifacts')
-const opts = { cwd: folder, encoding: 'utf8', env: { ...process.env, FOCUS_SHOTS: output } }
+const folder = mkdtempSync(join(tmpdir(), 'kijun-install-'))
+const output = process.env.KIJUN_SHOTS ? resolve(process.env.KIJUN_SHOTS) : join(folder, 'artifacts')
+const opts = { cwd: folder, encoding: 'utf8', env: { ...process.env, KIJUN_SHOTS: output } }
 try {
   for (const [name, bytes] of Object.entries(entries)) {
     const dest = resolve(folder, name)
@@ -26,7 +26,7 @@ try {
   npm('ci', '--ignore-scripts', '--prefer-offline', '--no-audit', '--no-fund')
   const cli = (...args) =>
     JSON.parse(
-      execFileSync(process.execPath, ['node_modules/@dsh/focus/scripts/design.mjs', ...args, '--json'], opts),
+      execFileSync(process.execPath, ['node_modules/@douglas-agent/kijun/scripts/design.mjs', ...args, '--json'], opts),
     )
   assert.deepEqual(cli('init', 'src', '--dry-run').changes, [])
   assert.deepEqual(cli('skill', '--dry-run').changes, [])
@@ -42,7 +42,7 @@ try {
       for (const state of ['', '-dialog', '-empty'])
         assert.ok(files.includes(width + '-' + mode + state + '.png'))
   console.log(
-    'Focus · installed starter ZIP · ' +
+    'Kijun · installed starter ZIP · ' +
       check.components.length +
       ' public components · typecheck, app, 4 project stories and 8 viewport/theme combinations passed',
   )

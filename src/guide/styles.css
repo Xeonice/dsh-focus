@@ -11,12 +11,12 @@
 @import './library/reference.css';
 @import './syntax.css';
 
-.focus-report {
+.kijun-report {
   display: grid;
   gap: var(--ah-space-12);
   text-align: start;
 }
-.focus-report > p {
+.kijun-report > p {
   margin: 0;
   font-size: var(--ah-type-caption);
   color: var(--ah-text-secondary);

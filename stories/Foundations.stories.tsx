@@ -20,8 +20,8 @@ const meta = {
       const emit = useChannel({})
       return (
         <GuideFrame
-          search={() => emit('dsh/search')}
-          setPart={(part) => emit('dsh/part', { id: ctx.id, part })}
+          search={() => emit('kijun/search')}
+          setPart={(part) => emit('kijun/part', { id: ctx.id, part })}
           mode={ctx.globals.theme === 'dark' ? 'dark' : 'light'}
         >
           <Story />
@@ -37,7 +37,7 @@ export const Colors: Story = { name: '色彩与主题', render: () => <Palette /
 export const Typography: Story = { name: '排版与图标', render: () => <Fonts /> }
 export const Layout: Story = { name: '布局与动效', render: () => <Blueprint /> }
 function selectedToken() {
-  const value = new URLSearchParams(location.search).get('focusPart')
+  const value = new URLSearchParams(location.search).get('kijunPart')
   return partFor(referenceFor('tokens').entry, value)
 }
 export const Tokens: Story = {

@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 在长页面提供跨区可用的快捷动作。 */
 const meta = {
-  id: 'focus-floatbutton',
+  id: 'kijun-floatbutton',
   title: '通用/FloatButton 悬浮按钮',
   component: FloatButton,
   tags: ['autodocs'],

@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 说明多步配置的完成进度和剩余操作。 */
 const meta = {
-  id: 'focus-steps',
+  id: 'kijun-steps',
   title: '导航/Steps 步骤条',
   component: Steps,
   tags: ['autodocs'],

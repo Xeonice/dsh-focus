@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Button, Dialog, Field, Icon, Link, Notice, SelectField, TextArea, Theme } from '@dsh/focus'
+import { Button, Dialog, Field, Icon, Link, Notice, SelectField, TextArea, Theme } from '@douglas-agent/kijun'
 import { ExampleAction } from './library/Parts'
 import { db, useGuide } from './data'
 import {
@@ -46,7 +46,7 @@ export function FeedbackAction({ reference, compact = false }: { reference: stri
       )
       link.href = url
       link.download =
-        'focus-feedback-' + report.reference.replaceAll('/', '-') + '-' + report.version + '.json'
+        'kijun-feedback-' + report.reference.replaceAll('/', '-') + '-' + report.version + '.json'
       link.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 30000)
       setOpen(false)
@@ -93,7 +93,7 @@ export function FeedbackAction({ reference, compact = false }: { reference: stri
                 </>
               }
             >
-              <div ref={form} className="focus-report">
+              <div ref={form} className="kijun-report">
                 <Link hidden href="#" ref={anchor} download>
                   下载 JSON
                 </Link>

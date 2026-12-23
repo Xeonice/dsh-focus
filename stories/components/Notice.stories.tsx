@@ -5,7 +5,7 @@ import { guidance } from '../guidance'
 
 /** 就近解释系统事件对当前对象的影响，并给出处理动作。 */
 const meta = {
-  id: 'focus-notice',
+  id: 'kijun-notice',
   title: '反馈/Notice 行内提示',
   component: Notice,
   tags: ['autodocs'],

@@ -11,7 +11,7 @@ export const themes = ['light', 'dark', 'both'] as const
 export const maxLength = 600
 export function template(version: string, reference: string, theme: (typeof themes)[number] = 'both') {
   return {
-    schema: 'dsh-focus.feedback/1',
+    schema: 'kijun.feedback/1',
     version,
     reference,
     theme,
@@ -41,7 +41,7 @@ export function validateFeedback(input: unknown): Feedback {
     throw Error('反馈字段与模板不一致，请勿附带日志或额外数据。')
   const report = { ...input } as Feedback
   if (
-    report.schema !== 'dsh-focus.feedback/1' ||
+    report.schema !== 'kijun.feedback/1' ||
     typeof report.version !== 'string' ||
     !/^\d+\.\d+\.\d+$/.test(report.version)
   )

@@ -1,11 +1,11 @@
-import { Icon, Button, EmptyState, Link, Menu, Status } from '@dsh/focus'
+import { Icon, Button, EmptyState, Link, Menu, Status } from '@douglas-agent/kijun'
 import { useEffect, useRef, useState } from 'react'
 import { elapsed, fmt, taskLabel } from '../data'
 import { ProjectMark, SearchBox } from '../ui'
 import { time, useWorkspace } from '../product/common'
 import { states, visible } from '../product/domain'
 import { statusTone } from './tone'
-export function FocusPane() {
+export function KijunPane() {
   const { page, link, scope, db, id, write, params } = useWorkspace()
   const events = page === 'event'
   const admin = page === 'route' || page === 'add' || page === 'edit'

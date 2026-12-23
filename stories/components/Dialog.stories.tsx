@@ -8,7 +8,7 @@ import { fn, expect, waitFor } from 'storybook/test'
 
 /** 中断当前操作，要求用户确认一个已知后果的选择。 */
 const meta = {
-  id: 'focus-dialog',
+  id: 'kijun-dialog',
   title: '反馈/Dialog 确认对话框',
   component: Dialog,
   tags: ['autodocs'],

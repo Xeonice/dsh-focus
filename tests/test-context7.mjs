@@ -33,23 +33,23 @@ test('public docs, reviewed archive and installed package describe one release',
     }
     assert.doesNotMatch(
       files[path],
-      /payments-api|web-console|auth-service|Orbit Labs|DSH_INTERNAL|file:\/\/|\/Users\//i,
+      /payments-api|web-console|auth-service|Orbit Labs|KIJUN_INTERNAL|file:\/\/|\/Users\//i,
     )
   }
   assert.equal(docs.counts.components, exports.length)
   assert.deepEqual(JSON.parse(files['context7.json']).folders, ['reference'])
   for (const c of exports) {
     const page = files['reference/' + c.name + '.md']
-    assert.ok(page.includes('```tsx\n' + docs.examples[c.name]) && page.includes('@dsh/focus'))
+    assert.ok(page.includes('```tsx\n' + docs.examples[c.name]) && page.includes('@douglas-agent/kijun'))
     for (const p of c.api)
       assert(page.includes('`' + p.name + '` (' + (p.required ? 'required' : 'optional') + ')'))
     for (const id of c.storyIds) assert(page.includes('`' + id + '`'))
   }
   assert(files['reference/release.md'].includes(marker))
-  const skill = unzipSync(readFileSync(bundle + 'dsh-focus-skill-' + version + '.zip'))
-  const starter = unzipSync(readFileSync(bundle + 'focus-react-starter-' + version + '.zip'))
+  const skill = unzipSync(readFileSync(bundle + 'kijun-skill-' + version + '.zip'))
+  const starter = unzipSync(readFileSync(bundle + 'kijun-react-starter-' + version + '.zip'))
   for (const file of skillFiles) {
-    const path = 'dsh-focus/' + file
+    const path = 'kijun-design/' + file
     assert.equal(Buffer.from(skill[path]).toString(), read('skills/' + path))
     assert.equal(files['skills/' + path], read('skills/' + path))
     assert.deepEqual(starter['.agents/skills/' + path], skill[path])
@@ -59,9 +59,9 @@ test('public docs, reviewed archive and installed package describe one release',
 test('only the public contract affects the index and added components cannot silently disappear', async () => {
   const changed = structuredClone(index)
   const dialog = changed.items.find((c) => c.name === 'Dialog')
-  dialog.example = 'DSH_INTERNAL'
-  dialog.api[0].help = 'DSH_INTERNAL'
-  changed.pages[0].purpose = 'DSH_INTERNAL'
+  dialog.example = 'KIJUN_INTERNAL'
+  dialog.api[0].help = 'KIJUN_INTERNAL'
+  changed.pages[0].purpose = 'KIJUN_INTERNAL'
   assert.equal((await publicSource(changed)).marker, marker)
   dialog.api[0].required = !dialog.api[0].required
   assert.notEqual((await publicSource(changed)).marker, marker)
@@ -73,7 +73,7 @@ test('only the public contract affects the index and added components cannot sil
 })
 
 test('isolated Git publication is atomic, repeatable and cannot overwrite a tag or push other files', (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'focus-test-'))
+  const dir = mkdtempSync(join(tmpdir(), 'kijun-test-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const git = (...args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8' }).trim()
   git('init', '--bare', '-b', 'main', '--quiet')
@@ -143,7 +143,7 @@ test('first submission uses the fixed public repository, never credentials for G
   assert.equal((await refreshIndex(marker, options)).indexed, true)
   assert.equal(calls[1].url, 'https://context7.com/api/v2/add/repo/github')
   assert.deepEqual(JSON.parse(calls[1].init.body), {
-    docsRepoUrl: 'https://github.com/Xeonice/dsh-focus-docs',
+    docsRepoUrl: 'https://github.com/Xeonice/kijun-docs',
   })
   assert.equal(calls.filter((c) => c.init.method === 'POST').length, 1)
   await assert.rejects(
@@ -180,9 +180,9 @@ test('local credentials use only the named Keychain entry and never override an 
   assert.deepEqual(args[1], [
     'find-generic-password',
     '-s',
-    'com.dsh.focus.context7',
+    'com.kijun.context7',
     '-a',
-    'Xeonice/dsh-focus-docs',
+    'Xeonice/kijun-docs',
     '-w',
   ])
   assert.deepEqual(args[2].stdio, ['ignore', 'pipe', 'ignore'])
@@ -295,7 +295,7 @@ test('a new publication waits for the push matching the commit, ignoring unrelat
   assert.deepEqual(result, {
     indexed: true,
     marker,
-    run: 'https://github.com/Xeonice/dsh-focus-docs/actions/runs/31',
+    run: 'https://github.com/Xeonice/kijun-docs/actions/runs/31',
   })
   assert.equal(calls.length, 5)
   assert(calls.every((c) => !c.dispatch))

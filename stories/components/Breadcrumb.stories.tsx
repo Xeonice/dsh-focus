@@ -7,7 +7,7 @@ import { expect } from 'storybook/test'
 
 /** 展现当前位置及可回到的上级范围。 */
 const meta = {
-  id: 'focus-breadcrumb',
+  id: 'kijun-breadcrumb',
   title: '导航/Breadcrumb 面包屑',
   component: Breadcrumb,
   tags: ['autodocs'],

@@ -28,7 +28,7 @@ export async function verifyRun(
   { request = github, pause = wait, maxPolls = 200, log = console.log, reuseReceipt = false } = {},
 ) {
   assert.match(commit, /^[a-f0-9]{40}$/)
-  assert.match(marker, /^DSH_FOCUS_RELEASE_\d+_\d+_\d+_[a-f0-9]{16}$/)
+  assert.match(marker, /^KIJUN_RELEASE_\d+_\d+_\d+_[a-f0-9]{16}$/)
   const matches = (r) =>
     r.head_sha === commit &&
     r.path === workflow &&

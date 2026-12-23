@@ -6,7 +6,7 @@ import { expect } from 'storybook/test'
 
 /** 给应用或局部预览指定主题、语言标记、方向和表单禁用范围。 */
 const meta = {
-  id: 'focus-configprovider',
+  id: 'kijun-configprovider',
   title: '其他/ConfigProvider 全局化配置',
   component: ConfigProvider,
   tags: ['autodocs'],

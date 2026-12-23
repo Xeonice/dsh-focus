@@ -139,11 +139,9 @@ small {
   gap: 8px;
   color: var(--ah-accent-mark);
 }
-.g-brand b {
-  font-size: 21px;
-  letter-spacing: -0.045em;
-  color: var(--ah-text-primary);
-  line-height: 24px;
+.g-brand svg {
+  display: block;
+  flex: none;
 }
 .g-brand span {
   font-weight: 550;

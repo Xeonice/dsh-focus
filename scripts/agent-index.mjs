@@ -1,5 +1,5 @@
 // Present a stable, compact interface to agents. Raw Storybook manifests are version-specific.
-import { readFile, writeFile, copyFile } from 'node:fs/promises'
+import { readFile, writeFile, copyFile, rename } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
@@ -39,7 +39,7 @@ assert.deepEqual(
 )
 assert.deepEqual(
   Object.keys(native.components).sort(),
-  library.map((name) => 'focus-' + name.toLowerCase()).sort(),
+  library.map((name) => 'kijun-' + name.toLowerCase()).sort(),
   'Only public React components belong in the native manifest',
 )
 const names = new Set(manifest.components.map((c) => c.name))
@@ -66,7 +66,7 @@ function get(id, kind = 'story') {
 const slug = (s) => s.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
 const rendered = await read('.storybook/generated/page-usage.json')
 const pages = scenes.map((scene) => {
-  const id = (scene.admin ? 'admin' : 'dsh') + '--' + scene.id
+  const id = (scene.admin ? 'admin' : 'kijun') + '--' + scene.id
   const { name } = get(id)
   const related = links[scene.id]
   const components = rendered[scene.id]
@@ -82,7 +82,7 @@ const pages = scenes.map((scene) => {
     id,
     name,
     rendered: components,
-    workspace: scene.admin ? 'admin' : 'dsh',
+    workspace: scene.admin ? 'admin' : 'kijun',
     path: scene.path,
     purpose: scene.help,
     related,
@@ -108,7 +108,7 @@ for (const r of references) {
 const items = []
 const snippets = {}
 const composites = await read('.storybook/generated/compositions.json')
-const search = await read('storybook-static/bundle/focus-search.json')
+const search = await read('storybook-static/bundle/kijun-search.json')
 for (const entry of search) assert.ok(index.entries[entry.id], 'Search links to missing entry ' + entry.id)
 for (const item of manifest.components) {
   const { name, scene, kind, composeWith = [] } = item
@@ -127,14 +127,14 @@ for (const item of manifest.components) {
   assert.ok(reference, route)
   const data = { ...item, examplePage: page.id, offline: 'preview/spec.html#/' + route }
   if (kind === 'react') {
-    const id = 'focus-' + name.toLowerCase()
+    const id = 'kijun-' + name.toLowerCase()
     const nativeComponent = native.components[id]
     assert.equal(nativeComponent?.name, name, 'Component missing from Storybook ' + name)
     const docgen = await referenced(nativeComponent.docgen)
     const meta = docgen?.reactComponentMeta
     assert.equal(meta?.exportName, name, 'Docgen unavailable for ' + name)
     const usage = await referenced(nativeComponent.stories)
-    assert.ok(usage.import.includes("'@dsh/focus'"), 'Check Storybook import path for ' + name)
+    assert.ok(usage.import.includes("'@douglas-agent/kijun'"), 'Check Storybook import path for ' + name)
     const props = Object.entries(meta.props).map(([key, p]) => ({
       name: key,
       type: p.type.raw ?? p.type.name,
@@ -144,7 +144,7 @@ for (const item of manifest.components) {
     }))
     for (const prop of props)
       assert.ok(prop.help?.trim(), 'Add a JSDoc description for ' + name + '.' + prop.name)
-    const declaration = name === 'DshMark' ? 'mark' : 'index'
+    const declaration = name === 'KijunMark' ? 'mark' : 'index'
     const source = await readFile('storybook-static/bundle/dist/' + declaration + '.d.ts.html', 'utf8')
     assert.ok(source.includes('id="' + name + 'Props"'), 'Missing type anchor for ' + name)
     const propsSet = new Set(props.map((p) => p.name))
@@ -167,7 +167,7 @@ for (const item of manifest.components) {
       storyIds: ids,
       docsId,
       example: item.example || snippets[id + '--default'],
-      publicImport: 'import { ' + name + " } from '@dsh/focus'",
+      publicImport: 'import { ' + name + " } from '@douglas-agent/kijun'",
       api: props,
       source: meta.filePath,
     })
@@ -278,9 +278,13 @@ const [packed] = JSON.parse(
     encoding: 'utf8',
   }),
 )
-await buildStarter(bundle, pkg, packed, catalog)
+// The registry derives its filename from the scope. Public downloads use one short name.
+assert.equal(packed.name, pkg.name)
+const filename = 'kijun-' + pkg.version + '.tgz'
+await rename(resolve(bundle, packed.filename), resolve(bundle, filename))
+await buildStarter(bundle, pkg, { ...packed, filename }, catalog)
 console.log(
-  'Focus · ' +
+  'Kijun · ' +
     library.length +
     ' React components · ' +
     pages.length +

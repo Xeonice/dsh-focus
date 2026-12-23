@@ -8,7 +8,7 @@ import { validRouteName } from '../../src/workbench/product/domain'
 
 /** 输入单行名称、目标值、分支或预算，保留可见标签。 */
 const meta = {
-  id: 'focus-field',
+  id: 'kijun-field',
   title: '数据录入/Field 文本输入',
   component: Field,
   tags: ['autodocs'],

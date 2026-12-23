@@ -3,7 +3,7 @@ import {
   Button,
   Dialog,
   Descriptions,
-  DshMark,
+  KijunMark,
   Icon,
   IconButton,
   Notice,
@@ -11,8 +11,8 @@ import {
   SelectField,
   Tag,
   statusText,
-} from '@dsh/focus'
-import '@dsh/focus/focus.css'
+} from '@douglas-agent/kijun'
+import '@douglas-agent/kijun/kijun.css'
 import { TaskInbox, type InboxRow } from './TaskInbox'
 import './screen.css'
 
@@ -82,7 +82,7 @@ export function InboxScreen({ initialProject = 'all', previewMode }: ScreenProps
     previewMode ?? (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'),
   )
   const [manual, setManual] = useState(() =>
-    ['light', 'dark'].includes(localStorage.getItem('focus-mode') ?? ''),
+    ['light', 'dark'].includes(localStorage.getItem('kijun-mode') ?? ''),
   )
   useEffect(() => {
     if (manual || previewMode) return
@@ -106,15 +106,14 @@ export function InboxScreen({ initialProject = 'all', previewMode }: ScreenProps
   const close = () => inspect(undefined)
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = mode
-    if (manual && !previewMode) localStorage.setItem('focus-mode', mode)
+    if (manual && !previewMode) localStorage.setItem('kijun-mode', mode)
   }, [manual, mode, previewMode])
   return (
     <>
       <header className="mast">
         <div className="frame">
           <div className="workspace">
-            <DshMark width={22} height={20} />
-            <b>dsh</b>
+            <KijunMark variant="wordmark" label="Kijun" width={58} height={24} />
             <span className="path">示例工作区</span>
             <Tag>模拟数据</Tag>
           </div>

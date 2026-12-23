@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 按月浏览有计划或事件的日期，选择一个自然日。 */
 const meta = {
-  id: 'focus-calendar',
+  id: 'kijun-calendar',
   title: '数据展示/Calendar 日历',
   component: Calendar,
   tags: ['autodocs'],

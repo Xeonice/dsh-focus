@@ -7,7 +7,7 @@ import { useState, useLayoutEffect } from 'react'
 
 /** 选择独立项目，或用半选态汇总列表选择范围。 */
 const meta = {
-  id: 'focus-checkbox',
+  id: 'kijun-checkbox',
   title: '数据录入/Checkbox 复选框',
   component: Checkbox,
   tags: ['autodocs'],

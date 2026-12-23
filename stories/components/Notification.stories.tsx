@@ -7,7 +7,7 @@ import { expect } from 'storybook/test'
 
 /** 让跨页面事件保留可回看的说明和后续操作。 */
 const meta = {
-  id: 'focus-notification',
+  id: 'kijun-notification',
   title: '反馈/Notification 通知提醒框',
   component: Notification,
   tags: ['autodocs'],

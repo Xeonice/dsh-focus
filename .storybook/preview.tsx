@@ -46,7 +46,7 @@ const preview: Preview = {
       const inputs = exampleInputs(id)
       if (!inputs) return argTypes
       const props = { ...argTypes }
-      for (const name of [...publicProps(parameters.focus?.name), ...Object.keys(props)]) {
+      for (const name of [...publicProps(parameters.kijun?.name), ...Object.keys(props)]) {
         if (!Object.hasOwn(inputs, name) && !structured.test(name))
           props[name] = { ...(props[name] ?? { name }), control: false }
       }
@@ -55,7 +55,7 @@ const preview: Preview = {
   ],
   globalTypes: {
     theme: {
-      description: '切换 dsh 与管理后台的外观',
+      description: '切换 Kijun 工作台与管理后台的外观',
       toolbar: {
         title: '主题',
         icon: 'paintbrush',
@@ -107,8 +107,8 @@ const preview: Preview = {
       // Reflect a direct selection back into Docs, Canvas controls and copied
       // TSX. The CSF render still owns a usable standalone controlled example.
       const [, updateArgs] = useArgs()
-      const choice = /^(focus-checkbox|focus-switch)--default$/.test(ctx.id)
-      const select = /^focus-(queue|tabs|segmentedcontrol)--/.test(ctx.id)
+      const choice = /^(kijun-checkbox|kijun-switch)--default$/.test(ctx.id)
+      const select = /^kijun-(queue|tabs|segmentedcontrol)--/.test(ctx.id)
       // On two quick changes the first render can arrive after the second
       // click. Ignore only values still in flight from this same story.
       const pending = useRef<(string | boolean)[]>([])

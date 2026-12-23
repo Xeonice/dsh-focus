@@ -284,9 +284,6 @@
   gap: 10px;
   background: var(--ah-bg-canvas);
 }
-.g-wordmark strong {
-  letter-spacing: -0.045em;
-}
 .g-wordmark svg {
   color: var(--ah-accent-mark);
 }

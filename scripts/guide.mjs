@@ -105,16 +105,16 @@ export async function componentProbe(entry = './src/system/index.tsx') {
     `
 
   return {
-    name: 'focus-page-components',
+    name: 'kijun-page-components',
     setup(ctx) {
-      ctx.onResolve({ filter: /^@dsh\/focus$/ }, () => ({ path: 'focus', namespace: 'usage' }))
+      ctx.onResolve({ filter: /^@douglas-agent\/kijun$/ }, () => ({ path: 'kijun', namespace: 'usage' }))
       ctx.onLoad({ filter: /.*/, namespace: 'usage' }, () => ({ contents: usage, resolveDir: process.cwd() }))
     },
   }
 }
 
 export async function renderScenes(scenes) {
-  const temp = await mkdtemp('node_modules/.focus-')
+  const temp = await mkdtemp('node_modules/.kijun-')
   const entry = join(temp, 'snapshot.mjs')
   try {
     await build({
@@ -123,7 +123,7 @@ export async function renderScenes(scenes) {
         import {createElement} from 'react'
         import {renderToStaticMarkup} from 'react-dom/server'
         import {App} from './src/workbench/product/App'
-        import {seen} from '@dsh/focus'
+        import {seen} from '@douglas-agent/kijun'
         export function render(hash,mode) {
           const anchor=new Date(2026,11,23,10,42).getTime()
           seen.clear()

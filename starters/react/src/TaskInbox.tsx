@@ -10,7 +10,7 @@ import {
   statusText,
   type RunStatus,
   type StatusTone,
-} from '@dsh/focus'
+} from '@douglas-agent/kijun'
 import './task-inbox.css'
 
 export type InboxRow = {

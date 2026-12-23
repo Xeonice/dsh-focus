@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 顺序阅读少量带摘要或独立操作的资源。 */
 const meta = {
-  id: 'focus-recordlist',
+  id: 'kijun-recordlist',
   title: '数据展示/RecordList 列表',
   component: RecordList,
   tags: ['autodocs'],

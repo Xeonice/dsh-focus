@@ -6,14 +6,14 @@ import { localCommand } from './integration.mjs'
 
 export async function verifyFeedback(browser, origin) {
   const { db } = await loadIndex()
-  const out = process.env.FOCUS_REPORT_SHOTS
+  const out = process.env.KIJUN_REPORT_SHOTS
   if (out) mkdirSync(out, { recursive: true })
   for (const [route, reference, mode, width, native] of [
-    ['components/Dialog', 'focus-dialog--draft', 'light', 1360, true],
-    ['components/Dialog', 'focus-dialog--draft', 'dark', 320, false],
+    ['components/Dialog', 'kijun-dialog--draft', 'light', 1360, true],
+    ['components/Dialog', 'kijun-dialog--draft', 'dark', 320, false],
     ['design/introduce', 'design/introduce', 'dark', 1280, true],
     ['docs/10', 'docs/10', 'light', 390, false],
-    ['pages/home', 'dsh--home', 'dark', 1360, false],
+    ['pages/home', 'kijun--home', 'dark', 1360, false],
     ['pages/routes', 'admin--routes', 'light', 390, true],
   ]) {
     const page = await browser.newPage({
@@ -88,5 +88,5 @@ export async function verifyFeedback(browser, origin) {
       await page.close()
     }
   }
-  console.log('Focus · local feedback, draft recovery, redaction, validated downloads · 6 views')
+  console.log('Kijun · local feedback, draft recovery, redaction, validated downloads · 6 views')
 }

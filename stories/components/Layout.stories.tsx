@@ -4,13 +4,13 @@ import { guidance } from '../guidance'
 
 /** 定义顶栏、侧栏、内容与底部区的相对位置。 */
 const meta = {
-  id: 'focus-layout',
+  id: 'kijun-layout',
   title: '布局/Layout 布局',
   component: Layout,
   tags: ['autodocs'],
   parameters: guidance('Layout'),
   args: {
-    header: <strong>dsh / 运营中心</strong>,
+    header: <strong>Kijun / 运营中心</strong>,
     sidebar: '资源目录',
     sidebarWidth: 140,
     children: '模型路由与流量分配',

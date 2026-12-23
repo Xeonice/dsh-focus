@@ -19,5 +19,6 @@ __screenshots__/
 
 # Local, untrusted design reports and development credentials
 .focus-feedback/
+.kijun-feedback/
 .env
 .env.*

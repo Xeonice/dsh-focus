@@ -28,9 +28,9 @@ export async function buildStarter(out, pkg, packed, catalog) {
   const { name, version, bin, license, peerDependencies } = pkg
   assert.equal(packed.name, name)
   assert.equal(packed.version, version)
-  assert.equal(packed.filename, 'dsh-focus-' + version + '.tgz')
+  assert.equal(packed.filename, 'kijun-' + version + '.tgz')
   assert.match(packed.integrity, /^sha512-/)
-  // Only the local archive is new. If Focus ever adds runtime dependencies,
+  // Only the local archive is new. If Kijun ever adds runtime dependencies,
   // re-resolve the complete project lock instead of pretending it is still self-contained.
   assert.equal(Object.keys({ ...pkg.dependencies, ...pkg.optionalDependencies }).length, 0)
   const read = (name) => readFile(new URL('../starters/react/' + name, import.meta.url))
@@ -54,8 +54,9 @@ export async function buildStarter(out, pkg, packed, catalog) {
   const sidebar = (mode) =>
     navigationStyles((name) => catalog.tokens.find((t) => t.name === '--ah-' + name)[mode])
   const content = {
+    'public/kijun-icon.svg': await readFile(join(out, 'dist/kijun-icon.svg')),
     '.storybook/manager-head.html': strToU8(
-      '<style>\n' +
+      '<link rel="icon" type="image/svg+xml" href="./kijun-icon.svg">\n<style>\n' +
         sidebar('light') +
         '@media(prefers-color-scheme:dark){' +
         sidebar('dark') +
@@ -65,15 +66,15 @@ export async function buildStarter(out, pkg, packed, catalog) {
     'package-lock.json': encode(lock),
     [archive]: await readFile(join(out, packed.filename)),
     'AGENTS.md': strToU8(projectInstructions() + '\n'),
-    'dsh-focus.json': encode(defaultConfig(version, ['src'])),
+    'kijun.json': encode(defaultConfig(version, ['src'])),
   }
   for (const file of skillFiles)
-    content['.agents/skills/dsh-focus/' + file] = await readFile(
-      new URL('../skills/dsh-focus/' + file, import.meta.url),
+    content['.agents/skills/kijun-design/' + file] = await readFile(
+      new URL('../skills/kijun-design/' + file, import.meta.url),
     )
   for (const file of files) content[file] = await read(file)
   await writeFile(
-    join(out, 'focus-react-starter-' + version + '.zip'),
+    join(out, 'kijun-react-starter-' + version + '.zip'),
     zipSync(content, { level: 6, mtime: new Date(2020, 0, 1) }),
   )
 }

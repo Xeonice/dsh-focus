@@ -35,10 +35,6 @@ body {
 .workspace {
   gap: var(--ah-space-8);
 }
-.workspace b {
-  font-size: var(--ah-type-form);
-  letter-spacing: -0.05em;
-}
 .path {
   color: var(--ah-text-secondary);
   border-left: 1px solid var(--ah-border-default);

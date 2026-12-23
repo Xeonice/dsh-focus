@@ -4,7 +4,7 @@ import { guidance } from '../guidance'
 
 /** 为预览内容提供低干扰的来源或保密级别标记。 */
 const meta = {
-  id: 'focus-watermark',
+  id: 'kijun-watermark',
   title: '反馈/Watermark 水印',
   component: Watermark,
   tags: ['autodocs'],

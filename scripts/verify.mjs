@@ -54,13 +54,13 @@ for (const [id, code] of snippets) {
   assert.ok(code, id)
   await transform(code, { sourcefile: id + '.tsx', loader: 'tsx', jsx: 'automatic', logLevel: 'silent' })
 }
-console.log('Focus · ' + snippets.length + ' TSX examples parsed')
+console.log('Kijun · ' + snippets.length + ' TSX examples parsed')
 for (const file of ['index', 'mark']) {
   const path = 'dist/' + file + '.d.ts.html'
   const source = read(path)
   assert.equal(read('storybook-static/bundle/' + path), source, path)
   for (const component of index.items.filter(
-    (c) => c.kind === 'react' && (c.name === 'DshMark') === (file === 'mark'),
+    (c) => c.kind === 'react' && (c.name === 'KijunMark') === (file === 'mark'),
   )) {
     assert.ok(
       source.includes('id="' + component.name + 'Props"'),
@@ -71,7 +71,7 @@ for (const file of ['index', 'mark']) {
 const required = new Set([
   'package.json',
   'scripts/design-data.mjs',
-  'dist/focus.css',
+  'dist/kijun.css',
   'dist/project.mjs',
   'dist/integration.mjs',
   'dist/tokens.css',
@@ -84,13 +84,16 @@ const required = new Set([
   'dist/status.d.ts',
   'dist/mark.d.ts',
   'dist/NOTICE.txt',
-  'dist/dsh-mark-dark.svg',
-  'dist/dsh-mark-light.svg',
-  'dist/dsh-mark-inverse.svg',
+  'dist/kijun-mark-dark.svg',
+  'dist/kijun-mark-light.svg',
+  'dist/kijun-icon.svg',
+  'dist/kijun-wordmark-light.svg',
+  'dist/kijun-wordmark-dark.svg',
+  'dist/kijun-mark-inverse.svg',
   'dist/dark.tokens.json',
   'dist/light.tokens.json',
-  'skills/dsh-focus/SKILL.md',
-  'skills/dsh-focus/agents/openai.yaml',
+  'skills/kijun-design/SKILL.md',
+  'skills/kijun-design/agents/openai.yaml',
   'component-manifest.json',
   'preview/index.html',
   'preview/spec.html',
@@ -102,6 +105,16 @@ const [pack] = JSON.parse(
   execFileSync('npm', ['pack', '--ignore-scripts', '--dry-run', '--json'], { encoding: 'utf8' }),
 )
 const files = new Set(pack.files.map((f) => f.path))
+assert(![...files].some((path) => /dsh|focus\.css/i.test(path)), 'Obsolete package asset')
+for (const file of ['component-manifest.json', 'dist/agent-index.json', 'storybook-static/index.json']) {
+  assert.doesNotMatch(read(file), /\bdsh\b|dshmark|@dsh\/focus/i, file + ' still exposes a v2 identifier')
+}
+const mark = json('src/system/brand.json')
+for (const asset of ['icon', 'mark-light', 'mark-dark', 'mark-inverse', 'wordmark-light', 'wordmark-dark']) {
+  const svg = read('dist/kijun-' + asset + '.svg')
+  assert.equal(svg.includes(mark.letters), asset.startsWith('wordmark-'))
+  assert(svg.includes('d="' + mark.path + '"'), 'Inconsistent Kijun logo in ' + asset)
+}
 // A package may work in this checkout only because its devDependencies are hoisted.
 // The distributed declarations must resolve with only declared consumer dependencies.
 const declared = new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.peerDependencies ?? {})])
@@ -135,7 +148,7 @@ for (const e of index.entries) {
       'Map the pattern story ' + e.id,
     )
 }
-for (const id of ['dsh--home', 'admin--admin', 'integration--task-inbox-example', 'review--review']) {
+for (const id of ['kijun--home', 'admin--admin', 'integration--task-inbox-example', 'review--review']) {
   assert.ok(registry[id], id)
 }
 
@@ -230,7 +243,7 @@ for (const file of [...chapters.map((c) => c.file), 'AGENTS.md', 'examples/AGENT
     links++
   })
   for (const [id] of md.matchAll(
-    /\b(?:focus-[a-z]+|admin|dsh|foundation|flow|compose|integration|review)--[a-z0-9-]+\b/g,
+    /\b(?:kijun-[a-z]+|admin|kijun|foundation|flow|compose|integration|review)--[a-z0-9-]+\b/g,
   )) {
     assert.equal(registry[id]?.type, 'story', file + ' references missing Story ID ' + id)
   }
@@ -262,7 +275,7 @@ for (const path of globSync([
   '.storybook/*.{css,ts,tsx}',
   '*.md',
   'docs/*.md',
-  'dist/focus.css',
+  'dist/kijun.css',
 ])) {
   const source = read(path)
   for (const [name] of source.matchAll(/--ah-[a-z0-9-]+/g)) {
@@ -288,5 +301,5 @@ for (const { fg, bg, light, dark, min } of catalog.contrast) {
   assert.ok(tokens.has(fg) && tokens.has(bg) && light >= min && dark >= min, fg + ' on ' + bg)
 }
 console.log(
-  `Focus · ${files.size} packaged files · ${links} local links · ${views.length} rendered references · ${swatches} color pairs in documentation · ${index.entries.length} Storybook entries`,
+  `Kijun · ${files.size} packaged files · ${links} local links · ${views.length} rendered references · ${swatches} color pairs in documentation · ${index.entries.length} Storybook entries`,
 )

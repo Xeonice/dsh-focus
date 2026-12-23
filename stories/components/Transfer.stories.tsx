@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 核对并调整两组资源之间的成员分配。 */
 const meta = {
-  id: 'focus-transfer',
+  id: 'kijun-transfer',
   title: '数据录入/Transfer 穿梭框',
   component: Transfer,
   tags: ['autodocs'],

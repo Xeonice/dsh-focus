@@ -7,8 +7,8 @@ import { inbox, sampleQueue } from '../fixtures'
 
 /** 保留任务或资源列表，在当前上下文中连续检查对象。 */
 const meta = {
-  id: 'focus-queue',
-  title: 'Focus 专用/Queue 对象队列',
+  id: 'kijun-queue',
+  title: 'Kijun 专用/Queue 对象队列',
   component: Queue,
   tags: ['autodocs'],
   parameters: guidance('Queue'),

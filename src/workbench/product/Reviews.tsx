@@ -1,4 +1,4 @@
-import { Icon, Tag, Button, Link, DataTable } from '@dsh/focus'
+import { Icon, Tag, Button, Link, DataTable } from '@douglas-agent/kijun'
 import { ProjectMark, Status, Picker } from '../ui'
 import { agents, taskLabel, taskTone } from '../data'
 import {

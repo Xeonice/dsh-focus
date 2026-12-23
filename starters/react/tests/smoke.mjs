@@ -7,14 +7,14 @@ const server = await preview({ preview: { port: 0, host: '127.0.0.1', open: fals
 const origin = 'http://127.0.0.1:' + server.httpServer.address().port + '/'
 let browser
 const errors = []
-const dir = process.env.FOCUS_SHOTS || 'artifacts'
+const dir = process.env.KIJUN_SHOTS || 'artifacts'
 mkdirSync(dir, { recursive: true })
 try {
   const desktopChrome =
     process.platform === 'darwin' &&
     existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
   browser = await chromium.launch({
-    channel: process.env.FOCUS_BROWSER_CHANNEL ?? (desktopChrome ? 'chrome' : undefined),
+    channel: process.env.KIJUN_BROWSER_CHANNEL ?? (desktopChrome ? 'chrome' : undefined),
   })
   for (const width of [1440, 1024, 390, 320]) {
     const page = await browser.newPage({

@@ -7,7 +7,7 @@ import { expect, fn, waitFor } from 'storybook/test'
 
 /** 立即切换一个可逆、低风险的二元偏好。 */
 const meta = {
-  id: 'focus-switch',
+  id: 'kijun-switch',
   title: '数据录入/Switch 开关',
   component: Switch,
   tags: ['autodocs'],

@@ -4,7 +4,7 @@ import { guidance } from '../guidance'
 
 /** 把高度不一的预览按列自然排布。 */
 const meta = {
-  id: 'focus-masonry',
+  id: 'kijun-masonry',
   title: '布局/Masonry 瀑布流',
   component: Masonry,
   tags: ['autodocs'],

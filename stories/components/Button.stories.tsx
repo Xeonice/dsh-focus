@@ -7,7 +7,7 @@ import { expect, fn } from 'storybook/test'
 
 /** 触发当前区域最重要的动作。 */
 const meta = {
-  id: 'focus-button',
+  id: 'kijun-button',
   title: '通用/Button 按钮',
   component: Button,
   tags: ['autodocs'],

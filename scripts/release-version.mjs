@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
 
-export const sourceRepo = 'Xeonice/dsh-focus'
-export const site = 'https://dsh-focus.vercel.app'
+export const sourceRepo = 'Xeonice/kijun'
+export const site = 'https://kijun.douglasdong.com'
 export const read = (path) => readFileSync(path, 'utf8')
 export const json = (path) => JSON.parse(read(path))
 export const encode = (obj) => JSON.stringify(obj, null, 2) + '\n'
@@ -43,7 +43,7 @@ export function setVersion(from, to, date, startDir = '.') {
   const lock = JSON.parse(content['package-lock.json'])
   const pkg = JSON.parse(content['package.json'])
   const manifest = JSON.parse(content['component-manifest.json'])
-  assert.equal(pkg.name, '@dsh/focus')
+  assert.equal(pkg.name, '@douglas-agent/kijun')
   for (const obj of [pkg, lock, lock.packages[''], manifest]) {
     assert.equal(obj.version, from, 'Version drift between package, lock and component manifest')
     obj.version = to

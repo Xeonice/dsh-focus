@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Icon, type IconProps, Badge, Tag, Button, Drawer, Menu as FocusMenu, ResizeHandle } from '@dsh/focus'
+import { Icon, type IconProps, Badge, Tag, Button, Drawer, Menu as KijunMenu, ResizeHandle } from '@douglas-agent/kijun'
 import { isAdmin, pages, projects, type Page, type Scope } from './data'
 import { Brand, IconButton, Picker, ProjectMark } from './ui'
 
@@ -93,7 +93,7 @@ export function Shell({
           className="brand-button"
           onClick={() => go(admin ? 'admin' : 'home')}
         >
-          <Brand />
+          <Brand compact={collapsed && !mobile} />
           {admin && <Tag className="admin-badge">Admin</Tag>}
           <span className="sr-only">{admin ? '管理概览' : '工作台首页'}</span>
         </Button>
@@ -113,7 +113,7 @@ export function Shell({
           <span>搜索…</span>
           <kbd>⌘ K</kbd>
         </Button>
-        <FocusMenu
+        <KijunMenu
           label="主导航"
           className="nav"
           itemClassName="nav-link"

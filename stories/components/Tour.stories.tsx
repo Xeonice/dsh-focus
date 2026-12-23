@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 按步骤介绍现有界面中的入口，并高亮相应目标。 */
 const meta = {
-  id: 'focus-tour',
+  id: 'kijun-tour',
   title: '数据展示/Tour 漫游式引导',
   component: Tour,
   tags: ['autodocs'],

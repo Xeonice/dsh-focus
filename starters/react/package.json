@@ -1,5 +1,5 @@
 {
-  "name": "focus-project-example",
+  "name": "kijun-project-example",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "check:focus": "dsh-focus check src",
+    "check:focus": "kijun check src",
     "test:ui": "node tests/smoke.mjs",
     "verify": "npm run check:focus && npm run typecheck && npm run build && npm run build:storybook && npm run test:ui",
     "storybook": "storybook dev --host 127.0.0.1 --port 6106 --exact-port --disable-telemetry --no-open",

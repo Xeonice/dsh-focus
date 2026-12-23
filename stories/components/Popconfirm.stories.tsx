@@ -6,7 +6,7 @@ import { expect } from 'storybook/test'
 import { useState } from 'react'
 /** 在可撤回操作旁就近核对一次简单选择。 */
 const meta = {
-  id: 'focus-popconfirm',
+  id: 'kijun-popconfirm',
   title: '反馈/Popconfirm 气泡确认框',
   component: Popconfirm,
   tags: ['autodocs'],

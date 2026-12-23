@@ -1,4 +1,4 @@
-/* The page sets the reading width. Focus owns backdrop, focus and scrolling. */
+/* The page sets the reading width. Kijun owns backdrop, focus and scrolling. */
 .workspace-dialog {
   width: min(516px, calc(100vw - 32px));
 }

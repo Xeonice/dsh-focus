@@ -2,21 +2,20 @@ import type { ReactNode, Ref } from 'react'
 import {
   Icon,
   Button,
-  DshMark,
+  KijunMark,
   Dropdown,
   type DropdownProps,
   Field,
   EmptyState,
   Status as RunState,
   IconButton as ActionIcon,
-} from '@dsh/focus'
+} from '@douglas-agent/kijun'
 import { type Project, type RunStatus } from './data'
 
-export function Brand() {
+export function Brand({ compact }: { compact: boolean }) {
   return (
     <span className="brand">
-      <DshMark />
-      <b>dsh</b>
+      {compact ? <KijunMark width={24} height={21} /> : <KijunMark variant="wordmark" />}
     </span>
   )
 }

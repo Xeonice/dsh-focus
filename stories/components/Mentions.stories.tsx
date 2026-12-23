@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 在一段指令的插入点引用项目成员或智能体。 */
 const meta = {
-  id: 'focus-mentions',
+  id: 'kijun-mentions',
   title: '数据录入/Mentions 提及',
   component: Mentions,
   tags: ['autodocs'],

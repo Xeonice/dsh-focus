@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 只渲染视口及前后缓冲内的定高记录。 */
 const meta = {
-  id: 'focus-virtuallist',
+  id: 'kijun-virtuallist',
   title: '数据展示/VirtualList 虚拟列表',
   component: VirtualList,
   tags: ['autodocs'],

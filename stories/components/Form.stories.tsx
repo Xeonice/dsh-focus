@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 import { useState } from 'react'
 /** 组织带有字段校验、结果回执的单次提交。 */
 const meta = {
-  id: 'focus-form',
+  id: 'kijun-form',
   title: '数据录入/Form 表单',
   component: Form,
   tags: ['autodocs'],

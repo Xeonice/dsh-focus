@@ -1,4 +1,4 @@
-import { statusText, type RunStatus } from '@dsh/focus'
+import { statusText, type RunStatus } from '@douglas-agent/kijun'
 export { statusText, type RunStatus }
 export const projects = ['payments-api', 'web-console', 'auth-service', 'docs-site'] as const
 export type Project = (typeof projects)[number]

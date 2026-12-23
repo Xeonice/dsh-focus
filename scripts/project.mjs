@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { auditFile, canApprove } from './project-rules.mjs'
 
-const configFile = 'dsh-focus.json'
+const configFile = 'kijun.json'
 const instructions = 'AGENTS.md'
 const read = (file) => readFileSync(file, 'utf8')
 const fromPackage = (path) => new URL('../' + path, import.meta.url)
@@ -25,8 +25,8 @@ const source = /\.(?:css|[cm]?[jt]s|[jt]sx)$/i
 const sample =
   /(?:^|\/)(?:__tests__|tests?|__mocks__|__fixtures__|stories)\/|\.(?:test|spec|stories|story)\.[^/]+$/i
 const skip = (entry) => entry.startsWith('.') || omitted.has(entry)
-const begin = '<!-- dsh-focus:begin -->'
-const end = '<!-- dsh-focus:end -->'
+const begin = '<!-- kijun:begin -->'
+const end = '<!-- kijun:end -->'
 export const defaultConfig = (version, roots) => ({ version, roots, approvedPackages: [] })
 export function projectInstructions() {
   const rules = read(fromPackage('examples/AGENTS.md')).replaceAll('\r\n', '\n').trim()
@@ -84,7 +84,7 @@ function configFrom(text, targets, version) {
     throw Error(configFile + ' 只接受 version、roots、approvedPackages')
   if (config.version !== version)
     throw Error(
-      '配置要求 Focus ' + config.version + '，当前安装 ' + version + '。请核实升级记录、版本与锁文件',
+      '配置要求 Kijun ' + config.version + '，当前安装 ' + version + '。请核实升级记录、版本与锁文件',
     )
   if (!Array.isArray(config.approvedPackages) || !config.approvedPackages.every(canApprove))
     throw Error('approvedPackages 只接受经核对的非 UI 包名，不能使用通配符或其他 UI 库')
@@ -102,7 +102,7 @@ function initialize({ config, oldConfig, agent, block, dryRun }) {
     const prefix = agent ? (agent.endsWith('\n') ? newline : newline + newline) : ''
     changes.push([instructions, (agent ?? '') + prefix + block.replaceAll('\n', newline) + newline])
   } else if (!hasRules(agent, block)) {
-    throw Error('已存在不同或不完整的 Focus 规则。请对照包内 examples/AGENTS.md 合并，现有内容不会被覆盖')
+    throw Error('已存在不同或不完整的 Kijun 规则。请对照包内 examples/AGENTS.md 合并，现有内容不会被覆盖')
   }
   if (!dryRun)
     for (const [path, body] of changes)
@@ -127,7 +127,7 @@ function checkDependency(app, pkg) {
   if (!packages?.['']) return
   const entry = packages['node_modules/' + pkg.name]
   if (dependency(packages['']) !== spec || entry?.version !== pkg.version)
-    throw Error('package-lock.json 与依赖声明或当前安装的 Focus 版本不一致，请核实版本后重新安装')
+    throw Error('package-lock.json 与依赖声明或当前安装的 Kijun 版本不一致，请核实版本后重新安装')
   if (archive && entry.integrity?.startsWith('sha512-')) {
     const actual = 'sha512-' + createHash('sha512').update(readFileSync(archive)).digest('base64')
     if (actual !== entry.integrity)
@@ -149,11 +149,11 @@ function check({ config, agent, block, index, manifest }) {
   if (styles.length !== 1)
     fail(
       'stylesheet',
-      '应用需静态加载一次 @dsh/focus/focus.css，实际发现 ' + styles.length + ' 次 ' + styles.join(', '),
+      '应用需静态加载一次 @douglas-agent/kijun/kijun.css，实际发现 ' + styles.length + ' 次 ' + styles.join(', '),
     )
   if (!themes.length) fail('theme', '未找到 Theme、带 mode 的 ConfigProvider 或 data-theme 设置')
   if (!components.some((name) => !['Theme', 'ConfigProvider', 'App'].includes(name)))
-    fail('no-components', '未找到实际使用的 Focus 控件。请确认 roots 包含业务入口和页面')
+    fail('no-components', '未找到实际使用的 Kijun 控件。请确认 roots 包含业务入口和页面')
   const refs = new Map(
     index.items.filter((row) => row.kind === 'react').map((row) => [row.name, row.storyIds]),
   )
@@ -178,21 +178,21 @@ export function runProject(command, args) {
   const dryRun = args.includes('--dry-run')
   const targets = args.filter((arg) => arg !== '--json' && arg !== '--dry-run')
   if ((command === 'check' && dryRun) || targets.some((arg) => arg.startsWith('-')))
-    throw Error('参数错误，请执行 dsh-focus --help')
+    throw Error('参数错误，请执行 kijun --help')
   const pkg = parseFile(fromPackage('package.json'))
   const app = parseFile('package.json')
   if (app.name === pkg.name) throw Error('请在消费项目中运行。设计系统仓库使用 npm run verify')
   checkDependency(app, pkg)
-  const installed = createRequire(resolve('package.json')).resolve('@dsh/focus/manifest')
+  const installed = createRequire(resolve('package.json')).resolve('@douglas-agent/kijun/manifest')
   if (realpathSync(installed) !== realpathSync(fileURLToPath(fromPackage('component-manifest.json'))))
-    throw Error('请使用本项目安装的 dsh-focus 命令')
+    throw Error('请使用本项目安装的 kijun 命令')
   const manifest = parseFile(installed)
   const index = parseFile(fromPackage('dist/agent-index.json'))
   if (manifest.version !== pkg.version || index.version !== pkg.version)
     throw Error('包、清单与 Storybook 索引版本不同')
   const oldConfig = existing(configFile)
   if (oldConfig === null && command === 'check')
-    throw Error('缺少 ' + configFile + '。先在应用根目录运行 dsh-focus init src')
+    throw Error('缺少 ' + configFile + '。先在应用根目录运行 kijun init src')
   const config = configFrom(oldConfig, targets, pkg.version)
   const agent = existing(instructions)
   const block = projectInstructions()
@@ -202,7 +202,7 @@ export function runProject(command, args) {
       : check({ config, agent, block, manifest, index })
   if (json) console.log(JSON.stringify(result, null, 2))
   else {
-    console.log('Focus ' + config.version + ' · ' + config.roots.join(' · '))
+    console.log('Kijun ' + config.version + ' · ' + config.roots.join(' · '))
     if (command === 'init') {
       console.log(
         result.changes.length
@@ -210,7 +210,7 @@ export function runProject(command, args) {
           : '规则和配置已就绪，无改动',
       )
       if (!dryRun)
-        console.log('在入口加载 @dsh/focus/focus.css 并设置主题。执行 npx --no-install dsh-focus check')
+        console.log('在入口加载 @douglas-agent/kijun/kijun.css 并设置主题。执行 npx --no-install kijun check')
     } else {
       console.log(
         '已检查 ' +

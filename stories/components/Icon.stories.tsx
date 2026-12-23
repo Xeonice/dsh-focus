@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 用统一轮廓表达常用动作。 */
 const meta = {
-  id: 'focus-icon',
+  id: 'kijun-icon',
   title: '通用/Icon 图标',
   component: Icon,
   tags: ['autodocs'],

@@ -164,17 +164,14 @@
   .g-brand {
     gap: 6px;
   }
-  .g-brand b {
-    font-size: 20px;
-  }
   .g-brand span {
     font-size: 14px;
     padding-left: 10px;
     margin-left: 4px;
   }
   .g-brand svg {
-    width: 22px;
-    height: 20px;
+    width: 58px;
+    height: 24px;
   }
   .g-product {
     padding-inline: 11px;
@@ -487,10 +484,8 @@
     font-size: 11px;
   }
   .g-wordmark svg {
-    width: 23px;
-  }
-  .g-wordmark strong {
-    font-size: 18px;
+    width: 65px;
+    height: 27px;
   }
   .g-ratio > span {
     font-size: 11px;

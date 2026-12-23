@@ -5,7 +5,7 @@ import { expect, waitFor } from 'storybook/test'
 
 /** 展示截图或图表，并按需打开清晰预览。 */
 const meta = {
-  id: 'focus-image',
+  id: 'kijun-image',
   title: '数据展示/Image 图片',
   component: Image,
   tags: ['autodocs'],

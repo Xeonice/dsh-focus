@@ -46,9 +46,9 @@ export async function verifyLibrary(page, origin) {
   await filter.fill('Modal')
   await directory.locator('a[href="#/components/Dialog"]').click()
   const main = page.locator('.g-main')
-  await main.getByLabel('示例', { exact: true }).selectOption('focus-dialog--typed')
+  await main.getByLabel('示例', { exact: true }).selectOption('kijun-dialog--typed')
   await main.locator('.fc-example').getByRole('button', { name: '查看代码' }).click()
-  assert.match(await main.locator('.ds-example .rf-source pre').innerText(), /from ['"]@dsh\/focus['"]/)
+  assert.match(await main.locator('.ds-example .rf-source pre').innerText(), /from ['"]@douglas-agent\/kijun['"]/)
 
   for (const [name, value] of [
     ['InputNumber', '5'],
@@ -195,9 +195,9 @@ export async function verifyLibrary(page, origin) {
   await manager.fill('Modal')
   await page.getByRole('option', { selected: true }).filter({ hasText: 'Dialog' }).waitFor()
   await manager.press('Enter')
-  await page.waitForURL((u) => u.searchParams.get('path') === '/docs/focus-dialog--使用规范')
-  await canvas.locator('[data-example="focus-dialog--default"]').waitFor()
+  await page.waitForURL((u) => u.searchParams.get('path') === '/docs/kijun-dialog--使用规范')
+  await canvas.locator('[data-example="kijun-dialog--default"]').waitFor()
   console.log(
-    'Focus · directory, aliases, code, guide controls, drawer, narrow overlays and Storybook compositions passed',
+    'Kijun · directory, aliases, code, guide controls, drawer, narrow overlays and Storybook compositions passed',
   )
 }

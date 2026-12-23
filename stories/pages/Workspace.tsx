@@ -15,7 +15,7 @@ export function renderPage({ path, actor, dismissOnBackdrop }: PageArgs, seed?: 
   const [, setArgs] = useArgs<PageArgs>()
   const hash = '#/' + (scenes.find((item) => item.id === path)?.path ?? path)
   return (
-    <div data-focus="">
+    <div data-kijun="">
       <style>{css}</style>
       <App
         key={hash}

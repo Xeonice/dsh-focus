@@ -6,7 +6,7 @@ import { inspectUI } from './ui-source.mjs'
 import manifest from '../component-manifest.json' with { type: 'json' }
 
 const pages = 'src/workbench/'
-const dependencies = new Set(['@dsh/focus', 'react', 'react-dom', 'react-dom/client'])
+const dependencies = new Set(['@douglas-agent/kijun', 'react', 'react-dom', 'react-dom/client'])
 const library = new Set(manifest.components.filter((item) => item.kind === 'react').map((item) => item.name))
 export function inspectPage(file, source, imports = new Set()) {
   const issues = []
@@ -15,7 +15,7 @@ export function inspectPage(file, source, imports = new Set()) {
   const product = file.startsWith(pages)
   const checkImport = (node, name) => {
     if (typeof name !== 'string') return
-    if (name === 'lucide-react' && !product) flag(node, '公共图标请使用 @dsh/focus 的 Icon')
+    if (name === 'lucide-react' && !product) flag(node, '公共图标请使用 @douglas-agent/kijun 的 Icon')
     if (name.startsWith('.')) {
       const path = resolve(dirname(file), name)
       if (
@@ -23,9 +23,9 @@ export function inspectPage(file, source, imports = new Set()) {
         path.startsWith(resolve('src/system') + sep) ||
         (product && !path.startsWith(resolve(pages) + sep))
       )
-        flag(node, '请通过 @dsh/focus 公开入口访问组件，检查 ' + name)
+        flag(node, '请通过 @douglas-agent/kijun 公开入口访问组件，检查 ' + name)
     } else if (product && !dependencies.has(name)) flag(node, '页面出现未核对的外部依赖 ' + name)
-    if (product && name === '@dsh/focus' && node.importKind !== 'type') {
+    if (product && name === '@douglas-agent/kijun' && node.importKind !== 'type') {
       for (const part of node.specifiers ?? []) {
         const key = part.imported?.name
         if (part.importKind === 'type' || key === 'statusText') continue
@@ -63,7 +63,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exitCode = 1
   } else
     console.log(
-      'Focus · ' +
+      'Kijun · ' +
         files.length +
         ' page, story and guide sources checked · ' +
         components.length +

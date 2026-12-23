@@ -8,8 +8,8 @@ import { inbox, details } from '../fixtures'
 
 /** 首页将一组对象与单个对象的检查面板并置。 */
 const meta = {
-  id: 'focus-splitview',
-  title: 'Focus 专用/SplitView 队列与检查面板',
+  id: 'kijun-splitview',
+  title: 'Kijun 专用/SplitView 队列与检查面板',
   component: SplitView,
   tags: ['autodocs'],
   parameters: guidance('SplitView'),

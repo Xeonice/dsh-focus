@@ -1,11 +1,11 @@
 # 04 组件规范
 
-Storybook 的「组件 / 组件总览」与[组件阅读页](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components)共用文档和示例。两边按相同分类查阅，正式验收在 Storybook 完成。`Docs` 将导入方式、适用场景、可调整的实例和参数表放在同一页。`Default` 和其他命名故事用于独立调试。业务示例在[模式库](https://dsh-focus.vercel.app/bundle/preview/spec.html#/patterns/AppShell)。工程查阅[组件清单](../component-manifest.json)和[类型声明](https://dsh-focus.vercel.app/bundle/dist/index.d.ts)，再决定是否需要新增部件。
+Storybook 的「组件 / 组件总览」与[组件阅读页](https://kijun.douglasdong.com/bundle/preview/spec.html#/components)共用文档和示例。两边按相同分类查阅，正式验收在 Storybook 完成。`Docs` 将导入方式、适用场景、可调整的实例和参数表放在同一页。`Default` 和其他命名故事用于独立调试。业务示例在[模式库](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/AppShell)。工程查阅[组件清单](../component-manifest.json)和[类型声明](https://kijun.douglasdong.com/bundle/dist/index.d.ts)，再决定是否需要新增部件。
 
 ## 如何查阅一个组件
 
 - **确认当前示例。** 「示例」菜单按 Story 排序。「全部示例」可展开同一组件的其他状态。切换到 Storybook 后可以独立调试，在阅读页可以核对结构、使用规则和浅深色令牌。离线模式可复制 Story ID 与完整 TSX。
-- **先看用法和示例。** 用标题旁的「本页目录」直达章节。示例下方从左到右依次为查看代码、复制代码、复制 Story ID、重置示例和独立调试。悬停或用 Tab 聚焦可查看提示，按 Esc 收起。源码随正文展开并自动折行。滚动长示例时，操作栏停留在当前代码块上方，离开代码块后随示例移出。修改属性后示例与高亮代码同步更新。双页图标复制保留缩进的完整 TSX 纯文本，井号图标复制当前 Story ID。独立调试需要可访问的 Storybook。图标由 `@dsh/focus` 的 `Icon` 提供，可选名称见 `Icon.names`。接入业务时把示例数据与回调换成项目自己的实现。
+- **先看用法和示例。** 用标题旁的「本页目录」直达章节。示例下方从左到右依次为查看代码、复制代码、复制 Story ID、重置示例和独立调试。悬停或用 Tab 聚焦可查看提示，按 Esc 收起。源码随正文展开并自动折行。滚动长示例时，操作栏停留在当前代码块上方，离开代码块后随示例移出。修改属性后示例与高亮代码同步更新。双页图标复制保留缩进的完整 TSX 纯文本，井号图标复制当前 Story ID。独立调试需要可访问的 Storybook。图标由 `@douglas-agent/kijun` 的 `Icon` 提供，可选名称见 `Icon.names`。接入业务时把示例数据与回调换成项目自己的实现。
 - **区分默认值和示例值。** 属性表的 Default 来自组件定义。Control 表示当前实例，例如 Button 示例使用主操作样式。重置恢复示例初始值。回调、图标和复合数据在事件或组合属性中说明，按类型声明传入。
 - **手动操作从初始状态开始。** 独立调试不会自动提交表单、关闭通知或改写筛选。每个可用按钮都应给出可见结果和返回路径。纯展示、只读、加载或禁用示例需标明状态。导航只改变示例内部的对象或阅读位置。
 - **调整参数。** 只有示例绑定并能反映在 TSX 中的参数才可编辑。修改 `defaultValue` 会重新初始化示例，随后在预览中输入的值属于临时状态。受控示例则通过回调同步选中值。错误应随输入修正而清除。
@@ -13,7 +13,7 @@ Storybook 的「组件 / 组件总览」与[组件阅读页](https://dsh-focus.v
 
 ## 如何选择组件
 
-[组件总览](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components)可直接按外观查找。对照 Ant Design 选型时查[组件对照](11-component-coverage.md)，再用真实 Focus 导出和 Props 编写页面。[高级组合示例](../examples/Compositions.tsx)覆盖布局、表单、查询表格、详情、清单和行内编辑。
+[组件总览](https://kijun.douglasdong.com/bundle/preview/spec.html#/components)可直接按外观查找。对照 Ant Design 选型时查[组件对照](11-component-coverage.md)，再用真实 Kijun 导出和 Props 编写页面。[高级组合示例](../examples/Compositions.tsx)覆盖布局、表单、查询表格、详情、清单和行内编辑。
 
 - 录入时，多选用 Checkbox，互斥用 Radio 或 SelectField。需要查找节点时用 TreeSelect，逐级缩小范围时用 Cascader。
 - 查看时，单一对象用 Descriptions，跨对象比较用 DataTable。长列表按行高和交互需求选择 RecordList 或 VirtualList。
@@ -22,20 +22,20 @@ Storybook 的「组件 / 组件总览」与[组件阅读页](https://dsh-focus.v
 
 | 需求 | 组件 | 边界 |
 | --- | --- | --- |
-| 标明主题与产品身份 | [Theme](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Theme) · [DshMark](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/DshMark) | 设置浅深模式和品牌。整个应用应在同一主题根内 |
-| 发起操作 | [Button](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Button) · [IconButton](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/IconButton) | 改变数据使用按钮。导航到稳定 URL 使用链接 |
-| 输入一个值 | [Field](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Field) · [SelectField](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/SelectField) | 连续文本与给定选项分开，原生表单语义优先 |
-| 多选或二元偏好 | [Checkbox](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Checkbox) · [Switch](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Switch) | 复选框允许批量提交。开关只用于立即生效且可逆的偏好 |
-| 切换范围或内容 | [SegmentedControl](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/SegmentedControl) · [Tabs](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Tabs) | 前者改变同一组内容的取值，后者切换同一对象下的内容面板 |
-| 检查一组对象 | [Queue](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Queue) · [SplitView](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/SplitView) | 维持单选与上下文，外层负责加载、筛选、权限和路由 |
-| 展示状态及影响 | [Status](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Status) · [Notice](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Notice) | 前者陈述事实，后者补充影响和行动路径 |
-| 暂无可读内容 | [EmptyState](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/EmptyState) · [Skeleton](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Skeleton) | 空结果和未加载必须区分 |
-| 中断并确认 | [Dialog](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Dialog) | 一次确认一个清晰后果。审批详情使用完整页面 |
-| 比较数据和修改 | [DataTable](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/DataTable) · [CodeDiff](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/CodeDiff) | 对比实体用行列，对比版本用明确的前后值或差异行 |
+| 标明主题与产品身份 | [Theme](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Theme) · [KijunMark](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/KijunMark) | 设置浅深模式和品牌。整个应用应在同一主题根内 |
+| 发起操作 | [Button](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Button) · [IconButton](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/IconButton) | 改变数据使用按钮。导航到稳定 URL 使用链接 |
+| 输入一个值 | [Field](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Field) · [SelectField](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/SelectField) | 连续文本与给定选项分开，原生表单语义优先 |
+| 多选或二元偏好 | [Checkbox](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Checkbox) · [Switch](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Switch) | 复选框允许批量提交。开关只用于立即生效且可逆的偏好 |
+| 切换范围或内容 | [SegmentedControl](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/SegmentedControl) · [Tabs](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Tabs) | 前者改变同一组内容的取值，后者切换同一对象下的内容面板 |
+| 检查一组对象 | [Queue](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Queue) · [SplitView](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/SplitView) | 维持单选与上下文，外层负责加载、筛选、权限和路由 |
+| 展示状态及影响 | [Status](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Status) · [Notice](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Notice) | 前者陈述事实，后者补充影响和行动路径 |
+| 暂无可读内容 | [EmptyState](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/EmptyState) · [Skeleton](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Skeleton) | 空结果和未加载必须区分 |
+| 中断并确认 | [Dialog](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Dialog) | 一次确认一个清晰后果。审批详情使用完整页面 |
+| 比较数据和修改 | [DataTable](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/DataTable) · [CodeDiff](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/CodeDiff) | 对比实体用行列，对比版本用明确的前后值或差异行 |
 
 ## 页面组装边界
 
-工作台、管理后台和规范阅读页都从 `@dsh/focus` 导入交互控件。业务层组织上下文、数据、权限、草稿和路由。布局可以使用语义化 HTML，曲线、坐标和项目图形允许用 SVG 绘制。不能用一组私有的标签、点击处理和样式模拟库里已有的组件。
+工作台、管理后台和规范阅读页都从 `@douglas-agent/kijun` 导入交互控件。业务层组织上下文、数据、权限、草稿和路由。布局可以使用语义化 HTML，曲线、坐标和项目图形允许用 SVG 绘制。不能用一组私有的标签、点击处理和样式模拟库里已有的组件。
 
 | 场景 | 建议组合 | 验收重点 |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Storybook 的「组件 / 组件总览」与[组件阅读页](https://dsh-focus.v
 | 追踪与图表 | Timeline、CodeDiff、Statistic、Progress、ChartCursor | 时间与单位可读，指针和键盘读到相同样本。缺少数据不能当成零 |
 | 全局查找与侧栏 | Dialog、CommandSearch、Drawer、ResizeHandle | 只展示有权访问的记录。关闭后焦点返回入口，调节宽度有上下限 |
 
-在[路由编辑示例](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/edit)的「本页使用的组件」核对当前版本。该列表按初始渲染去重，包含公共壳层，未展开的菜单、弹层和其他状态需要进入交互示例验证。
+在[路由编辑示例](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/edit)的「本页使用的组件」核对当前版本。该列表按初始渲染去重，包含公共壳层，未展开的菜单、弹层和其他状态需要进入交互示例验证。
 
 ## 状态矩阵
 
@@ -120,9 +120,9 @@ Storybook 的「组件 / 组件总览」与[组件阅读页](https://dsh-focus.v
 
 `Dialog` 与 `Drawer` 默认允许点击蒙层取消。按下和松开都在外侧才请求关闭。从正文拖到外侧、反向拖入、滚动和点击内部留白都不关闭。`dismissOnBackdrop={false}` 只禁用蒙层关闭，保留 Esc、关闭和取消。`busy` 期间锁定蒙层、关闭按钮和 Esc。调用方同时禁用自定义页脚中的取消与提交，提供明确的等待、失败与超时处理。对未保存的输入在 `onClose` 或 `onChange` 处理离开确认。蒙层永远不能触发批准、发布或丢弃草稿。
 
-在 `focus-dialog--typed` 中，一次性确认词仅本次有效，取消后重开需要重新输入。在 `focus-dialog--draft` 中，审批原因由业务层受控保存，取消只收起对话框。按操作者、项目、环境、请求与版本隔离。权限撤销或请求过期时禁止沿用旧内容。提交失败保留输入，确认成功或主动丢弃后再清除。
+在 `kijun-dialog--typed` 中，一次性确认词仅本次有效，取消后重开需要重新输入。在 `kijun-dialog--draft` 中，审批原因由业务层受控保存，取消只收起对话框。按操作者、项目、环境、请求与版本隔离。权限撤销或请求过期时禁止沿用旧内容。提交失败保留输入，确认成功或主动丢弃后再清除。
 
-在 `focus-dialog--default` 和 `focus-drawer--default` 里切换 `dismissOnBackdrop`。在页面演示里打开「设置 → 点击蒙层关闭弹窗」可复验同一行为。关闭蒙层退出后，点击外部应保留原输入焦点。窄屏抽屉保留 32px 蒙层。
+在 `kijun-dialog--default` 和 `kijun-drawer--default` 里切换 `dismissOnBackdrop`。在页面演示里打开「设置 → 点击蒙层关闭弹窗」可复验同一行为。关闭蒙层退出后，点击外部应保留原输入焦点。窄屏抽屉保留 32px 蒙层。
 
 Skeleton 只用于初次加载。EmptyState 区分未创建、无匹配、无权限与资源失效。Status 展示当前值，动态播报交给外部状态区。重要错误给出原因、影响和可执行动作。
 

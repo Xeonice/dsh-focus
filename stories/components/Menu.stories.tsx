@@ -7,7 +7,7 @@ import { expect } from 'storybook/test'
 
 /** 为顶栏、侧栏和资源目录提供同一种链接导航。 */
 const meta = {
-  id: 'focus-menu',
+  id: 'kijun-menu',
   title: '导航/Menu 导航菜单',
   component: Menu,
   tags: ['autodocs'],

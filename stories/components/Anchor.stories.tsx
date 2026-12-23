@@ -7,7 +7,7 @@ import { expect } from 'storybook/test'
 
 /** 在长文档中按章节跳转，同时显示阅读位置。 */
 const meta = {
-  id: 'focus-anchor',
+  id: 'kijun-anchor',
   title: '导航/Anchor 锚点',
   component: Anchor,
   tags: ['autodocs'],

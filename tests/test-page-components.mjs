@@ -26,14 +26,14 @@ test('识别直接写的控件、模拟角色和私有导入，保留业务布�
     'React.createElement("input", options)',
     'createElement("select")',
     'import {Button} from "../system"',
-    'import {Router} from "@dsh/focus"',
+    'import {Router} from "@douglas-agent/kijun"',
     'import {Search} from "lucide-react"',
     'import {Select} from "antd"',
   ])
     assert.ok(inspect(sample).length, sample)
   assert.deepEqual(
     inspect(`
-    import {Button as Save, Link} from '@dsh/focus'
+    import {Button as Save, Link} from '@douglas-agent/kijun'
     const card=<section><h2>任务</h2><pre>{'<button>示例</button>'}</pre>
       <svg><path d="M0 0"/></svg><Save onClick={submit}>提交</Save>
       <Link href="#tasks">任务</Link>
@@ -55,13 +55,13 @@ test('页面说明、离线阅读快照和 Agent 按实际生成的公开组件�
   assert.deepEqual(rendered, catalog.workbench.rendered)
   const names = new Set(manifest.components.filter((c) => c.kind === 'react').map((c) => c.name))
   for (const { id, admin } of scenes) {
-    const story = (admin ? 'admin' : 'dsh') + '--' + id
+    const story = (admin ? 'admin' : 'kijun') + '--' + id
     const page = lookupDesign(index, 'show', story)
     assert.deepEqual(page.rendered, rendered[id], story)
     assert.deepEqual(page.rendered, [...new Set(page.rendered)].sort())
     assert.ok(page.rendered.every((name) => names.has(name)))
     assert.ok(
-      page.rendered.includes('Icon') && page.rendered.includes('Menu') && page.rendered.includes('DshMark'),
+      page.rendered.includes('Icon') && page.rendered.includes('Menu') && page.rendered.includes('KijunMark'),
       story,
     )
     for (const ref of page.related.filter((r) => r.kind === 'react'))

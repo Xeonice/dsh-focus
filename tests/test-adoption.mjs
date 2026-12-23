@@ -31,11 +31,11 @@ test('项目规则识别条件分支、别名、不同 JSX 写法和包边界', 
     ['React.createElement("select")', 'native-control'],
     ['import {createElement as h} from "react";h("span",{role:"button"})', 'interactive-role'],
     ['import {jsx as create} from "react/jsx-runtime";create("dialog",{})', 'native-control'],
-    ['import {Dialog} from "@dsh/focus/dist/core.js"', 'private-import'],
-    ['import "@dsh/focus/tokens.css"', 'private-import'],
-    ['import * as Focus from "@dsh/focus"', 'public-import'],
-    ['import {ApprovalReview} from "@dsh/focus"', 'public-import'],
-    ['const {Button}=require("@dsh/focus")', 'public-import'],
+    ['import {Dialog} from "@douglas-agent/kijun/dist/core.js"', 'private-import'],
+    ['import "@douglas-agent/kijun/tokens.css"', 'private-import'],
+    ['import * as Kijun from "@douglas-agent/kijun"', 'public-import'],
+    ['import {ApprovalReview} from "@douglas-agent/kijun"', 'public-import'],
+    ['const {Button}=require("@douglas-agent/kijun")', 'public-import'],
     ['const x = import("@mui/material/Button")', 'foreign-ui'],
     ['export {Form} from "antd"', 'foreign-ui'],
     ['import {X} from "lucide-react"', 'foreign-ui'],
@@ -55,11 +55,11 @@ test('项目规则识别条件分支、别名、不同 JSX 写法和包边界', 
     assert.ok(rules(code).includes(expected), code)
   const valid = inspect(
     [
-      'import {Theme as Scope, Button as Save, statusText, type ButtonProps} from "@dsh/focus"',
+      'import {Theme as Scope, Button as Save, statusText, type ButtonProps} from "@douglas-agent/kijun"',
       'import {createElement} from "react"',
       'import {Outlet} from "react-router-dom"',
       'import "./App.css"',
-      'import type {GetProps} from "@dsh/focus"',
+      'import type {GetProps} from "@douglas-agent/kijun"',
       'const view=<Scope mode="dark"><section tabIndex={-1}><pre>{"<button>"}</pre>',
       '<Save style={{backgroundColor:"var(--ah-bg-surface)"}}>保存</Save><Outlet/>',
       '<svg><path stroke="currentColor" fill="url(#abc)"/></svg></section></Scope>',
@@ -109,7 +109,7 @@ test('普通 CSS 和 JSX 采用相同令牌限制，CSS 还检查外部样式、
   )
 })
 
-const root = mkdtempSync(join(tmpdir(), 'focus-consumer-'))
+const root = mkdtempSync(join(tmpdir(), 'kijun-consumer-'))
 after(() => rmSync(root, { recursive: true, force: true }))
 function write(base, name, content) {
   writeFileSync(join(base, name), content)
@@ -131,7 +131,7 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
     JSON.stringify({
       name: 'consumer-test',
       private: true,
-      dependencies: { '@dsh/focus': 'file:../' + pkg.filename },
+      dependencies: { '@douglas-agent/kijun': 'file:../' + pkg.filename },
     }),
   )
   // Only install the local archive. The CLI must not resolve parser dependencies from this repository.
@@ -140,22 +140,22 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
     ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--legacy-peer-deps'],
     { cwd: app, stdio: 'pipe' },
   )
-  const bin = join(app, 'node_modules/@dsh/focus/scripts/design.mjs')
+  const bin = join(app, 'node_modules/@douglas-agent/kijun/scripts/design.mjs')
   const cli = (exit, ...args) => {
     const res = spawnSync(process.execPath, [bin, ...args, '--json'], { cwd: app, encoding: 'utf8' })
     assert.equal(res.status, exit, args.join(' ') + ' ' + (res.stderr || res.stdout).slice(0, 600))
     return JSON.parse(exit === 2 ? res.stderr : res.stdout)
   }
-  assert.equal(cli(0, 'show', 'focus-queue--keyboard').version, pkg.version)
+  assert.equal(cli(0, 'show', 'kijun-queue--keyboard').version, pkg.version)
   assert.ok(cli(0, 'show', 'admin--edit').rendered.includes('Slider'))
   assert.ok(cli(0, 'token', 'queue-selected').tokens.length)
-  const dir = '.agents/skills/dsh-focus/'
+  const dir = '.agents/skills/kijun-design/'
   assert.equal(cli(0, 'skill', '--dry-run').changes.length, 2)
   assert.ok(!existsSync(join(app, dir)))
   assert.equal(cli(0, 'skill').changes.length, 2)
-  assert.equal(read(app, dir + 'SKILL.md'), readFileSync('skills/dsh-focus/SKILL.md', 'utf8'))
+  assert.equal(read(app, dir + 'SKILL.md'), readFileSync('skills/kijun-design/SKILL.md', 'utf8'))
   assert.deepEqual(cli(0, 'skill').changes, [])
-  const draft = cli(0, 'feedback', 'focus-dialog--draft')
+  const draft = cli(0, 'feedback', 'kijun-dialog--draft')
   assert.equal(draft.version, pkg.version)
   write(
     app,
@@ -165,7 +165,7 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
   assert.equal(cli(0, 'feedback', '--check', 'feedback.json').ok, true)
   const lock = read(app, 'package-lock.json')
   const previous = JSON.parse(lock)
-  previous.packages['node_modules/@dsh/focus'].version = '0.1.0'
+  previous.packages['node_modules/@douglas-agent/kijun'].version = '0.1.0'
   write(app, 'package-lock.json', JSON.stringify(previous))
   assert.match(cli(2, 'init', 'src').error, /package-lock/)
   write(app, 'package-lock.json', lock)
@@ -179,22 +179,22 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
   const old = '# Existing project\n\nKeep these instructions.\n'
   write(app, 'AGENTS.md', old)
   assert.ok(cli(2, 'check').error)
-  assert.deepEqual(cli(0, 'init', 'src', '--dry-run').changes, ['dsh-focus.json', 'AGENTS.md'])
+  assert.deepEqual(cli(0, 'init', 'src', '--dry-run').changes, ['kijun.json', 'AGENTS.md'])
   assert.equal(read(app, 'AGENTS.md'), old)
-  assert.ok(!existsSync(join(app, 'dsh-focus.json')))
+  assert.ok(!existsSync(join(app, 'kijun.json')))
   assert.equal(cli(0, 'init', 'src').changes.length, 2)
   const instructions = read(app, 'AGENTS.md')
   assert.ok(instructions.startsWith(old))
-  assert.ok(instructions.includes('dsh-focus check'))
+  assert.ok(instructions.includes('kijun check'))
   assert.deepEqual(cli(0, 'init', 'src').changes, [])
   assert.equal(read(app, 'AGENTS.md'), instructions)
   assert.ok(cli(2, 'check', 'src').error)
   for (const file of ['TaskInbox.tsx', 'task-inbox.css'])
-    copyFileSync(join(app, 'node_modules/@dsh/focus/examples', file), join(app, 'src', file))
+    copyFileSync(join(app, 'node_modules/@douglas-agent/kijun/examples', file), join(app, 'src', file))
   const result = cli(0, 'check', 'src')
   assert.equal(result.checked, 2)
   assert.equal(result.ok, true)
-  assert.ok(result.stories.Queue.includes('focus-queue--keyboard'))
+  assert.ok(result.stories.Queue.includes('kijun-queue--keyboard'))
   assert.ok(result.components.includes('Button'))
   assert.ok(result.tokens.includes('--ah-text-primary'))
   assert.deepEqual(result.styles, ['src/TaskInbox.tsx'])
@@ -210,7 +210,7 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
   assert.ok(
     bad.issues.every((issue) => issue.file === 'src/QuickFix.jsx' && issue.line === 1 && issue.column > 0),
   )
-  write(app, 'src/QuickFix.jsx', 'import "@dsh/focus/focus.css"')
+  write(app, 'src/QuickFix.jsx', 'import "@douglas-agent/kijun/kijun.css"')
   assert.deepEqual(
     cli(1, 'check').issues.map((i) => i.rule),
     ['stylesheet'],
@@ -224,7 +224,7 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
     ['native-control', 'stylesheet', 'theme', 'no-components'],
   )
   write(app, 'src/TaskInbox.test.tsx', '')
-  write(app, 'src/TaskInbox.tsx', 'import {Button} from "@dsh/focus"; export const x = <Button>OK</Button>')
+  write(app, 'src/TaskInbox.tsx', 'import {Button} from "@douglas-agent/kijun"; export const x = <Button>OK</Button>')
   assert.deepEqual(
     cli(1, 'check').issues.map((i) => i.rule),
     ['stylesheet', 'theme'],
@@ -232,24 +232,24 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
   write(
     app,
     'src/TaskInbox.tsx',
-    'import {Button} from "@dsh/focus"; import "@dsh/focus/focus.css"; const x=<div data-theme="dark"/>',
+    'import {Button} from "@douglas-agent/kijun"; import "@douglas-agent/kijun/kijun.css"; const x=<div data-theme="dark"/>',
   )
   assert.deepEqual(
     cli(1, 'check').issues.map((i) => i.rule),
     ['no-components'],
   )
-  const config = JSON.parse(read(app, 'dsh-focus.json'))
+  const config = JSON.parse(read(app, 'kijun.json'))
   for (const change of [
     { roots: [] },
     { version: '0.1.0' },
     { approvedPackages: ['antd'] },
     { ignore: ['src'] },
   ]) {
-    write(app, 'dsh-focus.json', JSON.stringify({ ...config, ...change }))
+    write(app, 'kijun.json', JSON.stringify({ ...config, ...change }))
     assert.ok(cli(2, 'check').error)
   }
-  write(app, 'dsh-focus.json', JSON.stringify(config))
-  const modified = instructions.replace('dsh-focus check', 'skip checks')
+  write(app, 'kijun.json', JSON.stringify(config))
+  const modified = instructions.replace('kijun check', 'skip checks')
   write(app, 'AGENTS.md', modified)
   assert.ok(cli(1, 'check').issues.some((issue) => issue.rule === 'agent-rules'))
   assert.ok(cli(2, 'init', 'src').error)

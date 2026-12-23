@@ -60,9 +60,9 @@ for (const [key, html] of Object.entries(workbench.screens)) {
   const mode = key.endsWith('-dark') ? 'dark' : 'light'
   await writeFile(
     join(screenDir, key + '.html'),
-    '<!doctype html><html lang="zh-CN" data-focus data-theme="' +
+    '<!doctype html><html lang="zh-CN" data-kijun data-theme="' +
       mode +
-      '"><head><meta charset="utf-8"><title>dsh · ' +
+      '"><head><meta charset="utf-8"><title>Kijun · ' +
       key +
       '</title><link rel="stylesheet" href="./screen.css"></head><body><div id="root">' +
       html +
@@ -77,7 +77,7 @@ async function mdx(id, title, source) {
     source
       .trim()
       .replace(
-        /`((?:dsh|admin|integration|flow|compose|focus-[a-z]+|foundation|review)--[a-z0-9-]+)`/g,
+        /`((?:kijun|admin|integration|flow|compose|kijun-[a-z]+|foundation|review)--[a-z0-9-]+)`/g,
         (_, id) => '[`' + id + '`](' + story(id) + ')',
       ) +
     '\n'
@@ -111,7 +111,7 @@ for (const [kind, title, intro] of [
         '**可组合组件**　' +
           item.composeWith
             .map(
-              (name) => '[' + name + '](' + path('docs', 'focus-' + name.toLowerCase() + '--使用规范') + ')',
+              (name) => '[' + name + '](' + path('docs', 'kijun-' + name.toLowerCase() + '--使用规范') + ')',
             )
             .join(' · '),
       ]
@@ -137,8 +137,8 @@ for (const entry of [
   'examples',
   'docs',
   'src/system/status.ts',
-  'skills/dsh-focus/SKILL.md',
-  'skills/dsh-focus/agents/openai.yaml',
+  'skills/kijun-design/SKILL.md',
+  'skills/kijun-design/agents/openai.yaml',
   'component-manifest.json',
   'AGENTS.md',
   'README.md',
@@ -193,7 +193,7 @@ function sourceHTML(source, language, declarations) {
 }
 for (const path of readable) {
   const filename = join(files, path)
-  const sheet = relative(dirname(filename), join(files, 'dist', 'focus.css'))
+  const sheet = relative(dirname(filename), join(files, 'dist', 'kijun.css'))
   // The package entry is a barrel. Follow its public module exports for one searchable type reference.
   const raw = await read(filename)
   const declarations =
@@ -212,7 +212,7 @@ for (const path of readable) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(path)} · dsh Focus</title>
+<title>${escape(path)} · Kijun</title>
 <link rel="stylesheet" href="${escape(sheet)}">
 <script>if(new URLSearchParams(location.search).get("theme")==="dark")document.documentElement.dataset.theme="dark"</script>
 <style>
@@ -229,7 +229,7 @@ ${syntaxCSS}
 pre span:target{background:var(--ah-bg-tint);color:var(--ah-accent-fg);outline:2px solid var(--ah-bg-tint);scroll-margin-top:32px}
 </style>
 </head>
-<body><main><header><div><p>dsh · Focus</p><h1>${escape(path)}</h1></div><a href="./${escape(basename(path))}" download>下载原文件</a></header>
+<body><main><header><div><p>Kijun</p><h1>${escape(path)}</h1></div><a href="./${escape(basename(path))}" download>下载原文件</a></header>
 <pre><code class="g-syntax" data-language="${escape(language)}">${code}</code></pre></main></body></html>`
   await writeFile(filename + '.html', markup)
   // The same declaration page can be opened from disk or from the static site.
@@ -239,4 +239,5 @@ pre span:target{background:var(--ah-bg-tint);color:var(--ah-accent-fg);outline:2
 // Both search surfaces consume the same ordered records and aliases.
 const search = await json(join(target, 'search.json'))
 const extra = await json(join(target, 'extra.json'))
-await writeFile(join(files, 'focus-search.json'), JSON.stringify([...search, ...extra]))
+await cp('.storybook/bookmarks.js', join(files, 'bookmarks.js'))
+await writeFile(join(files, 'kijun-search.json'), JSON.stringify([...search, ...extra]))

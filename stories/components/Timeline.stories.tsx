@@ -6,7 +6,7 @@ import { expect } from 'storybook/test'
 
 /** 按时间追溯执行和审批中的关键事实。 */
 const meta = {
-  id: 'focus-timeline',
+  id: 'kijun-timeline',
   title: '数据展示/Timeline 时间轴',
   component: Timeline,
   tags: ['autodocs'],

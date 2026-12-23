@@ -14,7 +14,7 @@ export async function verifyPageUsage(browser, origin) {
   const { outputFiles } = await build({
     stdin: {
       contents: `
-       import {seen} from '@dsh/focus'
+       import {seen} from '@douglas-agent/kijun'
        import {createElement} from 'react'
        import {createRoot} from 'react-dom/client'
        import {App} from './src/workbench/product/App'
@@ -42,7 +42,7 @@ export async function verifyPageUsage(browser, origin) {
       route.fulfill({
         contentType: 'text/html;charset=utf-8',
         body:
-          '<!doctype html><html lang="zh-CN" data-focus data-theme="light"><style>' +
+          '<!doctype html><html lang="zh-CN" data-kijun data-theme="light"><style>' +
           sheet +
           '</style><body><div id="root"></div><script>' +
           outputFiles[0].text.replaceAll('</script', '<\\/script') +
@@ -108,7 +108,7 @@ export async function verifyPageUsage(browser, origin) {
       'Every public page component should render in a page flow',
     )
     console.log(
-      'Focus · ' +
+      'Kijun · ' +
         scenes.length +
         ' package renders · ' +
         initial.size +

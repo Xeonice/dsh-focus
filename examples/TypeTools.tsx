@@ -1,4 +1,4 @@
-import type { Button, Field, GetProp, GetProps, GetRef } from '@dsh/focus'
+import type { Button, Field, GetProp, GetProps, GetRef } from '@douglas-agent/kijun'
 
 // 消费端从实际组件推导契约，不另行维护属性副本。
 export type ProjectFieldProps = GetProps<typeof Field>

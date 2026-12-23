@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 突出一项有明确统计口径的关键数值。 */
 const meta = {
-  id: 'focus-statistic',
+  id: 'kijun-statistic',
   title: '数据展示/Statistic 统计数值',
   component: Statistic,
   tags: ['autodocs'],

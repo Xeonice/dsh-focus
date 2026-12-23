@@ -35,7 +35,7 @@ const controls = {
   CodeDiff: [
     '<CodeDiff label="标题变更" lines={[{kind: "remove", text: "旧标题"}, {kind: "add", text: "新标题"}]} />',
   ],
-  DshMark: ['<DshMark />'],
+  KijunMark: ['<KijunMark variant="wordmark" label="Kijun" />'],
   Icon: ['<Icon name="Check" />'],
   FloatButton: ['<FloatButton label="返回顶部" onClick={() => window.scrollTo({top: 0})} />'],
   Typography: ['<Typography>项目摘要</Typography>'],
@@ -140,7 +140,7 @@ export function publicExamples() {
     const args = jsx.includes('{act}') ? '{ act }: { act: ' + callback + ' }' : ''
     all[name] = [
       ...(state ? ["import { useState } from 'react'"] : []),
-      'import { ' + [name, extra].filter(Boolean).join(', ') + " } from '@dsh/focus'",
+      'import { ' + [name, extra].filter(Boolean).join(', ') + " } from '@douglas-agent/kijun'",
       '',
       'export function ' + name + 'Example(' + args + ') {',
       ...(state ? ['  const [value, setValue] = useState(' + state + ')'] : []),

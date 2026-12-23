@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 /** 通过系统时间控件选择每日执行时间，提交 HH:mm 格式。 */
 const meta = {
-  id: 'focus-timepicker',
+  id: 'kijun-timepicker',
   title: '数据录入/TimePicker 时间选择框',
   component: TimePicker,
   tags: ['autodocs'],

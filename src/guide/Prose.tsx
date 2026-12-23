@@ -1,5 +1,5 @@
 import { createElement, useMemo, type ReactNode } from 'react'
-import { Link, Checkbox, DataTable } from '@dsh/focus'
+import { Link, Checkbox, DataTable } from '@douglas-agent/kijun'
 import { useGuide, useLinks } from './data'
 import { CopyBlock } from './CopyBlock'
 

@@ -16,7 +16,7 @@ Dialog Confirm a decision in a modal. Backdrop dismissal requests cancellation b
 DataTable Compare structured rows with headers, a caption and stable row keys.
 CodeDiff Review line changes before approval or during audit.
 Theme Apply light or dark mode to a component tree.
-DshMark Render the shared workspace mark.
+KijunMark Render the shared K symbol in a collapsed sidebar or the full wordmark in a header. Use only one form at a time.
 Icon Choose a named icon from the public icon set.
 FloatButton Keep a frequently used action accessible on a long page.
 Typography Set the hierarchy for titles, body content and supporting text.

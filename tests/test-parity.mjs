@@ -61,11 +61,11 @@ test('示例、小节和令牌使用可逆的链接，只交换已登记的定�
       const links = paired(ref)
       assert.equal(links.offline, 'preview/spec.html#/' + deep)
       assert.equal(
-        new URL(links.docsHref, 'https://focus.invalid').searchParams.get('focusPart'),
+        new URL(links.docsHref, 'https://kijun.invalid').searchParams.get('kijunPart'),
         prefix + part,
       )
       const copy = show(
-        'https://focus.invalid/library/' + links.docsHref + '&globals=theme:dark&args=label:private',
+        'https://kijun.invalid/library/' + links.docsHref + '&globals=theme:dark&args=label:private',
       )
       assert.deepEqual(paired(copy), links)
       if (isVariant) {
@@ -74,9 +74,9 @@ test('示例、小节和令牌使用可逆的链接，只交换已登记的定�
       }
     }
   }
-  assert.throws(() => show('components/Button/focus-queue--keyboard'), /找不到/)
+  assert.throws(() => show('components/Button/kijun-queue--keyboard'), /找不到/)
   assert.equal(
-    show('?path=/docs/focus-button--使用规范&focusPart=focus-queue--keyboard').offline,
+    show('?path=/docs/kijun-button--使用规范&kijunPart=kijun-queue--keyboard').offline,
     'preview/spec.html#/components/Button',
   )
 })
@@ -87,4 +87,19 @@ test('嵌入分栏和首页使用同样的比例与边界', () => {
       assert.equal(recipes['split-' + name][theme], recipes[name][theme].replace('vw', 'cqi'))
     }
   }
+})
+
+test('旧组件书签和故事编号返回同一份 Kijun 用法，主题和示例输入不会进入索引', () => {
+  assert.deepEqual(paired(show('dsh--home')), paired(show('kijun--home')))
+  assert.deepEqual(paired(show('focus-dshmark--default')), paired(show('kijun-kijunmark--default')))
+  assert.deepEqual(paired(show('components/DshMark')), paired(show('KijunMark')))
+  const expected = paired(show('kijun-button--loading'))
+  for (const link of [
+    'focus-button--loading',
+    'components/Button/focus-button--loading',
+    '?path=/story/focus-button--loading&args=private',
+    '?path=/docs/focus-button--使用规范&focusPart=focus-button--loading&globals=theme:dark',
+    'spec.html#/components/Button/focus-button--loading',
+  ])
+    assert.deepEqual(paired(show(link)), expected)
 })

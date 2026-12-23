@@ -1,11 +1,11 @@
-# dsh Focus 设计验收
+# Kijun 设计验收
 
-在 Storybook 的「交付 / 设计验收 / 验收清单」或[离线清单](https://dsh-focus.vercel.app/bundle/preview/spec.html#/docs/checklist)中记录检查结果。选择一个具体功能、版本和评审人再开始。每次验收前复制上次记录并重置。勾选表示已经取得证据，未覆盖项保持空白并在评审单说明原因。未勾选的阻断项不能以总体完成比例抵消。
+在 Storybook 的「交付 / 设计验收 / 验收清单」或[离线清单](https://kijun.douglasdong.com/bundle/preview/spec.html#/docs/checklist)中记录检查结果。选择一个具体功能、版本和评审人再开始。每次验收前复制上次记录并重置。勾选表示已经取得证据，未覆盖项保持空白并在评审单说明原因。未勾选的阻断项不能以总体完成比例抵消。
 
 ## 范围与信息结构
 
 - [ ] 记录功能、项目、设计系统版本、对照的 Story ID 和修改文件。
-- [ ] 检查「本页使用的组件」或 Agent 索引的 `rendered`。核对弹窗、空态、窄屏导航和检查范围。设计系统执行 `npm run check:pages`，业务项目执行 `npx --no-install dsh-focus check` 并附 CI 结果。
+- [ ] 检查「本页使用的组件」或 Agent 索引的 `rendered`。核对弹窗、空态、窄屏导航和检查范围。设计系统执行 `npm run check:pages`，业务项目执行 `npx --no-install kijun check` 并附 CI 结果。
 - [ ] 工作台与后台共用导航、分栏、字号、组件和偏好。项目、环境和身份始终清楚。
 - [ ] 切换队列、筛选、搜索或深链后，详情、主操作和提交目标指向同一对象。
 - [ ] 返回时保留有效的选择、筛选与草稿。切换项目或身份后不会读到上一范围的内容。

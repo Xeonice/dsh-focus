@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, type CSSProperties } from 'react'
-import { Icon, Link, Field, Button, DshMark, SegmentedControl, Status, Theme } from '@dsh/focus'
+import { Icon, Link, Field, Button, KijunMark, SegmentedControl, Status, Theme } from '@douglas-agent/kijun'
 import { db, icons, tokens, useGuide, type Mode, type Token } from './data'
 import { Heading, Jump, Select } from './Scenes'
 import { sourceFor } from '../../stories/guidance'
@@ -74,7 +74,7 @@ const colorGroups = [
     'syntax-punctuation',
   ],
 ]
-const syntaxExample = sourceFor('focus-spin--alternative', {})
+const syntaxExample = sourceFor('kijun-spin--alternative', {})
 function PairOfValues({ token }: { token: Token }) {
   const { copy } = useGuide()
   return (
@@ -138,7 +138,7 @@ function ExampleTheme({ mode }: { mode: Mode }) {
     <Theme className="g-palette-demo" mode={mode}>
       <div className="g-line">
         <span>
-          <DshMark width={20} height={18} />
+          <KijunMark width={20} height={18} />
           {mode === 'light' ? '浅色' : '深色'}
         </span>
         <span>
@@ -438,7 +438,7 @@ export function Typography() {
           />
         </div>
         <p>
-          使用 Focus 的 Icon。旁边已有文字时省略 label，单独表达含义时填写名称。点击图标可复制当前尺寸的 TSX。
+          使用 Kijun 的 Icon。旁边已有文字时省略 label，单独表达含义时填写名称。点击图标可复制当前尺寸的 TSX。
         </p>
         <div className="g-glyphs">
           {Icon.names.map((name) => (
@@ -446,7 +446,7 @@ export function Typography() {
               variant="quiet"
               key={name}
               onClick={() =>
-                copy(`import { Icon } from '@dsh/focus'\n\n<Icon name="${name}" size={${size}} />`)
+                copy(`import { Icon } from '@douglas-agent/kijun'\n\n<Icon name="${name}" size={${size}} />`)
               }
             >
               <Icon name={name} size={+size} />
@@ -458,28 +458,29 @@ export function Typography() {
       <section className="g-sections">
         <div className="g-line">
           <h2>品牌标记</h2>
-          <Jump to="#/components/DshMark" label="使用 DshMark" />
+          <Jump to="#/components/KijunMark" label="使用 KijunMark" />
         </div>
         <div className="g-wordmark">
           {modes.map((m, i) => (
             <Theme key={m} mode={m}>
-              <DshMark />
-              <strong>dsh</strong>
+              <KijunMark variant="wordmark" label="Kijun" width={91} height={38} />
               <small>{names[i]}</small>
             </Theme>
           ))}
         </div>
-        <p>标记以 30 × 26 为基准，周边留空至少 6px。工作台和后台共用同一个标记，环境身份在顶栏另行说明。</p>
+        <p>收起侧栏只显示 K 图形，展开侧栏和导航栏使用完整字标。字标已包含首字母，周边留空至少 6px。</p>
         <div className="g-toolrow g-brand-links">
           {[
-            ['light', '浅底标记'],
-            ['dark', '深底标记'],
-            ['inverse', '单色反白'],
+            ['wordmark-light', '浅底字标'],
+            ['wordmark-dark', '深底字标'],
+            ['mark-light', '浅底标记'],
+            ['mark-dark', '深底标记'],
+            ['mark-inverse', '单色反白'],
           ].map(([suffix, label]) => (
             <Link
               variant="inline"
               key={suffix}
-              href={(url ? './bundle/dist/' : '../dist/') + 'dsh-mark-' + suffix + '.svg'}
+              href={(url ? './bundle/dist/' : '../dist/') + 'kijun-' + suffix + '.svg'}
               download
             >
               {label} · SVG
@@ -539,7 +540,7 @@ export function Layout() {
         >
           {!!rail && (
             <div className="bp-rail">
-              <DshMark width={20} height={18} />
+              <KijunMark width={20} height={18} />
               <small>60</small>
             </div>
           )}

@@ -1,23 +1,29 @@
 import brand from './brand.json'
 import type { SVGProps } from 'react'
 
-export type DshMarkProps = Omit<SVGProps<SVGSVGElement>, 'children'> & {
-  /** 单独出现时提供名称。旁边已有 dsh 字标时省略。 */
+export type KijunMarkProps = Omit<SVGProps<SVGSVGElement>, 'children'> & {
+  /** 收起侧栏使用 symbol，顶栏和展开的侧栏使用完整的 wordmark。 */
+  variant?: 'symbol' | 'wordmark'
+  /** 标记独立表达品牌时填写 Kijun。父级链接已经命名时省略。 */
   label?: string
-  /** 默认宽 30，修改时保留 30 比 26 的比例。 */
+  /** 图形默认宽 30，字标默认宽 67。保持原始比例。 */
   width?: number | string
-  /** 默认高 26，随宽度同比缩放。 */
+  /** 图形默认高 26，字标默认高 28。 */
   height?: number | string
-  /** 默认继承 currentColor，使用品牌语义变量。 */
+  /** 继承 currentColor，可使用品牌语义变量。 */
   color?: string
 }
-/** dsh 品牌标记，保持 30 比 26 的原始比例。 */
-export function DshMark({ label, ...props }: DshMarkProps) {
+/**
+ * Kijun 图形与字标。首字母共用一份几何路径，字形不依赖系统字体。
+ */
+export function KijunMark({ variant = 'symbol', label, ...props }: KijunMarkProps) {
+  const full = variant === 'wordmark'
   return (
     <svg
-      width="30"
-      height="26"
-      viewBox={brand.viewBox}
+      width={full ? 67 : 30}
+      height={full ? 28 : 26}
+      viewBox={full ? brand.wordmarkViewBox : brand.viewBox}
+      data-kijun-logo={variant}
       fill="currentColor"
       aria-hidden={!label || undefined}
       role={label ? 'img' : undefined}
@@ -25,6 +31,7 @@ export function DshMark({ label, ...props }: DshMarkProps) {
       {...props}
     >
       <path d={brand.path} />
+      {full && <path d={brand.letters} />}
     </svg>
   )
 }

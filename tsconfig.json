@@ -3,7 +3,7 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "paths": { "@dsh/focus": ["./src/system/index.tsx"] },
+    "paths": { "@douglas-agent/kijun": ["./src/system/index.tsx"] },
     "jsx": "react-jsx",
     "resolveJsonModule": true,
     "strict": true,

@@ -5,13 +5,13 @@ import {
   Button,
   DataTable,
   Collapse,
-  DshMark,
+  KijunMark,
   Field,
   Queue,
   SegmentedControl,
   Status,
   type QueueItemData,
-} from '@dsh/focus'
+} from '@douglas-agent/kijun'
 import { projects, tasks } from '../../workbench/data'
 import { historyFor } from '../../workbench/history'
 import { tokens } from '../data'
@@ -352,8 +352,8 @@ function ThemedPair({ mark }: { mark: boolean }) {
         <div key={mode} data-theme={mode}>
           {mark ? (
             <div className="fd-word">
-              <DshMark width={44} height={38} />
-              dsh
+              <KijunMark width={44} height={38} />
+              Kijun
             </div>
           ) : (
             <div className="fd-stack">
@@ -381,7 +381,8 @@ function Navigation() {
     <div className="fd-stack">
       <Choose label="切换身份" options={opts} value={app} set={set} />
       <div className="fd-row" role="status">
-        <DshMark width={23} height={20} />
+        <KijunMark variant="wordmark" label="Kijun" width={58} height={24} />
+        <span>/</span>
         <b>Orbit Labs</b>
         <span>/</span>
         {app === '工作台' ? (

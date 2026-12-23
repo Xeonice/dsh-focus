@@ -149,13 +149,13 @@ async function inspect(page, { id, route, width, theme, canvas, parts }, reader)
   if (reader && width > 880) assert.equal(available, width - 248)
   const more = page.locator('button[aria-controls=more-examples]')
   if (await more.count()) await more.click()
-  const count = id.startsWith('focus-') ? parts.length : canvas?.startsWith('compose--') ? 1 : 0
+  const count = /^kijun-[a-z0-9]/.test(id) ? parts.length : canvas?.startsWith('compose--') ? 1 : 0
   if (count) {
     await page
       .locator('.fc-live')
       .nth(count - 1)
       .waitFor({ state: 'attached' })
-    if (!reader && id.startsWith('focus-'))
+    if (!reader && /^kijun-[a-z0-9]/.test(id))
       await page
         .locator('.fc-live [data-surface=example]')
         .nth(count - 1)
@@ -224,12 +224,12 @@ async function worker() {
 
 try {
   browser = await chromium.launch({
-    channel: process.env.FOCUS_BROWSER_CHANNEL ?? (chrome ? 'chrome' : undefined),
+    channel: process.env.KIJUN_BROWSER_CHANNEL ?? (chrome ? 'chrome' : undefined),
   })
   await Promise.all(Array.from({ length: 3 }, worker))
   if (failures.length) throw Error(failures.length + ' unmatched comparisons\n' + failures.join('\n'))
   console.log(
-    'Focus · ' +
+    'Kijun · ' +
       routes.length +
       ' references · ' +
       checked +

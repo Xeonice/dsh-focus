@@ -23,7 +23,7 @@
 :where(.ah-theme) {
   background: var(--ah-bg-canvas);
 }
-/* Keep the consumer's layout and reset outside of Focus controls. */
+/* Keep the consumer's layout and reset outside of Kijun controls. */
 :where(
   .ah-theme,
   .ah-button,

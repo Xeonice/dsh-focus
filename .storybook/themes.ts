@@ -11,20 +11,15 @@ function createTheme(base: Mode) {
     brandImage:
       'data:image/svg+xml,' +
       encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="170" height="36" viewBox="0 0 170 36">' +
-          '<path transform="translate(0 5)" fill="' +
-          value('accent-mark') +
-          '" d="' +
-          symbol.path +
-          '"/>' +
-          '<text x="40" y="18" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="' +
-          value('text-primary') +
-          '">dsh  /  设计系统</text>' +
-          '<text x="40" y="32" font-family="Arial,sans-serif" font-size="11" fill="' +
-          value('text-muted') +
-          '">Focus · Storybook</text></svg>',
+        `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="36" viewBox="0 0 160 36">
+          <g transform="translate(0 6.9) scale(.74)" fill="${value('accent-mark')}">
+            <path d="${symbol.path}"/><path d="${symbol.letters}"/>
+          </g>
+          <path d="M82 10 78 26" stroke="${value('border-control')}"/>
+          <text x="92" y="23" font-family="system-ui,sans-serif" font-weight="550" font-size="15" fill="${value('text-primary')}">设计系统</text>
+        </svg>`,
       ),
-    brandTitle: 'dsh 设计系统 · Storybook',
+    brandTitle: 'Kijun 设计系统 · Storybook',
     brandTarget: '_self',
     colorPrimary: value('button-bg'),
     colorSecondary: value('accent-fg'),

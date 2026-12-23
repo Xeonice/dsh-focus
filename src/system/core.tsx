@@ -18,7 +18,7 @@ import {
 import { useDialogDismiss } from './backdrop.js'
 import { statusText, type RunStatus } from './status.js'
 export { statusText, type RunStatus }
-export { DshMark, type DshMarkProps } from './mark.js'
+export { KijunMark, type KijunMarkProps } from './mark.js'
 
 const cx = (...names: Array<string | undefined | false>) => names.filter(Boolean).join(' ')
 type NativeButton = ButtonHTMLAttributes<HTMLButtonElement> & {

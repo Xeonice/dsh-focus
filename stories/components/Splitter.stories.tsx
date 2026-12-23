@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 由用户调节两个并列面板的宽度比例。 */
 const meta = {
-  id: 'focus-splitter',
+  id: 'kijun-splitter',
   title: '布局/Splitter 分隔面板',
   component: Splitter,
   tags: ['autodocs'],

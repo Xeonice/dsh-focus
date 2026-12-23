@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 在无法计算完成比例时说明当前等待的动作。 */
 const meta = {
-  id: 'focus-spin',
+  id: 'kijun-spin',
   title: '反馈/Spin 加载中',
   component: Spin,
   tags: ['autodocs'],

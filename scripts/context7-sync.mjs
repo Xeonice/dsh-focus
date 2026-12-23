@@ -14,7 +14,7 @@ export function releaseKey(env = process.env, platform = process.platform, exec 
   try {
     return exec(
       '/usr/bin/security',
-      ['find-generic-password', '-s', 'com.dsh.focus.context7', '-a', repo, '-w'],
+      ['find-generic-password', '-s', 'com.kijun.context7', '-a', repo, '-w'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 15000 },
     ).trim()
   } catch {

@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 把复制、保存等低风险动作的短反馈播报给用户。 */
 const meta = {
-  id: 'focus-message',
+  id: 'kijun-message',
   title: '反馈/Message 全局提示',
   component: Message,
   tags: ['autodocs'],

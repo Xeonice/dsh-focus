@@ -1,6 +1,15 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Icon, Link, Drawer, Message, DshMark, IconButton, Button, Typography as Text } from '@dsh/focus'
+import {
+  Icon,
+  Link,
+  Drawer,
+  Message,
+  KijunMark,
+  IconButton,
+  Button,
+  Typography as Text,
+} from '@douglas-agent/kijun'
 import { db, go, GuideContext, pageUrl, path, sceneById, type Mode } from './data'
 import { useGuideActions, useGuideSearch } from './useGuideActions'
 import { Content } from './Content'
@@ -12,7 +21,12 @@ import { GuideNav } from './Nav'
 import { topicFor } from './design/model'
 
 function readRoute() {
-  const [name, id, part] = path()
+  const [name, requested, variant] = path()
+  const id = name === 'components' && requested === 'DshMark' ? 'KijunMark' : requested
+  const part =
+    name === 'components'
+      ? variant?.replace(/^focus-(?=[a-z0-9]+--)/, 'kijun-').replace(/^kijun-dshmark--/, 'kijun-kijunmark--')
+      : variant
   const { entry, part: section } = referenceFor([name, id, part].filter(Boolean).join('/'))
   const route = entry?.route ?? 'design/introduce'
   const [key, selected = ''] = route.split('/')
@@ -59,7 +73,7 @@ function Site() {
     theme(next)
     try {
       history.replaceState(null, '', url)
-      sessionStorage.setItem('dsh.focus.theme', next)
+      sessionStorage.setItem('kijun.theme', next)
     } catch {}
   }
   const topic = key === 'design' ? topicFor(id) : undefined
@@ -80,7 +94,7 @@ function Site() {
         )
   const title = referenceFor(route).entry?.title
   useLayoutEffect(() => {
-    document.title = (title || '页面示例') + ' · dsh 设计系统'
+    document.title = (title || '页面示例') + ' · Kijun 设计系统'
     main.current?.scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })
   }, [route, title])
@@ -114,8 +128,7 @@ function Site() {
               <Icon name="Menu" size={19} />
             </IconButton>
             <Link variant="inline" className="g-brand" href="#/design/introduce">
-              <DshMark width={26} height={23} />
-              <b>dsh</b>
+              <KijunMark variant="wordmark" label="Kijun" />
               <span>设计系统</span>
             </Link>
             <Link variant="inline" className="g-version" href="#/docs/history">

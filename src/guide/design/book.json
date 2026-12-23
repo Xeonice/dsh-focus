@@ -3,7 +3,7 @@
     "id": "introduce",
     "title": "介绍",
     "group": "设计指南",
-    "lead": "dsh Focus 是智能体工作台与管理后台共用的设计系统。它用统一的布局、组件和交互规则，帮助用户从发起任务、核对证据，一路跟进到执行结果。",
+    "lead": "Kijun 是智能体工作台与管理后台共用的设计系统。它用统一的布局、组件和交互规则，帮助用户从发起任务、核对证据，一路跟进到执行结果。",
     "sections": [
       {
         "id": "use",
@@ -457,7 +457,7 @@
       {
         "id": "mark",
         "title": "品牌标记",
-        "body": "工作台和后台共用 dsh 标记。浅色背景使用深色标记，深色背景使用浅色标记。保持原始比例，周围保留空白。",
+        "body": "工作台和后台共用 Kijun 字标。收起侧栏时保留首字母 K，展开时显示完整字标。图形与字标分开使用，避免重复首字母。浅底用深色，深底用浅色。",
         "figure": "brand"
       }
     ],
@@ -467,7 +467,7 @@
         "label": "图标按钮"
       },
       {
-        "to": "components/DshMark",
+        "to": "components/KijunMark",
         "label": "品牌标记"
       }
     ]
@@ -2486,7 +2486,7 @@
             "label": "令牌速查"
           },
           {
-            "to": "components/DshMark",
+            "to": "components/KijunMark",
             "label": "品牌标记"
           }
         ]
@@ -2497,11 +2497,19 @@
         "body": "选择与界面背景相符的矢量标记。令牌交换文件分别包含对应主题的颜色及通用尺寸。",
         "downloads": [
           {
-            "file": "dsh-mark-light.svg",
+            "file": "kijun-wordmark-light.svg",
+            "label": "浅色界面字标"
+          },
+          {
+            "file": "kijun-wordmark-dark.svg",
+            "label": "深色界面字标"
+          },
+          {
+            "file": "kijun-mark-light.svg",
             "label": "浅色界面标记"
           },
           {
-            "file": "dsh-mark-dark.svg",
+            "file": "kijun-mark-dark.svg",
             "label": "深色界面标记"
           },
           {

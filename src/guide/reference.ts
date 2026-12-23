@@ -59,14 +59,16 @@ export function storyPath(id: string, mode: Mode, part?: string) {
     id +
     '&globals=theme:' +
     mode +
-    (part ? '&focusPart=' + encodeURIComponent(part) : '')
+    (part ? '&kijunPart=' + encodeURIComponent(part) : '')
   )
 }
 export function bookPath(path: string, mode: Mode, live = false) {
   const { entry, part } = referenceFor(path)
-  if (!entry) throw Error('Unknown dsh reference: ' + path)
+  if (!entry) throw Error('Unknown Kijun reference: ' + path)
   const id = live
-    ? ((part?.startsWith('focus-') && part.includes('--') ? part : undefined) ?? entry.canvas ?? entry.id)
+    ? ((part && /^kijun-[a-z0-9]/.test(part) && part.includes('--') ? part : undefined) ??
+      entry.canvas ??
+      entry.id)
     : entry.id
   return storyPath(id, mode, live ? undefined : encodePart(entry.route, part))
 }

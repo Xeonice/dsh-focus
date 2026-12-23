@@ -43,7 +43,7 @@ function LiveExample({ story: variant, render }: DemoProps) {
 export default function ComponentReference() {
   const context = useContext(DocsContext)
   const stories = context.componentStories().filter((s) => s.tags.includes('autodocs'))
-  const item = manifest.components.find((c) => c.name === stories[0]?.parameters.focus?.name)
+  const item = manifest.components.find((c) => c.name === stories[0]?.parameters.kijun?.name)
   if (!item || !stories.length) return <DocsPage />
   const name = item.name
   const structured = structuredKeys(name)

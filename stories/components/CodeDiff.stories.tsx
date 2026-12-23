@@ -6,8 +6,8 @@ import { expect } from 'storybook/test'
 
 /** 为审批、执行产物和审计提供可追溯的前后对照。 */
 const meta = {
-  id: 'focus-codediff',
-  title: 'Focus 专用/CodeDiff 代码差异',
+  id: 'kijun-codediff',
+  title: 'Kijun 专用/CodeDiff 代码差异',
   component: CodeDiff,
   tags: ['autodocs'],
   parameters: guidance('CodeDiff'),

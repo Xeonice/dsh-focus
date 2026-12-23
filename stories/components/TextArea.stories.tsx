@@ -6,8 +6,8 @@ import { useState, useLayoutEffect } from 'react'
 
 /** 输入任务目标、拒绝理由或变更说明。 */
 const meta = {
-  id: 'focus-textarea',
-  title: 'Focus 专用/TextArea 多行输入',
+  id: 'kijun-textarea',
+  title: 'Kijun 专用/TextArea 多行输入',
   component: TextArea,
   tags: ['autodocs'],
   parameters: guidance('TextArea'),

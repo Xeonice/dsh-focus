@@ -6,15 +6,15 @@ import {
   CodeDiff,
   Descriptions,
   Dialog,
-  EmptyState as FocusEmpty,
+  EmptyState as KijunEmpty,
   Field,
   IconButton,
-  Notice as FocusNotice,
+  Notice as KijunNotice,
   SegmentedControl,
   Status,
   TextArea,
   type DiffLine,
-} from '@dsh/focus'
+} from '@douglas-agent/kijun'
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
 import { projects, type Project, type Scope } from '../data'
 import { ProjectMark } from '../ui'
@@ -305,7 +305,7 @@ export function Notice({
   children: ReactNode
   tone?: 'warning' | 'error' | 'success' | 'quiet'
 }) {
-  return <FocusNotice tone={tone === 'quiet' ? 'info' : tone}>{children}</FocusNotice>
+  return <KijunNotice tone={tone === 'quiet' ? 'info' : tone}>{children}</KijunNotice>
 }
 export function EmptyState({
   title,
@@ -317,9 +317,9 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <FocusEmpty icon={<Icon name="Inbox" size={26} />} title={title} action={action}>
+    <KijunEmpty icon={<Icon name="Inbox" size={26} />} title={title} action={action}>
       {description}
-    </FocusEmpty>
+    </KijunEmpty>
   )
 }
 export function Missing({ page }: { page: Page }) {

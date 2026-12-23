@@ -91,7 +91,7 @@ export function inspectUI(file, source, { flag, checkImport, strict = true, onTa
   }
   function element(name, node, attrs, native) {
     if (native && Object.hasOwn(controls, name))
-      flag(node, 'native-control', '请用 @dsh/focus 的 ' + controls[name] + ' 替换 <' + name + '>')
+      flag(node, 'native-control', '请用 @douglas-agent/kijun 的 ' + controls[name] + ' 替换 <' + name + '>')
     onTag?.(name, node, native)
     attrs((key, value, attr) => {
       if (typeof key !== 'string') return

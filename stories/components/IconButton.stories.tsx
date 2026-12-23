@@ -6,8 +6,8 @@ import { expect } from 'storybook/test'
 
 /** 为高频、有通用图形含义的操作节省空间。 */
 const meta = {
-  id: 'focus-iconbutton',
-  title: 'Focus 专用/IconButton 图标按钮',
+  id: 'kijun-iconbutton',
+  title: 'Kijun 专用/IconButton 图标按钮',
   component: IconButton,
   tags: ['autodocs'],
   parameters: guidance('IconButton'),

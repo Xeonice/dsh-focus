@@ -49,12 +49,12 @@ export async function verifyParity(page, origin) {
   }
   const chapter = async (route) => {
     await canvas.locator('[data-route="' + route + '"]').waitFor()
-    await page.locator('.dsh-reader[href$="#/' + route + '"]').waitFor()
+    await page.locator('.kijun-sb-reader[href$="#/' + route + '"]').waitFor()
   }
   const native = async () => page.locator('.g-book').click()
-  const back = async () => page.locator('.dsh-reader').click()
+  const back = async () => page.locator('.kijun-sb-reader').click()
   const selection = '.fc-variants select'
-  const sample = '[data-example="focus-button--danger"]'
+  const sample = '[data-example="kijun-button--danger"]'
   const icons = async (example, standalone = false) => {
     const row = example.locator('.ds-actions')
     const labels = ['查看代码', '复制代码', '复制 Story ID', '重置示例']
@@ -118,10 +118,10 @@ export async function verifyParity(page, origin) {
   await page.addInitScript(() => {
     if (window !== window.top || !location.search.includes('globals=theme:dark')) return
     const firstTools = new MutationObserver(() => {
-      const link = document.querySelector('.dsh-tools .dsh-reader')
+      const link = document.querySelector('.kijun-sb-tools .kijun-sb-reader')
       if (!link) return
       window.initialGuideTheme = [
-        link.closest('.dsh-tools').dataset.theme,
+        link.closest('.kijun-sb-tools').dataset.theme,
         new URL(link.href).searchParams.get('theme'),
       ]
       firstTools.disconnect()
@@ -129,11 +129,11 @@ export async function verifyParity(page, origin) {
     firstTools.observe(document, { childList: true, subtree: true })
   })
   await openReader('components/Button')
-  await page.locator(selection).selectOption('focus-button--danger')
+  await page.locator(selection).selectOption('kijun-button--danger')
   const portable = await snapshot(page)
   const variants = await expanded(page)
   await native()
-  await chapter('components/Button/focus-button--danger')
+  await chapter('components/Button/kijun-button--danger')
   assert.deepEqual(await page.evaluate(() => window.initialGuideTheme), ['dark', 'dark'])
   await canvas.locator('.rf-host[data-theme=dark]').waitFor()
   assert.deepEqual(
@@ -144,7 +144,7 @@ export async function verifyParity(page, origin) {
   assert.deepEqual(await expanded(canvas), variants)
   const story = canvas.locator(sample)
   await canvas
-    .locator('[data-controls=focus-button--danger]')
+    .locator('[data-controls=kijun-button--danger]')
     .getByText('secondary', { exact: true })
     .first()
     .click()
@@ -156,11 +156,11 @@ export async function verifyParity(page, origin) {
   await story.locator('.fc-live [data-variant=danger]').waitFor()
   await story.getByRole('button', { name: '查看代码' }).click()
   await story.locator('pre').filter({ hasText: 'variant="danger"' }).waitFor()
-  await canvas.locator(selection).selectOption('focus-button--secondary')
-  await chapter('components/Button/focus-button--secondary')
+  await canvas.locator(selection).selectOption('kijun-button--secondary')
+  await chapter('components/Button/kijun-button--secondary')
   await back()
-  await page.locator('.g-main [data-example=focus-button--secondary]').waitFor()
-  assert.equal(await page.locator(selection).inputValue(), 'focus-button--secondary')
+  await page.locator('.g-main [data-example=kijun-button--secondary]').waitFor()
+  assert.equal(await page.locator(selection).inputValue(), 'kijun-button--secondary')
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
 
   await openReader('components')
@@ -176,12 +176,12 @@ export async function verifyParity(page, origin) {
   await page.keyboard.press('Control+k')
   const search = page.locator('dialog [role=combobox]:focus')
   await search.waitFor()
-  await page.keyboard.type('focus-button--loading')
+  await page.keyboard.type('kijun-button--loading')
   await page.locator('dialog [role=option][aria-selected=true]').filter({ hasText: '提交中' }).waitFor()
   await page.keyboard.press('Enter')
-  await chapter('components/Button/focus-button--loading')
+  await chapter('components/Button/kijun-button--loading')
   await back()
-  await page.locator('[data-example=focus-button--loading]').waitFor()
+  await page.locator('[data-example=kijun-button--loading]').waitFor()
   await page.keyboard.press('Control+k')
   await search.waitFor()
   await page.keyboard.type('Modal')
@@ -196,7 +196,7 @@ export async function verifyParity(page, origin) {
   await canvas.locator('#fd-resources:focus').waitFor()
   await canvas.getByRole('link', { name: '实践案例', exact: true }).click()
   await chapter('design/cases')
-  await page.waitForURL((u) => !u.searchParams.has('focusPart'))
+  await page.waitForURL((u) => !u.searchParams.has('kijunPart'))
   await openReader('docs/04/s2')
   await page.locator('.g-sidebar a[aria-current=page][href="#/docs/04"]').waitFor()
   await native()
@@ -222,7 +222,7 @@ export async function verifyParity(page, origin) {
   await canvas.locator('.g-marks').waitFor()
   await canvas.getByRole('link', { name: '独立调试' }).click()
   await page.waitForURL((u) => u.searchParams.get('path') === '/story/admin--admin')
-  await page.locator('.dsh-reader[href$="#/pages/admin"]').waitFor()
+  await page.locator('.kijun-sb-reader[href$="#/pages/admin"]').waitFor()
   await back()
   await page.locator('.g-sidebar a[aria-current=page][href="#/pages/admin"]').waitFor()
   await openReader('tokens/--ah-accent-mark')
@@ -230,10 +230,10 @@ export async function verifyParity(page, origin) {
   const filter = canvas.locator('.g-tokenbar input')
   assert.equal(await filter.inputValue(), '--ah-accent-mark')
   await filter.fill('--ah-bg-canvas')
-  await page.locator('.dsh-reader[href$="#/tokens/--ah-bg-canvas"]').waitFor()
+  await page.locator('.kijun-sb-reader[href$="#/tokens/--ah-bg-canvas"]').waitFor()
   await filter.fill('private query')
-  await page.waitForURL((u) => !u.searchParams.has('focusPart'))
-  await page.locator('.dsh-reader[href$="#/tokens"]').waitFor()
+  await page.waitForURL((u) => !u.searchParams.has('kijunPart'))
+  await page.locator('.kijun-sb-reader[href$="#/tokens"]').waitFor()
 
   await page.setViewportSize({ width: 390, height: 780 })
   await openReader('patterns/QueryTable')
@@ -245,10 +245,10 @@ export async function verifyParity(page, origin) {
 
   // file: remains usable without a localhost server or cross-origin fetch.
   await page.goto(pathToFileURL('preview/spec.html').href + '?theme=dark#/components/Button')
-  await page.locator(selection).selectOption('focus-button--loading')
-  await page.locator('[data-example=focus-button--loading]').waitFor()
+  await page.locator(selection).selectOption('kijun-button--loading')
+  await page.locator('[data-example=kijun-button--loading]').waitFor()
   await page.setViewportSize({ width: 320, height: 760 })
-  await icons(page.locator('[data-example=focus-button--loading]'), true)
+  await icons(page.locator('[data-example=kijun-button--loading]'), true)
   const [types] = await Promise.all([
     page.waitForEvent('popup'),
     page.getByRole('link', { name: '类型声明' }).click(),
@@ -269,10 +269,10 @@ export async function verifyParity(page, origin) {
   await page.getByRole('button', { name: '复制 Storybook 路径' }).click()
   const address = await page.evaluate(() => window.copied)
   const path = new URL(address, origin)
-  assert.equal(path.searchParams.get('path'), '/docs/focus-button--使用规范')
+  assert.equal(path.searchParams.get('path'), '/docs/kijun-button--使用规范')
   assert.equal(path.searchParams.get('globals'), 'theme:dark')
-  assert.equal(path.searchParams.get('focusPart'), 'focus-button--loading')
+  assert.equal(path.searchParams.get('kijunPart'), 'kijun-button--loading')
   console.log(
-    'Focus · cross-host parity, example controls, deep links, page annotations, tokens and file export passed',
+    'Kijun · cross-host parity, example controls, deep links, page annotations, tokens and file export passed',
   )
 }

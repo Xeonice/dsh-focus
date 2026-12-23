@@ -1,6 +1,6 @@
 # 02 视觉基础与设计令牌
 
-用角色名连接设计稿与代码。例子中的数值用于审查。项目 CSS 直接引用公共变量，所有尺寸均为 CSS px。打开[双主题色板](https://dsh-focus.vercel.app/bundle/preview/spec.html#/colors)和[令牌目录](https://dsh-focus.vercel.app/bundle/preview/spec.html#/tokens)可查数值、用途和复制表达式。
+用角色名连接设计稿与代码。例子中的数值用于审查。项目 CSS 直接引用公共变量，所有尺寸均为 CSS px。打开[双主题色板](https://kijun.douglasdong.com/bundle/preview/spec.html#/colors)和[令牌目录](https://kijun.douglasdong.com/bundle/preview/spec.html#/tokens)可查数值、用途和复制表达式。
 
 ## 三层令牌与组合值
 
@@ -11,7 +11,7 @@
 | [组件令牌](../tokens/components.tokens.json)中的 `component` | 组件限定的颜色、尺寸和半径 | 例 `--ah-queue-selected-bg`、`--ah-button-radius` |
 | [CSS 组合值](../tokens/recipes.json) | `clamp()`、多层阴影、灰阶头像、搜索表面和选中行定位线 | 与令牌共同输出到 CSS，独立维护两种主题，避免非标准类型混入交换文件 |
 
-源文件采用 [DTCG 2025.10 格式](https://www.designtokens.org/tr/2025.10/format/)的项目子集。使用 `$type`、`$value`、`$description` 和花括号引用。颜色含 sRGB 分量及匹配的十六进制值。尺寸用 px，时间用 ms。每个主题与基础、组件文件合并后才是完整引用图。[浅色交换文件](https://dsh-focus.vercel.app/bundle/dist/light.tokens.json)和[深色交换文件](https://dsh-focus.vercel.app/bundle/dist/dark.tokens.json)可独立解析。
+源文件采用 [DTCG 2025.10 格式](https://www.designtokens.org/tr/2025.10/format/)的项目子集。使用 `$type`、`$value`、`$description` 和花括号引用。颜色含 sRGB 分量及匹配的十六进制值。尺寸用 px，时间用 ms。每个主题与基础、组件文件合并后才是完整引用图。[浅色交换文件](https://kijun.douglasdong.com/bundle/dist/light.tokens.json)和[深色交换文件](https://kijun.douglasdong.com/bundle/dist/dark.tokens.json)可独立解析。
 
 在 `semantic` 与 `component` 命名空间中使用小写短横线。构建时移除层名并加 `--ah-` 前缀，公共名称必须全局唯一。名称描述用途，不能以具体色相、项目、客户或当前主题命名。主题间的角色集合、类型、语义说明必须一致。
 
@@ -73,7 +73,7 @@
 | `--ah-syntax-comment` | #666666 | #A1A1A1 | 注释 |
 | `--ah-syntax-punctuation` | #474747 | #C2C2C2 | 括号、分隔符与运算符 |
 
-在[调色板](https://dsh-focus.vercel.app/bundle/preview/spec.html#/colors)的「代码语法」中并排对照同一示例的两种主题。打开 [Button 示例](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Button) 的「查看代码」核对高亮。手册代码围栏应标注语言，如 `tsx`、`sh` 或 `json`。未标注、未知语言及纯文本使用正文色。固定深色的终端示例使用深色语法令牌。
+在[调色板](https://kijun.douglasdong.com/bundle/preview/spec.html#/colors)的「代码语法」中并排对照同一示例的两种主题。打开 [Button 示例](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Button) 的「查看代码」核对高亮。手册代码围栏应标注语言，如 `tsx`、`sh` 或 `json`。未标注、未知语言及纯文本使用正文色。固定深色的终端示例使用深色语法令牌。
 
 ## 语义状态与差异
 
@@ -87,7 +87,7 @@
 | 配置或代码差异 | `--ah-positive-ink` / `--ah-diff-add`，`--ah-negative-ink` / `--ah-diff-remove` | 同时提供增删符号、字段名或文字。删除一行不等于系统错误 |
 | 常规信息 | `--ah-info-ink` / `--ah-bg-tint` | 更新说明或非阻断提示，避免整页着色 |
 
-浅色与深色下，正文对主表面分别为 17.93∶1 和 16.13∶1，主按钮文字为 17.93∶1 和 16.91∶1，字段轮廓对主表面为 3.59∶1 和 4.78∶1。值来自仓库实色计算。悬停、嵌套、透明混合、图表及禁用态在实际页面复核。完整组合见[对比度数据](https://dsh-focus.vercel.app/bundle/dist/catalog.json)。
+浅色与深色下，正文对主表面分别为 17.93∶1 和 16.13∶1，主按钮文字为 17.93∶1 和 16.91∶1，字段轮廓对主表面为 3.59∶1 和 4.78∶1。值来自仓库实色计算。悬停、嵌套、透明混合、图表及禁用态在实际页面复核。完整组合见[对比度数据](https://kijun.douglasdong.com/bundle/dist/catalog.json)。
 
 ## 字体和排版
 
@@ -114,7 +114,7 @@
 
 - 布局采用 4px 节奏。4–8px 表示图标与标签、标题与元数据的近关系，12–16px 是行内和常规区域留白，20–24px 分隔内容组，32–64px 用于大面板边缘。组件内部允许 2px 细调。7px 按钮间隔、11px 队列行内边距等只从组件令牌读取。
 - 按钮、输入框与搜索框采用 6px 圆角。导航入口、选中行与标准区块用 8px，详情面板和首页检查面板用 12px。短状态可使用胶囊形。大面积内容不使用胶囊轮廓。
-- 通过 [Icon](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/Icon) 使用图标，用 `Icon.names` 查名称。组件采用 Lucide 线性 SVG，常用描边 1.5–1.75，端点圆润。14px 内联，16px 按钮，18px 导航，20px 强调。交互范围与图形尺寸分开。独立按钮需要可读名称，带文字的装饰图形使用 `aria-hidden`。
+- 通过 [Icon](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Icon) 使用图标，用 `Icon.names` 查名称。组件采用 Lucide 线性 SVG，常用描边 1.5–1.75，端点圆润。14px 内联，16px 按钮，18px 导航，20px 强调。交互范围与图形尺寸分开。独立按钮需要可读名称，带文字的装饰图形使用 `aria-hidden`。
 - 品牌标记、项目图标与头像允许独立图形或身份色。头像使用 `avatar-1`、`avatar-2` 或 `avatar-3`，配同名 `-ink` 文字，保留姓名或缩写。不要在普通按钮、表格和通知中使用 Emoji 代替功能图标。
 
 ## 层级与动效
@@ -129,7 +129,7 @@
 
 层级仅在同一堆叠上下文内有可比性。原生模态对话框使用浏览器顶层。必要反馈应渲染在模态内部。小控件用 `--ah-shadow`，检查面板用 `--ah-panel-shadow`，菜单用 `--ah-floating`，模态用 `--ah-popup`。区块内优先用留白和分隔线，不累加多层阴影。
 
-过渡只解释因果。悬停 120ms，选择或菜单 160ms，对话框 200ms，抽屉 240ms。进入用减速，退出用加速，焦环立即显示。减少动态效果时禁用位移动画、自动平滑滚动与循环扫光，用静态状态和文字表达进度。打开[布局标本](https://dsh-focus.vercel.app/bundle/preview/spec.html#/layout)可试播。
+过渡只解释因果。悬停 120ms，选择或菜单 160ms，对话框 200ms，抽屉 240ms。进入用减速，退出用加速，焦环立即显示。减少动态效果时禁用位移动画、自动平滑滚动与循环扫光，用静态状态和文字表达进度。打开[布局标本](https://kijun.douglasdong.com/bundle/preview/spec.html#/layout)可试播。
 
 ## 新增角色的门槛
 

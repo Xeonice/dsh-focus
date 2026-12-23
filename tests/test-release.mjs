@@ -12,7 +12,7 @@ import { verifyRun } from '../scripts/context7-actions.mjs'
 import { localGuideLinks } from '../scripts/guide.mjs'
 
 function temp(t) {
-  const base = mkdtempSync(join(tmpdir(), 'focus-release-test-'))
+  const base = mkdtempSync(join(tmpdir(), 'kijun-release-test-'))
   t.after(() => rmSync(base, { recursive: true, force: true }))
   return base
 }
@@ -35,13 +35,14 @@ test('the source commit and the package reference the same release, including th
   const lock = json('package-lock.json')
   setVersion(current, next, '2026-01-01', base)
   assert.equal(json(join(base, 'package.json')).version, next)
+  for (const page of ['README.md', 'docs/08-adoption-and-governance.md', 'docs/10-agent-implementation.md']) {
+    assert(read(join(base, page)).includes('npm install --save-exact @douglas-agent/kijun@' + next))
+  }
   assert.equal(json(join(base, 'component-manifest.json')).version, next)
   const changed = json(join(base, 'package-lock.json'))
   lock.version = lock.packages[''].version = next
   assert.deepEqual(changed, lock)
-  assert(
-    read(join(base, 'README.md')).includes('/releases/download/v' + next + '/dsh-focus-' + next + '.tgz'),
-  )
+  assert(read(join(base, 'README.md')).includes('/releases/download/v' + next + '/kijun-' + next + '.tgz'))
   assert(read(join(base, 'CHANGELOG.md')).includes('## ' + next + ' · 2026-01-01'))
   for (const path of versionFiles.filter((x) => x.endsWith('.md') && x !== 'CHANGELOG.md')) {
     assert(!read(join(base, path)).includes(current), path)
@@ -67,14 +68,11 @@ test('hosting serves only the checksummed Storybook from this version of the sou
   const bytes = zipSync({
     'index.html': html,
     'iframe.html': html,
-    'focus-release.json': strToU8(JSON.stringify(meta)),
+    'kijun-release.json': strToU8(JSON.stringify(meta)),
   })
-  const release = { ...meta, sha256: { 'dsh-focus-storybook-2.0.3.zip': hash(bytes) } }
+  const release = { ...meta, sha256: { 'kijun-storybook-2.0.3.zip': hash(bytes) } }
   const download = async (url) => {
-    assert.equal(
-      url,
-      'https://github.com/Xeonice/dsh-focus/releases/download/v2.0.3/dsh-focus-storybook-2.0.3.zip',
-    )
+    assert.equal(url, 'https://github.com/Xeonice/kijun/releases/download/v2.0.3/kijun-storybook-2.0.3.zip')
     return new Response(bytes)
   }
   await install(release, root, download)
@@ -88,7 +86,7 @@ test('hosting serves only the checksummed Storybook from this version of the sou
 })
 test('CI retries can use the exact successful docs receipt without cross-repo workflow dispatch access', async () => {
   const commit = 'a'.repeat(40)
-  const marker = 'DSH_FOCUS_RELEASE_2_3_3_123456789abcdef0'
+  const marker = 'KIJUN_RELEASE_2_3_3_123456789abcdef0'
   const run = {
     id: 74,
     head_sha: commit,
@@ -126,7 +124,10 @@ test('release permissions stay outside PR validation and only one step receives 
   assert.match(ci, /npm run verify[\s\S]*npm run test:parity/)
   assert.match(ci, /include-hidden-files: true/)
   assert.deepEqual(
-    ci.split('\n').map((line) => line.trim()).filter((line) => line.startsWith('.release/')),
+    ci
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith('.release/')),
     ['.release/*.zip', '.release/*.tgz', '.release/SHA256SUMS.txt'],
   )
   assert.match(publish, /github\.repository_id == '1508926881'.*github\.ref == 'refs\/heads\/main'/)
@@ -142,14 +143,17 @@ test('release permissions stay outside PR validation and only one step receives 
 test('public Markdown links stay inside the matching local guide, including nested chapters', () => {
   const page = 'preview/spec.html#/components/Button'
   const index = 'dist/agent-index.json'
-  const url = 'https://dsh-focus.vercel.app/bundle/'
+  const url = 'https://kijun.douglasdong.com/bundle/'
   const links = '[Button](' + url + page + ') [Index](' + url + index + ')'
-  for (const [file, prefix] of [['README.md', ''], ['docs/04-core-components.md', '../']]) {
+  for (const [file, prefix] of [
+    ['README.md', ''],
+    ['docs/04-core-components.md', '../'],
+  ]) {
     assert.equal(
       localGuideLinks(file, links),
       '[Button](' + prefix + page + ') [Index](' + prefix + index + ')',
     )
   }
-  const external = '[Source](https://github.com/Xeonice/dsh-focus) [Site](https://dsh-focus.vercel.app/)'
+  const external = '[Source](https://github.com/Xeonice/kijun) [Site](https://kijun.douglasdong.com/)'
   assert.equal(localGuideLinks('docs/case.md', external), external)
 })

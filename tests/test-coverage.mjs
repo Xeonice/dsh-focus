@@ -9,7 +9,7 @@ const index = await loadIndex()
 const show = (name) => lookupDesign(index, 'show', name)
 const coverageDoc = readFileSync('docs/11-component-coverage.md', 'utf8')
 // Pin the reviewed list independently of the generator. Updating it requires reviewing
-// https://ant.design/components/overview-cn/ and the corresponding Focus implementation.
+// https://ant.design/components/overview-cn/ and the corresponding Kijun implementation.
 const inventory = {
   通用: 'Button FloatButton Icon Typography',
   布局: 'Divider Flex Grid Layout Masonry Space Splitter',
@@ -22,7 +22,7 @@ const inventory = {
   其他: 'Affix App BorderBeam ConfigProvider Util',
 }
 
-test('Ant Design 6.7.4 的七组用途与 Focus 清单、Agent 索引、手册一致', () => {
+test('Ant Design 6.7.4 的七组用途与 Kijun 清单、Agent 索引、手册一致', () => {
   const { coverage } = manifest
   assert.deepEqual(index.db.coverage, coverage)
   assert.equal(coverage.edition, '6.7.4')
@@ -46,32 +46,32 @@ test('Ant Design 6.7.4 的七组用途与 Focus 清单、Agent 索引、手册�
     assert.ok(previews.includes("case '" + item.name + "'"), item.name + ' 需要组件预览')
   }
   const mappings = coverage.rows.filter((row) => row.status !== 'types')
-  assert.equal(new Set(mappings.map((row) => row.focus)).size, mappings.length)
-  for (const { ant, focus } of mappings) {
+  assert.equal(new Set(mappings.map((row) => row.kijun)).size, mappings.length)
+  for (const { ant, kijun } of mappings) {
     const item = show(ant)
     assert.equal(item.kind, 'react', ant)
-    assert.equal(item.name, focus, ant)
-    assert.ok(Object.hasOwn(library, focus), focus)
-    assert.equal(item.publicImport, `import { ${focus} } from '@dsh/focus'`)
-    assert.ok(item.stories.length && item.example && item.docsHref, focus)
-    assert.ok(coverageDoc.includes(`#/components/${focus})`), focus)
+    assert.equal(item.name, kijun, ant)
+    assert.ok(Object.hasOwn(library, kijun), kijun)
+    assert.equal(item.publicImport, `import { ${kijun} } from '@douglas-agent/kijun'`)
+    assert.ok(item.stories.length && item.example && item.docsHref, kijun)
+    assert.ok(coverageDoc.includes(`#/components/${kijun})`), kijun)
     assert.ok(
-      lookupDesign(index, 'find', ant).matches.some((r) => r.name === focus),
+      lookupDesign(index, 'find', ant).matches.some((r) => r.name === kijun),
       ant,
     )
     for (const { id } of item.stories) {
-      assert.match(show(id).selected.storyExample, /from ['"]@dsh\/focus['"]/, id)
+      assert.match(show(id).selected.storyExample, /from ['"]@douglas-agent\/kijun['"]/, id)
     }
   }
   const extras = index.db.items.filter(
-    (c) => c.kind === 'react' && !mappings.some((row) => row.focus === c.name),
+    (c) => c.kind === 'react' && !mappings.some((row) => row.kijun === c.name),
   )
   assert.deepEqual(extras.map((c) => c.name).sort(), [
     'ChartCursor',
     'CodeDiff',
     'CommandSearch',
-    'DshMark',
     'IconButton',
+    'KijunMark',
     'Link',
     'Queue',
     'ResizeHandle',
@@ -86,7 +86,7 @@ test('类型工具只生成类型导入，六个高级组合只给出示例和�
   for (const query of ['Util', 'GetProps', 'GetProp', 'GetRef']) {
     const info = show(query)
     assert.equal(info.typeOnly, true)
-    assert.equal(info.typeImport, "import type { GetProps, GetProp, GetRef } from '@dsh/focus'")
+    assert.equal(info.typeImport, "import type { GetProps, GetProp, GetRef } from '@douglas-agent/kijun'")
     assert.ok(info.entry.href.includes('/docs/'))
     assert.equal(Object.hasOwn(library, query), false)
     assert.ok(lookupDesign(index, 'find', query).matches.some((r) => r.kind === 'types'))
@@ -105,7 +105,7 @@ test('类型工具只生成类型导入，六个高级组合只给出示例和�
     assert.equal(Object.hasOwn(library, info.name), false)
     assert.match(info.stories[0].id, /^compose--/)
     assert.match(info.docsId, /^recipe-/)
-    assert.match(info.example, /from '@dsh\/focus'/)
+    assert.match(info.example, /from '@douglas-agent\/kijun'/)
     assert.equal(show(info.stories[0].id).selected.storyExample, info.example)
     assert.equal(show(info.docsId).name, info.name)
     assert.ok(info.composeWith.length > 1)

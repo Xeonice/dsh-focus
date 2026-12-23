@@ -7,7 +7,7 @@ import { ranges } from '../fixtures'
 
 /** 用紧邻的少量互斥选项切换周期或展示粒度。 */
 const meta = {
-  id: 'focus-segmentedcontrol',
+  id: 'kijun-segmentedcontrol',
   title: '数据展示/SegmentedControl 分段选择',
   component: SegmentedControl,
   tags: ['autodocs'],

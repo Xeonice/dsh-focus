@@ -1,4 +1,4 @@
-import { Icon, Queue, SplitView, Status, Descriptions, Link } from '@dsh/focus'
+import { Icon, Queue, SplitView, Status, Descriptions, Link } from '@douglas-agent/kijun'
 import { useRef, useLayoutEffect } from 'react'
 import { agents, elapsed, fmt, taskLabel } from '../data'
 import { ProjectMark } from '../ui'

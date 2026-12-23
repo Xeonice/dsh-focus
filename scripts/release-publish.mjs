@@ -59,24 +59,19 @@ function notes(version, source, doc, marker, index) {
     .find((part) => part.startsWith(version + ' · '))
   assert(lines, 'Missing version notes')
   return [
-    '## dsh Focus ' + version,
+    '## Kijun ' + version,
     lines.split('\n').slice(1).join('\n').trim(),
     '',
     '### 安装到 React 19 项目',
     '```sh',
-    'npm install https://github.com/' +
-      sourceRepo +
-      '/releases/download/v' +
-      version +
-      '/dsh-focus-' +
-      version +
-      '.tgz',
+    'npm install --save-exact @douglas-agent/kijun@' + version,
+    'npx --no-install kijun init src',
     '```',
-    '在应用入口引入 `@dsh/focus/focus.css`。完整示例见 `focus-react-starter`，项目 Skill 见 `dsh-focus-skill`。',
+    '在应用入口引入 `@douglas-agent/kijun/kijun.css`。完整示例见 `kijun-react-starter`，项目 Skill 见 `kijun-skill`。',
     '',
     '[Storybook](' +
       site +
-      ') · [Context7](https://context7.com/xeonice/dsh-focus-docs) · [文档版本](https://github.com/' +
+      ') · [Context7](https://context7.com/xeonice/kijun-docs) · [文档版本](https://github.com/' +
       repo +
       '/tree/' +
       doc +
@@ -84,7 +79,7 @@ function notes(version, source, doc, marker, index) {
       index +
       ')',
     '',
-    '`dsh-focus-offline` 解压后可直接打开 `spec.html`。`dsh-focus-storybook` 为同版静态站点，通过 HTTP 提供文件。下载后可用 `shasum -a 256 -c SHA256SUMS.txt` 核对全部六个文件。',
+    '`kijun-offline` 解压后可直接打开 `spec.html`。`kijun-storybook` 为同版静态站点，通过 HTTP 提供文件。下载后可用 `shasum -a 256 -c SHA256SUMS.txt` 核对全部六个文件。',
     '',
     '源提交 `' + source + '` · 版本指纹 `' + marker + '`',
   ].join('\n')
@@ -97,7 +92,7 @@ function publishSource() {
   const docs = process.env.DOCS_COMMIT
   const index = process.env.INDEX_RUN
   assert.match(docs, /^[0-9a-f]{40}$/)
-  assert.match(index, /^https:\/\/github\.com\/Xeonice\/dsh-focus-docs\/actions\/runs\/\d+$/)
+  assert.match(index, /^https:\/\/github\.com\/Xeonice\/kijun-docs\/actions\/runs\/\d+$/)
   assert.equal(git('rev-parse', 'HEAD'), source)
   currentBranch()
   const { marker, digests } = verifyAssets(version)
@@ -118,7 +113,7 @@ function publishSource() {
       '--target',
       source,
       '--title',
-      'dsh Focus ' + tag,
+      'Kijun ' + tag,
       '--notes',
       note,
       ...paths,
@@ -136,7 +131,7 @@ function publishSource() {
     'user.email=41898282+github-actions[bot]@users.noreply.github.com',
     'commit',
     '-m',
-    'Release dsh Focus ' + tag,
+    'Release Kijun ' + tag,
   )
   const sha = git('rev-parse', 'HEAD')
   git('tag', tag, sha)
@@ -181,7 +176,7 @@ function confirmPublished() {
     appendFileSync(
       process.env.GITHUB_STEP_SUMMARY,
       [
-        '### dsh Focus ' + tag,
+        '### Kijun ' + tag,
         '',
         '[Release](' +
           published.html_url +

@@ -49,7 +49,7 @@ const older = (a, b) => {
 export async function workflow(
   [cmd, key, arg, test],
   {
-    dir = '.focus-feedback',
+    dir = '.kijun-feedback',
     runChecks = () => execFileSync('npm', ['run', 'verify'], { stdio: 'inherit' }),
     release = async () => (await import('./context7-sync.mjs')).plan(),
     confirm = async (marker) =>

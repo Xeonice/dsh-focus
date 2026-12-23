@@ -1,4 +1,4 @@
-import type { StatusTone } from '@dsh/focus'
+import type { StatusTone } from '@douglas-agent/kijun'
 export const toneOf = (state: string) =>
   ['failed', '失败', '超出预算', 'budget_exceeded', '拒绝', '已拒绝'].includes(state)
     ? 'bad'

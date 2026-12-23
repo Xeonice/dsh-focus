@@ -1,4 +1,4 @@
-import { Icon, Button, Dialog, CommandSearch, Link, Message, Switch } from '@dsh/focus'
+import { Icon, Button, Dialog, CommandSearch, Link, Message, Switch } from '@douglas-agent/kijun'
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { IconButton } from '../ui'
 import { type Scope } from '../data'
@@ -24,7 +24,7 @@ import { Tasks, TaskDetail, NewTask, Agents, Sandboxes, Usage } from './Workbenc
 import { ReviewDesk } from './Reviews'
 import { Routes, RouteDetail, Edit, Audit, EventDetail } from './Admin'
 import { clearDrafts } from './drafts'
-const storage = 'dsh.focus.'
+const storage = 'kijun.'
 const key = storage + 'ledger.4'
 function read(key: string) {
   try {
@@ -49,7 +49,7 @@ function loadStore(): DB {
   return initial(Number(document.documentElement.dataset.anchor) || Date.now())
 }
 const readRoute = () => parse(location.hash)
-const dshNav = ['home', 'tasks', 'approvals', 'agents', 'sandboxes', 'usage'] as const
+const workspaceNav = ['home', 'tasks', 'approvals', 'agents', 'sandboxes', 'usage'] as const
 const adminNav = ['admin', 'routes', 'changes', 'audit'] as const
 export const parent: Partial<Record<Page, Page>> = {
   new: 'tasks',
@@ -249,7 +249,7 @@ export function App({ snapshot }: { snapshot?: Snapshot } = {}) {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
   useLayoutEffect(() => {
-    if (!snapshot) document.title = 'dsh · ' + names[page]
+    if (!snapshot) document.title = 'Kijun · ' + names[page]
     const next = [page, id, scope].join(':')
     const changed = previousView.current !== null && previousView.current !== next
     previousView.current = next
@@ -522,7 +522,7 @@ function Find({ onClose }: { onClose: () => void }) {
   const searchInput = useRef<HTMLInputElement>(null)
   type Target = { label: string; detail: string; page: Page; id?: string }
   const targets: Target[] = [
-    ...(adminPage(page) ? [...adminNav, ...dshNav] : [...dshNav, ...adminNav]).map((page) => ({
+    ...(adminPage(page) ? [...adminNav, ...workspaceNav] : [...workspaceNav, ...adminNav]).map((page) => ({
       label: names[page],
       detail: '导航',
       page,

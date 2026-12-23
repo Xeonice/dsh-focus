@@ -7,7 +7,7 @@ import { Button, Notice } from '../../src/system'
 
 /** 在首次读取期间，按即将出现的内容形状预留空间。 */
 const meta = {
-  id: 'focus-skeleton',
+  id: 'kijun-skeleton',
   title: '反馈/Skeleton 加载占位',
   component: Skeleton,
   tags: ['autodocs'],

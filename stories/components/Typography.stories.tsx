@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 用文档层级、字重与行高区分标题、正文和辅助信息。 */
 const meta = {
-  id: 'focus-typography',
+  id: 'kijun-typography',
   title: '通用/Typography 排版',
   component: Typography,
   tags: ['autodocs'],

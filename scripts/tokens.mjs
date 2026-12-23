@@ -187,7 +187,7 @@ export async function generate() {
     read('recipes'),
   ])
   const catalog = []
-  let css = '/* dsh Focus · Generated from tokens/. Edit the sources, then run npm run tokens. */\n'
+  let css = '/* Kijun · Generated from tokens/. Edit the sources, then run npm run tokens. */\n'
   const checks = pairs.map(([fg, bg, min]) => ({ fg: '--ah-' + fg, bg: '--ah-' + bg, min }))
   for (const mode of modes) {
     const theme = await read(mode + '.tokens')

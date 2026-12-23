@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseSync, Visitor } from 'oxc-parser'
-import index from '@dsh/focus/agent-index' with { type: 'json' }
-import catalog from '@dsh/focus/catalog' with { type: 'json' }
+import index from '@douglas-agent/kijun/agent-index' with { type: 'json' }
+import catalog from '@douglas-agent/kijun/catalog' with { type: 'json' }
 import { syntaxParts } from '../src/guide/syntax.ts'
 import { contrast } from '../scripts/tokens.mjs'
 
 test('TSX preserves the copied source, covers JSX and expressions, and ignores markup in strings', () => {
   const example = [
     '// 审批示例',
-    "import { Button } from '@dsh/focus'",
+    "import { Button } from '@douglas-agent/kijun'",
     'export const Action = () => (',
     '\t<Button variant="quiet" disabled={false}>',
     "    {'</code><em>审查 & 复制</em>'}",
@@ -84,8 +84,8 @@ test('published code preserves every JSX tag and attribute, including nested ren
 
 test('handbook languages and source files highlight locally without changing their text', () => {
   for (const [language, code, tone] of [
-    ['sh', 'npm install ./vendor/dsh-focus.tgz', 'symbol'],
-    ['json', '{"name": "dsh", "size": 32}', 'attribute'],
+    ['sh', 'npm install ./vendor/kijun.tgz', 'symbol'],
+    ['json', '{"name": "Kijun", "size": 32}', 'attribute'],
     ['ts', 'export type Props = { label: string }', 'keyword'],
     ['css', '.row { padding: var(--ah-space-8) }', 'attribute'],
     ['MD', '# 设计规范\n\n代码示例', 'symbol'],

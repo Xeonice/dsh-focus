@@ -26,9 +26,9 @@
   white-space: normal;
   line-height: 1.6;
 }
-.sb-bar:has(.dsh-tools[data-view='docs']) {
+.sb-bar:has(.kijun-sb-tools[data-view='docs']) {
   min-height: var(--ah-shell-h, 56px);
 }
-.sb-bar:has(.dsh-tools[data-view='docs']) [role='toolbar'] {
+.sb-bar:has(.kijun-sb-tools[data-view='docs']) [role='toolbar'] {
   height: var(--ah-shell-h, 56px);
 }

@@ -4,7 +4,7 @@ import { guidance } from '../guidance'
 
 /** 为一组相邻操作或标签提供固定间距。 */
 const meta = {
-  id: 'focus-space',
+  id: 'kijun-space',
   title: '布局/Space 间距',
   component: Space,
   tags: ['autodocs'],

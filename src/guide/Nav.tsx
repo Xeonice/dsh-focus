@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
-import { Collapse, Menu } from '@dsh/focus'
+import { Collapse, Menu } from '@douglas-agent/kijun'
 import { references, type Reference } from './reference'
 import { records, toEntry } from './library/model'
 import { useCurrentNavigation } from './useCurrentNavigation'

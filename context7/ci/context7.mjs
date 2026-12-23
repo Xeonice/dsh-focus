@@ -7,10 +7,10 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
 
-export const repo = 'Xeonice/dsh-focus-docs'
+export const repo = 'Xeonice/kijun-docs'
 export const library = '/' + repo.toLowerCase()
 export const allowed =
-  /^(?:context7\.json|README\.md|reference\/(?:[A-Z]\w*|release|foundations|workflows)\.md|skills\/dsh-focus\/(?:SKILL\.md|agents\/openai\.yaml)|\.github\/(?:context7\.mjs|workflows\/context7\.yml))$/
+  /^(?:context7\.json|README\.md|reference\/(?:[A-Z]\w*|release|foundations|workflows)\.md|skills\/kijun-design\/(?:SKILL\.md|agents\/openai\.yaml)|\.github\/(?:context7\.mjs|workflows\/context7\.yml))$/
 
 export function fingerprint(version, files) {
   const entries = Object.entries(files)
@@ -19,16 +19,16 @@ export function fingerprint(version, files) {
     )
     .sort(([a], [b]) => (a < b ? -1 : 1))
   const digest = createHash('sha256').update(JSON.stringify(entries)).digest('hex')
-  return 'DSH_FOCUS_RELEASE_' + version.replaceAll('.', '_') + '_' + digest.slice(0, 16)
+  return 'KIJUN_RELEASE_' + version.replaceAll('.', '_') + '_' + digest.slice(0, 16)
 }
 
 export function verifyFiles(files) {
   if (Object.keys(files).some((name) => !allowed.test(name))) throw Error('Unexpected public file')
-  const version = files['README.md']?.match(/^# dsh Focus · (\d+\.\d+\.\d+)\n/)?.[1]
+  const version = files['README.md']?.match(/^# Kijun · (\d+\.\d+\.\d+)\n/)?.[1]
   if (!version || JSON.stringify(JSON.parse(files['context7.json']).folders) !== '["reference"]')
     throw Error('Invalid version or index scope')
   const marker = fingerprint(version, files)
-  const tokens = files['reference/release.md']?.match(/\bDSH_FOCUS_RELEASE_\w+\b/g)
+  const tokens = files['reference/release.md']?.match(/\bKIJUN_RELEASE_\w+\b/g)
   if (tokens?.length !== 1 || tokens[0] !== marker) throw Error('Release fingerprint mismatch')
   return { version, marker }
 }
@@ -44,7 +44,7 @@ const add = 'https://context7.com/add-library'
 const search = new URL('v2/context', api)
 search.search = new URLSearchParams({
   libraryId: library,
-  query: 'dsh Focus release fingerprint dshFocusReleaseFingerprint',
+  query: 'Kijun release fingerprint kijunReleaseFingerprint',
   type: 'json',
   fast: 'true',
 })
@@ -81,7 +81,7 @@ export async function refreshIndex(
       data.codeSnippets?.some((s) =>
         s.codeList?.some(
           (item) =>
-            typeof item.code === 'string' && item.code.match(/\bDSH_FOCUS_RELEASE_\w+\b/g)?.includes(marker),
+            typeof item.code === 'string' && item.code.match(/\bKIJUN_RELEASE_\w+\b/g)?.includes(marker),
         ),
       ),
     )
@@ -145,7 +145,7 @@ function verifyCheckout() {
 async function run() {
   if (process.argv[2] === 'verify') return verifyCheckout()
   const marker = process.env.EXPECTED_MARKER
-  if (process.argv[2] !== 'sync' || !/^DSH_FOCUS_RELEASE_\d+_\d+_\d+_[a-f0-9]{16}$/.test(marker))
+  if (process.argv[2] !== 'sync' || !/^KIJUN_RELEASE_\d+_\d+_\d+_[a-f0-9]{16}$/.test(marker))
     throw Error('Missing verified fingerprint')
   const result = await refreshIndex(marker, { key: process.env.CONTEXT7_API_KEY })
   console.log(result)

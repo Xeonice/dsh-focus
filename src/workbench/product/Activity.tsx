@@ -1,4 +1,4 @@
-import { Icon } from '@dsh/focus'
+import { Icon } from '@douglas-agent/kijun'
 import { ranges } from '../data'
 import { Picker } from '../ui'
 

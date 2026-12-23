@@ -1,14 +1,14 @@
-import { Icon, Avatar } from '@dsh/focus'
+import { Icon, Avatar } from '@douglas-agent/kijun'
 import { useState, useLayoutEffect } from 'react'
 import { type Page } from '../data'
-import { FocusHome, type QueueState } from '../Focus'
+import { KijunHome, type QueueState } from '../Kijun'
 import { Shell, type ShellProps } from '../Shell'
 import { Picker } from '../ui'
 import { parent } from '../product/App'
 import { adminPage, Notice, useWorkspace } from '../product/common'
 import { people, type Actor } from '../product/domain'
 import { homeProps } from './model'
-import { FocusPane } from './details'
+import { KijunPane } from './details'
 
 function Account() {
   const { db, switchActor, settings } = useWorkspace()
@@ -105,7 +105,7 @@ export function Product({
       {isHome ? (
         <>
           {!write && <Notice>正在使用观察者身份。可通过账户菜单切换身份。</Notice>}
-          <FocusHome
+          <KijunHome
             key={viewKey}
             {...homeProps(kit, create)}
             view={views[viewKey]}
@@ -116,7 +116,7 @@ export function Product({
         </>
       ) : (
         <div className={'ws-body app-shell' + (pane ? ' ws-split' : '')} data-scene={page}>
-          {pane && <FocusPane key={kit.db.actor + scope} />}
+          {pane && <KijunPane key={kit.db.actor + scope} />}
           <div className="ws-page">{content}</div>
         </div>
       )}

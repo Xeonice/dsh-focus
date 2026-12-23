@@ -36,7 +36,7 @@ const tools = [
 
 serveStdio(() => {
   const server = new McpServer(
-    { name: 'dsh-focus', version: index.db.version },
+    { name: 'kijun', version: index.db.version },
     {
       capabilities: { tools: {} },
       instructions: '先检索需求，再查所选组件与 Story ID。只导入 kind=react。业务权限由消费项目负责。',

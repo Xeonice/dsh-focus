@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 在一个完整流程结束时说明最终结论和下一步。 */
 const meta = {
-  id: 'focus-result',
+  id: 'kijun-result',
   title: '反馈/Result 结果',
   component: Result,
   tags: ['autodocs'],

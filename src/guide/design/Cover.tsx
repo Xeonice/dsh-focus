@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { DshMark } from '@dsh/focus'
+import { KijunMark } from '@douglas-agent/kijun'
 
 const paper = 'var(--ah-bg-surface)'
 const ink = 'var(--ah-action-primary-bg)'
@@ -59,7 +59,7 @@ export function Cover() {
       className="fd-hero"
       viewBox="0 0 880 286"
       role="img"
-      aria-label="dsh 设计系统插画。中心的 dsh 标记与排版、颜色、布局和数据图形相连。"
+      aria-label="Kijun 设计系统插画。中心的 Kijun 标记与排版、颜色、布局和数据图形相连。"
     >
       <defs>
         <pattern id={id + 'grid'} x="8" y="6" width="72" height="41.57" patternUnits="userSpaceOnUse">
@@ -132,8 +132,8 @@ export function Cover() {
       </Tile>
       <Tile x={440} y={100} size={172} depth={11} dark>
         <rect x="-85" y="-85" width="170" height="170" rx="20" fill={paint('ink')} />
-        <g transform="rotate(-45) scale(.88 1.14) translate(-45 -39) scale(3)">
-          <DshMark fill="var(--ah-action-primary-text)" />
+        <g transform="rotate(-45) scale(.8165 1.4142) translate(-42 -36.4) scale(2.8)">
+          <KijunMark fill="var(--ah-action-primary-text)" />
         </g>
       </Tile>
       <Tile x={159} y={87} size={102}>

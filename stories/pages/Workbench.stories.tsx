@@ -4,7 +4,7 @@ import { controls, renderPage, type PageArgs } from './Workspace'
 
 const meta = {
   tags: ['!manifest'],
-  id: 'dsh',
+  id: 'kijun',
   title: '页面/工作台',
   render: (args) => renderPage(args),
   args: { actor: 'Douglas', path: 'home', dismissOnBackdrop: true },

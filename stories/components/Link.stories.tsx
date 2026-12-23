@@ -6,8 +6,8 @@ import { useState } from 'react'
 
 /** 打开另一个页面、文档或可分享的业务对象。 */
 const meta = {
-  id: 'focus-link',
-  title: 'Focus 专用/Link 链接',
+  id: 'kijun-link',
+  title: 'Kijun 专用/Link 链接',
   component: Link,
   tags: ['autodocs'],
   parameters: guidance('Link'),

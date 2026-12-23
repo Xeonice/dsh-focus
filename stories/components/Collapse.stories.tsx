@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 按需展开日志、补充条件或目录组。 */
 const meta = {
-  id: 'focus-collapse',
+  id: 'kijun-collapse',
   title: '数据展示/Collapse 折叠面板',
   component: Collapse,
   tags: ['autodocs'],

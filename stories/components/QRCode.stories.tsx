@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 在本地将短文本编码为可扫描的二维码。 */
 const meta = {
-  id: 'focus-qrcode',
+  id: 'kijun-qrcode',
   title: '数据展示/QRCode 二维码',
   component: QRCode,
   tags: ['autodocs'],

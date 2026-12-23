@@ -1,6 +1,6 @@
 import { addons } from 'storybook/manager-api'
 import { create } from 'storybook/theming'
-import palette from '@dsh/focus/catalog'
+import palette from '@douglas-agent/kijun/catalog'
 
 const base = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 const value = (name: string) => palette.tokens.find((token) => token.name === '--ah-' + name)![base]
@@ -11,7 +11,7 @@ addons.setConfig({
   },
   theme: create({
     base,
-    brandTitle: 'dsh · 项目示例',
+    brandTitle: 'Kijun · 项目示例',
     brandUrl: '?path=/story/workspace-inbox--default',
     brandTarget: '_self',
     colorPrimary: value('button-bg'),

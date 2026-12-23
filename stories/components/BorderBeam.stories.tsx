@@ -4,7 +4,7 @@ import { guidance } from '../guidance'
 
 /** 以一次短暂的中性描边提示刚出现的内容。 */
 const meta = {
-  id: 'focus-borderbeam',
+  id: 'kijun-borderbeam',
   title: '其他/BorderBeam 边框流光',
   component: BorderBeam,
   tags: ['autodocs'],

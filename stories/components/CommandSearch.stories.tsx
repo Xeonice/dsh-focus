@@ -6,8 +6,8 @@ import { useState, useLayoutEffect } from 'react'
 
 /** 在当前身份可见的页面、命令或记录中搜索并跳转。 */
 const meta = {
-  id: 'focus-commandsearch',
-  title: 'Focus 专用/CommandSearch 命令搜索',
+  id: 'kijun-commandsearch',
+  title: 'Kijun 专用/CommandSearch 命令搜索',
   component: CommandSearch,
   tags: ['autodocs'],
   parameters: guidance('CommandSearch'),

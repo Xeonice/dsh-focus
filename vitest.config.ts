@@ -7,16 +7,16 @@ import { existsSync } from 'node:fs'
 
 const installedChrome =
   process.platform === 'darwin' && existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
-const channel = process.env.FOCUS_BROWSER_CHANNEL ?? (installedChrome ? 'chrome' : undefined)
+const channel = process.env.KIJUN_BROWSER_CHANNEL ?? (installedChrome ? 'chrome' : undefined)
 
 export default defineConfig({
   test: {
     projects: ['light', 'dark'].map((theme) => ({
-      resolve: { alias: [{ find: /^@dsh\/focus$/, replacement: resolve('src/system/index.tsx') }] },
+      resolve: { alias: [{ find: /^@douglas-agent\/kijun$/, replacement: resolve('src/system/index.tsx') }] },
       optimizeDeps: { include: ['marked', 'lucide-react'] },
       plugins: [react(), storybookTest({ configDir: '.storybook', initialGlobals: { theme } })],
       test: {
-        name: 'focus-' + theme,
+        name: 'kijun-' + theme,
         browser: {
           enabled: true,
           headless: true,

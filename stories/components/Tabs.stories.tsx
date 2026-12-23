@@ -7,7 +7,7 @@ import { evidence, sampleStack } from '../fixtures'
 
 /** 同一对象的互斥内容视图，如变更、日志和产物。 */
 const meta = {
-  id: 'focus-tabs',
+  id: 'kijun-tabs',
   title: '导航/Tabs 页签',
   component: Tabs,
   tags: ['autodocs'],

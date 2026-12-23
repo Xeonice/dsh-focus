@@ -27,7 +27,7 @@ test('the offline design articles, Storybook URLs and machine-readable guidance 
   const byPath = lookupDesign(index, 'show', guide.name)
   assert.deepEqual(byPath, byId)
   assert.equal(byPath.design.offline, 'preview/spec.html#/design/approvals')
-  assert.equal(byPath.design.destinations['pages/approvals'], '?path=/story/dsh--approvals')
+  assert.equal(byPath.design.destinations['pages/approvals'], '?path=/story/kijun--approvals')
   assert.match(byPath.design.sections.find((s) => s.id === 'authorize').body, /待执行/)
   assert.equal(byPath.publicImport, undefined)
   assert.throws(() => lookupDesign(index, 'show', 'design/unknown'), /找不到/)
@@ -51,15 +51,15 @@ test('every component has a reference page and real, portable examples with type
       assert.equal(e.docsHref, docs.href)
       assert.equal(e.selected.storyExample, exampleCode(examples[id]), id)
       assert.match(e.selected.storyExample, /export default function Example\(/)
-      assert.doesNotMatch(e.selected.storyExample, /\bfn\(\)|focus-sample-|\.\.\/src|from ['"]storybook\//)
-      assert.ok(e.selected.storyExample.includes("from '@dsh/focus'"))
+      assert.doesNotMatch(e.selected.storyExample, /\bfn\(\)|kijun-sample-|\.\.\/src|from ['"]storybook\//)
+      assert.ok(e.selected.storyExample.includes("from '@douglas-agent/kijun'"))
     }
   }
   assert.equal(publicItems.flatMap((c) => c.storyIds).length, Object.keys(examples).length)
 })
 
 test('changed arguments stay literal text in snippets, including TSX metacharacters', async () => {
-  const example = examples['focus-button--default']
+  const example = examples['kijun-button--default']
   const changed = exampleCode(example, {
     children: '  <span>{test}</span> & "输入"\n ',
     variant: 'danger',
@@ -76,7 +76,7 @@ test('changed arguments stay literal text in snippets, including TSX metacharact
 })
 
 test('stdio client reads the same version, references, token values and boundaries as the CLI', async () => {
-  const client = new Client({ name: 'focus-contract-test', version: '1' })
+  const client = new Client({ name: 'kijun-contract-test', version: '1' })
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [resolve('dist/mcp.mjs')],
@@ -101,9 +101,9 @@ test('stdio client reads the same version, references, token values and boundari
       ['get_reference', 'show', 'ProTable'],
       ['get_reference', 'show', 'compose--query-table'],
       ['get_reference', 'show', 'GetProps'],
-      ['get_reference', 'show', 'focus-slider--default'],
-      ['get_reference', 'show', 'focus-queue--keyboard'],
-      ['get_reference', 'show', 'focus-button--default'],
+      ['get_reference', 'show', 'kijun-slider--default'],
+      ['get_reference', 'show', 'kijun-queue--keyboard'],
+      ['get_reference', 'show', 'kijun-button--default'],
       ['get_reference', 'show', 'PermissionMatrix'],
       ['get_reference', 'show', 'design/approvals'],
       ['find_design', 'find', '图形化'],

@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 按相同大小分批浏览记录，明确当前位置。 */
 const meta = {
-  id: 'focus-pagination',
+  id: 'kijun-pagination',
   title: '导航/Pagination 分页',
   component: Pagination,
   tags: ['autodocs'],

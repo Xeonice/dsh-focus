@@ -7,7 +7,7 @@ import { guidance } from '../guidance'
 
 /** 从一组已知选项中选择一个值，节约纵向空间。 */
 const meta = {
-  id: 'focus-selectfield',
+  id: 'kijun-selectfield',
   title: '数据录入/SelectField 单选下拉框',
   component: SelectField,
   tags: ['autodocs'],

@@ -2,7 +2,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 <Meta title="交付/使用 Storybook" />
 
-# dsh · Focus
+# Kijun
 
 工作台和后台共用一套 React 组件与设计语言。从[快速开始](?path=/docs/快速开始--使用规范)进入[组件总览](?path=/docs/组件索引--使用规范)。在组件的 Docs 页尝试属性、复制当前示例，进入 Default 或对应变体独立调试。业务流程见[项目示例](?path=/docs/项目示例--使用规范)。
 
@@ -12,10 +12,10 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 | 想核对的内容 | 打开故事 | 检查方法 |
 | --- | --- | --- |
-| 工作台 | [任务队列](?path=/story/dsh--home) | 选择任务，核对右侧对象、审批请求与下一步 |
+| 工作台 | [任务队列](?path=/story/kijun--home) | 选择任务，核对右侧对象、审批请求与下一步 |
 | 管理后台 | [模型路由](?path=/story/admin--admin) | 检查自动分流、延迟告警、申请中的权重与当前生效值 |
 | 浅深两套外观 | [色彩与主题](?path=/story/foundation--colors) | 对照真实界面与实色计算，切换工具栏里的主题 |
-| 组件质量 | [按钮](?path=/story/focus-button--default) · [队列](?path=/story/focus-queue--keyboard) | 在 Controls 改参数，查看键盘操作与无障碍结果 |
+| 组件质量 | [按钮](?path=/story/kijun-button--default) · [队列](?path=/story/kijun-queue--keyboard) | 在 Controls 改参数，查看键盘操作与无障碍结果 |
 | 权限与风险 | [观察者](?path=/story/flow--read-only) · [生产确认](?path=/story/flow--approval-review) | 试用无权身份和错误目标，核对阻断原因 |
 | 提交证据 | [验收清单](?path=/story/review--review) | 复制勾选记录，附上 Story ID、截图和未验证的项目 |
 
@@ -30,12 +30,12 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ```sh
 npm run design -- find 队列
 npm run design -- show Queue
-npm run --silent design -- show focus-queue--keyboard --json
+npm run --silent design -- show kijun-queue--keyboard --json
 npm run design -- token queue-selected
 npm run test:stories -- stories/components/Queue.stories.tsx
 ```
 
-公开组件从 `@dsh/focus` 导入，业务模式通过组合实现。项目在本仓库之外时，使用随包提供的 `dsh-focus` 命令和[接入模板](./bundle/examples/AGENTS.md)。
+公开组件从 `@douglas-agent/kijun` 导入，业务模式通过组合实现。项目在本仓库之外时，使用随包提供的 `kijun` 命令和[接入模板](./bundle/examples/AGENTS.md)。
 
 ## 离线审阅
 

@@ -14,7 +14,7 @@ async function run() {
   assert.equal(git('status', '--porcelain'), '', '请先核对并提交改动。发布命令不会自动提交工作区文件')
   assert.match(
     git('remote', 'get-url', '--push', 'origin'),
-    /^(?:https:\/\/github\.com\/|git@github\.com:)Xeonice\/dsh-focus(?:\.git)?$/i,
+    /^(?:https:\/\/github\.com\/|git@github\.com:)Xeonice\/kijun(?:\.git)?$/i,
   )
   const sha = git('rev-parse', 'HEAD')
   git('fetch', 'origin', 'main', '--tags')

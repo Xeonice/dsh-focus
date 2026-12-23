@@ -60,6 +60,6 @@ export function guidance(name: string) {
       },
     },
     controls: { exclude: structuredKeys(name).controls },
-    focus: { name },
+    kijun: { name },
   }
 }

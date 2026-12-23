@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, waitFor } from 'storybook/test'
-import { Button, SelectField } from '@dsh/focus'
+import { Button, SelectField } from '@douglas-agent/kijun'
 import { TaskInbox, type InboxRow } from '../examples/TaskInbox'
 
 // Test the same package entry and consumer files that ship in the tarball.
@@ -53,7 +53,7 @@ function Client({ mode }: { mode: 'light' | 'dark' }) {
     notify('')
   }
   return (
-    <main className="focus-client">
+    <main className="kijun-client">
       <header>
         <h1>任务收件箱</h1>
         <SelectField label="当前项目" value={project} onChange={(e) => change(e.target.value)}>
@@ -71,7 +71,7 @@ function Client({ mode }: { mode: 'light' | 'dark' }) {
         onInspect={(id) => notify('已请求查看 ' + project + ' / ' + id + ' 的详情。此示例只回传对象标识。')}
         onBack={() => change('payments-api')}
       />
-      <div role="status" className="focus-client-response">
+      <div role="status" className="kijun-client-response">
         {message && (
           <>
             {message}

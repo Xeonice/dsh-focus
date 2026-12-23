@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 记录一次对回答或产物的主观评价。 */
 const meta = {
-  id: 'focus-rate',
+  id: 'kijun-rate',
   title: '数据录入/Rate 评分',
   component: Rate,
   tags: ['autodocs'],

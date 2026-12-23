@@ -1,9 +1,9 @@
 /* Two-stage native inspector, record queue remains available while reading. */
-[data-focus] .work main:has(.ws-body) {
+[data-kijun] .work main:has(.ws-body) {
   max-width: 1500px;
   padding: 24px 30px;
 }
-[data-focus] .work main:has(.ws-split) {
+[data-kijun] .work main:has(.ws-split) {
   max-width: none;
   padding: 0;
 }
@@ -149,58 +149,58 @@
   margin: 14px 14px 14px 0;
   box-shadow: var(--ah-detail-shadow);
 }
-[data-focus] .ws-page .app-title h1 {
+[data-kijun] .ws-page .app-title h1 {
   font-size: var(--ah-type-detail);
 }
-[data-focus] .ws-page .app-head {
+[data-kijun] .ws-page .app-head {
   margin-bottom: 19px;
 }
-[data-focus] .app-run-strip {
+[data-kijun] .app-run-strip {
   background: var(--canvas);
   padding: 14px 0;
   box-shadow: none;
   border-color: transparent;
   margin-bottom: 18px;
 }
-[data-focus] .app-run-strip > div + div {
+[data-kijun] .app-run-strip > div + div {
   border-color: var(--edge);
 }
-[data-focus] .app-timeline li:not(:last-child) {
+[data-kijun] .app-timeline li:not(:last-child) {
   padding-bottom: 20px;
 }
-[data-focus] .app-code {
+[data-kijun] .app-code {
   background: var(--paper);
 }
-[data-focus] .app-bottom {
+[data-kijun] .app-bottom {
   padding-block: 12px;
 }
-[data-focus] .app-queue-row[aria-current] {
+[data-kijun] .app-queue-row[aria-current] {
   background: var(--ah-bg-tint);
 }
-[data-focus] .app-queue-row[aria-current]:before {
+[data-kijun] .app-queue-row[aria-current]:before {
   background: var(--ah-accent-mark);
 }
-[data-focus] .app-review-body {
+[data-kijun] .app-review-body {
   border-radius: var(--ah-radius-detail);
 }
-[data-focus] .app-review-top {
+[data-kijun] .app-review-top {
   background: var(--ah-bg-subtle);
   border-radius: var(--ah-radius-detail) var(--ah-radius-detail) 0 0;
 }
-[data-focus] .app-section {
+[data-kijun] .app-section {
   box-shadow: var(--ah-section-shadow);
 }
-[data-focus] .app-agent {
+[data-kijun] .app-agent {
   background: var(--paper);
 }
-[data-focus] .app-agent .app-icon {
+[data-kijun] .app-agent .app-icon {
   background: var(--ah-bg-tint);
   color: var(--blue);
 }
-[data-focus] .app-usage-top {
+[data-kijun] .app-usage-top {
   background: var(--soft);
 }
-[data-focus] .app-bars i {
+[data-kijun] .app-bars i {
   background: var(--ah-chart);
 }
 .ws-directory .ah-split-index {
@@ -329,10 +329,10 @@
   }
 }
 @media (max-width: 680px) {
-  [data-focus] .work main:has(.ws-body) {
+  [data-kijun] .work main:has(.ws-body) {
     padding: 18px 14px;
   }
-  [data-focus] .work main:has(.ws-split) {
+  [data-kijun] .work main:has(.ws-split) {
     padding: 0;
   }
   .ws-split .ws-page {

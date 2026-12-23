@@ -56,7 +56,7 @@ if (process.argv[1]) {
   if (import.meta.url === pathToFileURL(await realpath(process.argv[1])).href) {
     try {
       const { count, failures } = await scan(process.argv.slice(2))
-      console.log(`Focus · 已检查 ${count} 个 CSS 文件，发现 ${failures.length} 处问题`)
+      console.log(`Kijun · 已检查 ${count} 个 CSS 文件，发现 ${failures.length} 处问题`)
       for (const message of failures) console.error(message)
       if (failures.length) process.exitCode = 1
     } catch (error) {

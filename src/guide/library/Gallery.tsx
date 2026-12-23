@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
-import { Icon, Link, Button, DataTable, EmptyState, Field, SegmentedControl, SelectField } from '@dsh/focus'
+import { Icon, Link, Button, DataTable, EmptyState, Field, SegmentedControl, SelectField } from '@douglas-agent/kijun'
 import { coverage, records, groupNames, isMatch, labels, toEntry, type RecordEntry } from './model'
 import { Specimen } from './Specimen'
 
@@ -9,7 +9,7 @@ const bindings = coverage.rows.filter((r) => r.status === 'existing').length
 const added = coverage.rows.filter((r) => r.status === 'new' || r.status === 'migration').length
 const proCount = records.length - totals
 const groupNotes: Record<string, string> = {
-  'Focus 专用': '补充工作台与治理场景中的高频操作。',
+  'Kijun 专用': '补充工作台与治理场景中的高频操作。',
   高级组合: '由公开组件组合，在应用中接入查询、校验和保存逻辑。',
 }
 const views = [
@@ -85,8 +85,8 @@ export function Gallery({ initial, onView }: { initial: string; onView: (mode: s
           {comparison ? (
             <>
               按 Ant Design {coverage.edition} 的 {coverage.rows.length} 个基础条目核对。原有 {bindings}{' '}
-              项，1.3 版补齐 {added} 个组件和一组类型工具。另列 {totals - bindings - added} 个 Focus
-              专用组件和 {proCount} 个高级组合。按用途对应，属性以 Focus 为准。
+              项，1.3 版补齐 {added} 个组件和一组类型工具。另列 {totals - bindings - added} 个 Kijun
+              专用组件和 {proCount} 个高级组合。按用途对应，属性以 Kijun 为准。
             </>
           ) : (
             <>
@@ -117,7 +117,7 @@ export function Gallery({ initial, onView }: { initial: string; onView: (mode: s
           <option value="">全部范围</option>
           <option value="new">1.3 新增</option>
           <option value="existing">原有对应</option>
-          <option value="focus">Focus 专用</option>
+          <option value="kijun">Kijun 专用</option>
           <option value="pattern">高级组合</option>
           {comparison && <option value="types">类型工具</option>}
         </SelectField>
@@ -148,7 +148,7 @@ export function Gallery({ initial, onView }: { initial: string; onView: (mode: s
       </div>
       {total === 0 && (
         <EmptyState title="没有匹配的组件" action={<Button onClick={clear}>清空筛选</Button>}>
-          可以尝试中文名称、Ant 组件名或 Focus 的导出名。
+          可以尝试中文名称、Ant 组件名或 Kijun 的导出名。
         </EmptyState>
       )}
       {!total && types && !comparison && <Button onClick={() => change('coverage')}>查看类型工具</Button>}
@@ -185,12 +185,12 @@ export function Gallery({ initial, onView }: { initial: string; onView: (mode: s
                       ),
                     },
                     {
-                      key: 'focus',
-                      label: 'Focus',
+                      key: 'kijun',
+                      label: 'Kijun',
                       cell: (r) => (
                         <>
                           <span className="fc-mini-label" aria-hidden="true">
-                            Focus
+                            Kijun
                           </span>
                           <Link variant="inline" {...link(toEntry(r))}>
                             {r.name}

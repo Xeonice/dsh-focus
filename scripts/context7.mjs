@@ -41,20 +41,20 @@ function propLine(p) {
 
 function reference(c, version, usage, code, stories) {
   assert.match(c.name, /^[A-Z]\w+$/)
-  assert.equal(c.publicImport, 'import { ' + c.name + " } from '@dsh/focus'")
+  assert.equal(c.publicImport, 'import { ' + c.name + " } from '@douglas-agent/kijun'")
   assert(c.api?.length && c.storyIds?.length && usage)
   for (const id of c.storyIds) {
     assert(stories.has(id), id)
-    assert.match(id, /^focus-[a-z0-9-]+--[a-z0-9-]+$/)
+    assert.match(id, /^kijun-[a-z0-9-]+--[a-z0-9-]+$/)
   }
   return [
-    '# dsh Focus ' + version + ' / ' + c.name,
+    '# Kijun ' + version + ' / ' + c.name,
     '',
-    'Use ' + quote(c.name) + ' from ' + quote('@dsh/focus') + ' with React 19. ' + usage,
+    'Use ' + quote(c.name) + ' from ' + quote('@douglas-agent/kijun') + ' with React 19. ' + usage,
     '',
     '## ' + c.name + ' example',
     '',
-    'Load ' + quote('@dsh/focus/focus.css') + ' once at the app entry. This example uses sample content.',
+    'Load ' + quote('@douglas-agent/kijun/kijun.css') + ' once at the app entry. This example uses sample content.',
     '',
     fence('tsx', code),
     '',
@@ -70,9 +70,9 @@ function reference(c, version, usage, code, stories) {
     '',
     fence(
       'sh',
-      'npx --no-install dsh-focus show ' +
+      'npx --no-install kijun show ' +
         c.name +
-        ' --json\nnpx --no-install dsh-focus show ' +
+        ' --json\nnpx --no-install kijun show ' +
         c.storyIds[0] +
         ' --json',
     ),
@@ -87,7 +87,7 @@ function foundations(catalog) {
     return [quote(t.name), quote(t.light), quote(t.dark)].join(' | ')
   })
   return [
-    '# dsh Focus ' + catalog.version + ' / Shared design rules',
+    '# Kijun ' + catalog.version + ' / Shared design rules',
     '',
     'Use the same monochrome hierarchy in the workspace and administration screens. Reserve semantic color for state and accompany it with text. Use the installed Theme component for light and dark mode. Never override token values or rely on internal class names.',
     '',
@@ -97,7 +97,7 @@ function foundations(catalog) {
     '',
     '## Inspect values in the installed version',
     '',
-    fence('sh', 'npx --no-install dsh-focus token queue-selected --json'),
+    fence('sh', 'npx --no-install kijun token queue-selected --json'),
     '',
     '## Review a change',
     '',
@@ -118,7 +118,7 @@ export async function publicSource(
 ) {
   const { version, name } = json('package.json')
   assert.match(version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
-  assert.equal(index.name, '@dsh/focus')
+  assert.equal(index.name, '@douglas-agent/kijun')
   assert.equal(index.name, name)
   assert.equal(index.version, version, 'Rebuild Storybook for this release')
   assert.equal(catalog.version, version)
@@ -148,10 +148,10 @@ export async function publicSource(
   files['reference/foundations.md'] = foundations(catalog)
   files['reference/workflows.md'] = read('context7/workflows.md').replaceAll('{version}', version)
   for (const ref of files['reference/workflows.md'].matchAll(
-    /dsh-focus (?:show|feedback) ([\w]+[\w-]*--[\w-]+)/g,
+    /kijun (?:show|feedback) ([\w]+[\w-]*--[\w-]+)/g,
   ))
     assert(stories.has(ref[1]), ref[1])
-  for (const file of skillFiles) files['skills/dsh-focus/' + file] = read('skills/dsh-focus/' + file)
+  for (const file of skillFiles) files['skills/kijun-design/' + file] = read('skills/kijun-design/' + file)
   const counts = {
     components: keys.length,
     props: components.reduce((n, c) => n + c.api.length, 0),
@@ -160,25 +160,27 @@ export async function publicSource(
   }
   const marker = fingerprint(version, files)
   files['reference/release.md'] = [
-    '# dsh Focus release fingerprint',
+    '# Kijun release fingerprint',
     '',
-    'Check which release of the @dsh/focus React component library is indexed. This exact release fingerprint identifies version ' +
+    'Check which release of the @douglas-agent/kijun React component library is indexed. This exact release fingerprint identifies version ' +
       version +
       ' and its published API, examples and tokens.',
     '',
-    fence('ts', "export const dshFocusReleaseFingerprint = '" + marker + "'"),
+    fence('ts', "export const kijunReleaseFingerprint = '" + marker + "'"),
     '',
     'Compare it with the version in the installed project. For any discrepancy use the local CLI and declarations.',
     '',
-    fence('sh', 'npm ls @dsh/focus --depth=0\nnpx --no-install dsh-focus show Dialog --json'),
+    fence('sh', 'npm ls @douglas-agent/kijun --depth=0\nnpx --no-install kijun show Dialog --json'),
     '',
   ].join('\n')
   files['README.md'] = [
-    '# dsh Focus · ' + version,
+    '# Kijun · ' + version,
     '',
     'Reference for the ' +
-      quote('@dsh/focus') +
-      ' React 19 design system. This repository contains public documentation and a project Skill. Obtain the component package from your project maintainers.',
+      quote('@douglas-agent/kijun') +
+      ' React 19 design system. This repository contains public documentation and a project Skill. Install the matching component package from npm in the application directory.',
+    '',
+    fence('sh', 'npm install --save-exact @douglas-agent/kijun@' + version + '\nnpx --no-install kijun init src'),
     '',
     'Browse the [design rules and tokens](reference/foundations.md), [component examples](reference/) and [release fingerprint](reference/release.md). The release contains ' +
       counts.components +
@@ -190,13 +192,13 @@ export async function publicSource(
     '',
     '## Agent setup',
     '',
-    'Copy [skills/dsh-focus](skills/dsh-focus/) to ' +
-      quote('.agents/skills/dsh-focus/') +
+    'Copy [skills/kijun-design](skills/kijun-design/) to ' +
+      quote('.agents/skills/kijun-design/') +
       ' in a project using the same version. Preserve local changes. If the installed package includes the CLI, run the preview first.',
     '',
     fence(
       'sh',
-      'npx --no-install dsh-focus skill --dry-run\nnpx --no-install dsh-focus skill\nnpx --no-install dsh-focus check --json',
+      'npx --no-install kijun skill --dry-run\nnpx --no-install kijun skill\nnpx --no-install kijun check --json',
     ),
     '',
     'The Context7 library ID for this repository is ' +
@@ -248,7 +250,7 @@ export function compileExamples(examples) {
         strict: true,
         noEmit: true,
         types: ['react', 'react-dom'],
-        paths: { '@dsh/focus': ['../../../dist/index.d.ts'] },
+        paths: { '@douglas-agent/kijun': ['../../../dist/index.d.ts'] },
       },
       include: ['*.tsx', '*.d.ts'],
     }),
@@ -262,7 +264,7 @@ export function archive(files) {
   })
 }
 export function artifact(version) {
-  return 'dsh-focus-context7-' + version + '.zip'
+  return 'kijun-context7-' + version + '.zip'
 }
 export async function buildSource(bundle) {
   const { files, examples, marker, counts, version } = await publicSource()
@@ -275,10 +277,10 @@ export async function buildSource(bundle) {
   }
   writeFileSync(join(bundle, artifact(version)), archive(files))
   const skill = Object.fromEntries(
-    skillFiles.map((file) => ['dsh-focus/' + file, files['skills/dsh-focus/' + file]]),
+    skillFiles.map((file) => ['kijun-design/' + file, files['skills/kijun-design/' + file]]),
   )
-  writeFileSync(join(bundle, 'dsh-focus-skill-' + version + '.zip'), archive(skill))
-  console.log('Focus · Context7 ·', marker, counts)
+  writeFileSync(join(bundle, 'kijun-skill-' + version + '.zip'), archive(skill))
+  console.log('Kijun · Context7 ·', marker, counts)
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   await buildSource('storybook-static/bundle')

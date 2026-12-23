@@ -1,13 +1,13 @@
 import { FeedbackAction } from './Feedback'
 import { useEffect, useMemo, useState } from 'react'
 import { Prose } from './Prose'
-import { Icon, Link, Anchor, Button, Dialog, Checkbox, Progress } from '@dsh/focus'
+import { Icon, Link, Anchor, Button, Dialog, Checkbox, Progress } from '@douglas-agent/kijun'
 import { db, icons, useGuide, useLinks } from './data'
 import { Heading, Select } from './Scenes'
 
 export function Checklist({ html }: { html: string }) {
   const { copy, notify } = useGuide()
-  const storage = 'dsh.focus.review.' + db.version
+  const storage = 'kijun.review.' + db.version
   const [reset, ask] = useState(false)
   const [answers, save] = useState<string[]>(() => {
     try {
@@ -42,7 +42,7 @@ export function Checklist({ html }: { html: string }) {
   }
   function exportReport() {
     const lines = [
-      '# dsh Focus ' + db.version + ' 设计验收',
+      '# Kijun ' + db.version + ' 设计验收',
       '',
       new Date().toLocaleDateString('zh-CN') + ' · ' + count + ' / ' + all.length + ' 项已核对',
     ]

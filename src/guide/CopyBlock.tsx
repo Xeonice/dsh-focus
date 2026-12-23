@@ -1,4 +1,4 @@
-import { Icon } from '@dsh/focus'
+import { Icon } from '@douglas-agent/kijun'
 import { CopyAction } from './library/Parts'
 import { SyntaxCode } from './SyntaxCode'
 

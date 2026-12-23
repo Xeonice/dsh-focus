@@ -4,7 +4,7 @@ import { useWorkspace } from './common'
 
 // Only demonstration data. Keys isolate the acting identity, scope, form kind,
 // baseline version and the project actually selected inside a cross-project form.
-const prefix = 'dsh.focus.form.'
+const prefix = 'kijun.form.'
 const memory = new Map<string, string>()
 const readLocal = (key: string) => {
   try {

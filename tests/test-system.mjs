@@ -4,11 +4,11 @@ import { spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup as html } from 'react-dom/server'
-import * as components from '@dsh/focus'
-import catalog from '@dsh/focus/catalog' with { type: 'json' }
-import manifest from '@dsh/focus/manifest' with { type: 'json' }
-import light from '@dsh/focus/tokens/light' with { type: 'json' }
-import dark from '@dsh/focus/tokens/dark' with { type: 'json' }
+import * as components from '@douglas-agent/kijun'
+import catalog from '@douglas-agent/kijun/catalog' with { type: 'json' }
+import manifest from '@douglas-agent/kijun/manifest' with { type: 'json' }
+import light from '@douglas-agent/kijun/tokens/light' with { type: 'json' }
+import dark from '@douglas-agent/kijun/tokens/dark' with { type: 'json' }
 import { compile, toCSS, flatten, contrast } from '../scripts/tokens.mjs'
 import { inspect, scan } from '../scripts/check-style.mjs'
 
@@ -217,15 +217,15 @@ function design(...args) {
   return JSON.parse(run.stdout)
 }
 test('agent can find a flow, inspect its contract and retrieve exact CSF examples', () => {
-  assert.ok(design('find', '审批').matches.some((m) => m.id === 'dsh--approvals'))
+  assert.ok(design('find', '审批').matches.some((m) => m.id === 'kijun--approvals'))
   const app = design('show', 'ApprovalReview')
   assert.equal(app.kind, 'pattern')
   assert.equal(app.publicImport, undefined)
   assert.ok(app.composeWith.includes('Dialog'))
-  const button = design('show', 'focus-button--loading')
+  const button = design('show', 'kijun-button--loading')
   assert.ok(button.api.some((p) => p.name === 'loading'))
   assert.match(button.selected.storyExample, /loading/)
-  assert.ok(button.publicImport.includes('@dsh/focus'))
+  assert.ok(button.publicImport.includes('@douglas-agent/kijun'))
   const permission = design('show', 'PermissionMatrix')
   assert.equal(permission.kind, 'contract')
   assert.equal(permission.publicImport, undefined)
@@ -240,7 +240,7 @@ test('page and token lookups fail closed on unknown names', () => {
 })
 test('task terms resolve to public controls and approval rules, never invented imports', () => {
   const found = design('find', '待审批任务')
-  assert.equal(found.packageName, '@dsh/focus')
+  assert.equal(found.packageName, '@douglas-agent/kijun')
   for (const name of ['Queue', 'SplitView', 'ApprovalReview'])
     assert.ok(found.matches.some((m) => m.name === name))
   const queue = design('show', 'Queue')
@@ -261,7 +261,7 @@ test('agent guidance references the real code diff surface and public APIs', () 
   assert.ok(diff.tokens.some((t) => t.css === 'var(--ah-text-primary)'))
   assert.ok(diff.tokens.some((t) => t.css === 'var(--ah-bg-surface)'))
   assert.ok(!diff.tokens.some((t) => t.css === 'var(--ah-code-text)'))
-  for (const id of ['focus-dialog--typed', 'focus-theme--pair']) {
+  for (const id of ['kijun-dialog--typed', 'kijun-theme--pair']) {
     const example = design('show', id).selected.storyExample
     assert.ok(example)
     assert.doesNotMatch(example, /<(?:Sample|ConfirmRun)\b/)

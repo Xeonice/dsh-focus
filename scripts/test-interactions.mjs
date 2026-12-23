@@ -1,5 +1,5 @@
 // Cross-host tests for behaviors that isolated play functions cannot cover.
-// Set FOCUS_RECORDINGS to an output directory to keep a WebM for each scenario.
+// Set KIJUN_RECORDINGS to an output directory to keep a WebM for each scenario.
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -11,7 +11,7 @@ export async function verifyInteractions(browser, origin, output = '') {
   const routes = JSON.parse(readFileSync('.storybook/generated/routes.json', 'utf8'))
   const recording = output && resolve(output)
   if (recording) mkdirSync(recording, { recursive: true })
-  const run = recording && mkdtempSync(join(recording, 'focus-'))
+  const run = recording && mkdtempSync(join(recording, 'kijun-'))
   const errors = []
   async function scenario(name, width, task) {
     const size = { width, height: 828 }
@@ -53,7 +53,7 @@ export async function verifyInteractions(browser, origin, output = '') {
 
   await scenario('01-validation', 390, async ({ docs, observe }) => {
     const { live, host } = await docs('InputNumber', true)
-    await host.locator('.fc-variants select').selectOption('focus-inputnumber--alternative')
+    await host.locator('.fc-variants select').selectOption('kijun-inputnumber--alternative')
     const field = live.getByRole('spinbutton')
     await live.getByRole('alert').waitFor()
     await observe()
@@ -155,7 +155,7 @@ export async function verifyInteractions(browser, origin, output = '') {
   })
 
   await scenario('05-canvas', 1280, async ({ frame, page, observe }) => {
-    await page.goto(origin + '?path=/story/focus-notification--default&globals=theme:dark')
+    await page.goto(origin + '?path=/story/kijun-notification--default&globals=theme:dark')
     const close = frame.getByRole('button', { name: '关闭通知' })
     await close.waitFor()
     await observe()
@@ -163,7 +163,7 @@ export async function verifyInteractions(browser, origin, output = '') {
     await frame.getByRole('button', { name: '重新显示通知' }).press('Enter')
     await close.waitFor()
     assert.ok(await close.evaluate((el) => el.ownerDocument.activeElement === el))
-    await page.goto(origin + 'iframe.html?id=focus-form--default&viewMode=story&globals=theme:light')
+    await page.goto(origin + 'iframe.html?id=kijun-form--default&viewMode=story&globals=theme:light')
     const canvas = page.locator('#storybook-root')
     const submit = canvas.getByRole('button', { name: '保存草稿' })
     await submit.waitFor()
@@ -191,7 +191,7 @@ export async function verifyInteractions(browser, origin, output = '') {
     }
   })
   assert.deepEqual(errors, [])
-  console.log('Focus · 6 interaction paths verified', run ? '· ' + run : '')
+  console.log('Kijun · 6 interaction paths verified', run ? '· ' + run : '')
 }
 
 export async function runBrowserChecks(check) {
@@ -207,12 +207,12 @@ export async function runBrowserChecks(check) {
   let browser
   try {
     browser = await chromium.launch({
-      channel: process.env.FOCUS_BROWSER_CHANNEL || (chrome ? 'chrome' : undefined),
+      channel: process.env.KIJUN_BROWSER_CHANNEL || (chrome ? 'chrome' : undefined),
     })
     await check(
       browser,
       'http://127.0.0.1:' + server.httpServer.address().port + '/',
-      process.env.FOCUS_RECORDINGS,
+      process.env.KIJUN_RECORDINGS,
     )
   } finally {
     await browser?.close()

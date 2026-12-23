@@ -18,7 +18,7 @@ function print(result) {
   if (result.offline) console.log('阅读版  ' + result.offline)
   if (kind) {
     console.log('\n' + title + ' · ' + name + ' · ' + kind + '\n' + result.availability)
-    if (result.publicImport) console.log(result.publicImport + "\nimport '@dsh/focus/focus.css'")
+    if (result.publicImport) console.log(result.publicImport + "\nimport '@douglas-agent/kijun/kijun.css'")
     console.log(purpose + '\n' + result.guidance + '\n' + result.avoid)
     console.log(
       '结构  ' +
@@ -50,7 +50,7 @@ function print(result) {
     console.log(result.entry.title + ' · ' + result.entry.name + '  ' + result.entry.href)
     if (purpose) console.log(purpose)
     if (result.typeImport) console.log(result.typeImport)
-    if (result.rendered) console.log('初始页面直接使用的 Focus 组件  ' + result.rendered.join(' · '))
+    if (result.rendered) console.log('初始页面直接使用的 Kijun 组件  ' + result.rendered.join(' · '))
     for (const r of result.related ?? []) row(r)
   }
   if (result.design) {

@@ -4,8 +4,8 @@ type Arg = string | number | boolean
 export type Recipe = { template: string; values: Record<string, Arg> }
 
 export function exampleCode(recipe: Recipe, args: Record<string, unknown> = {}) {
-  return recipe.template.replace(/(?:\{(FOCUS_ARG_\w+)\}|\b(FOCUS_ARG_\w+)\b)/g, (_match, braces, plain) => {
-    const name = (braces ?? plain).slice('FOCUS_ARG_'.length)
+  return recipe.template.replace(/(?:\{(KIJUN_ARG_\w+)\}|\b(KIJUN_ARG_\w+)\b)/g, (_match, braces, plain) => {
+    const name = (braces ?? plain).slice('KIJUN_ARG_'.length)
     const original = recipe.values[name]
     const value = typeof args[name] === typeof original ? args[name] : original
     const encoded = JSON.stringify(value)

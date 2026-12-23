@@ -6,8 +6,8 @@ import { useState } from 'react'
 
 /** 按时间或分桶核对一条序列的具体数值。 */
 const meta = {
-  id: 'focus-chartcursor',
-  title: 'Focus 专用/ChartCursor 图表游标',
+  id: 'kijun-chartcursor',
+  title: 'Kijun 专用/ChartCursor 图表游标',
   component: ChartCursor,
   tags: ['autodocs'],
   parameters: guidance('ChartCursor'),

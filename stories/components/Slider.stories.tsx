@@ -5,7 +5,7 @@ import { expect, fireEvent } from 'storybook/test'
 
 /** 在明确区间内调节近似数值并实时展示结果。 */
 const meta = {
-  id: 'focus-slider',
+  id: 'kijun-slider',
   title: '数据录入/Slider 滑动输入条',
   component: Slider,
   tags: ['autodocs'],

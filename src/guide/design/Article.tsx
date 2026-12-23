@@ -1,7 +1,7 @@
 import { FeedbackAction } from '../Feedback'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { db, pageTitle, sceneById, useGuide, type Mode } from '../data'
-import { Icon, Link, SegmentedControl, Anchor, Button, SelectField, DataTable } from '@dsh/focus'
+import { Icon, Link, SegmentedControl, Anchor, Button, SelectField, DataTable } from '@douglas-agent/kijun'
 import { Cover } from './Cover'
 import { Example } from './Examples'
 import { sectionPath, topicPath, topics, type Block, type Reference, type Topic } from './model'
@@ -57,7 +57,7 @@ function Screen({
     ? { src: './bundle/design-screens/' + key + '.html' }
     : {
         srcDoc:
-          '<!doctype html><html lang="zh-CN" data-focus data-theme="' +
+          '<!doctype html><html lang="zh-CN" data-kijun data-theme="' +
           mode +
           '"><head><meta charset="utf-8"><style>' +
           db.workbench.css +

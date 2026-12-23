@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 选择、拖入和移除本地附件，交给业务端执行上传。 */
 const meta = {
-  id: 'focus-upload',
+  id: 'kijun-upload',
   title: '数据录入/Upload 上传',
   component: Upload,
   tags: ['autodocs'],

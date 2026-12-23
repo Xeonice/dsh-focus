@@ -4,7 +4,7 @@ import { guidance } from '../guidance'
 
 /** 把同类信息排列为随容器变化的等宽列。 */
 const meta = {
-  id: 'focus-grid',
+  id: 'kijun-grid',
   title: '布局/Grid 栅格',
   component: Grid,
   tags: ['autodocs'],

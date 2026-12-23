@@ -1,6 +1,6 @@
 # 06 后台与审计
 
-管理后台复用工作台的导航、顶栏、分栏、令牌和操作语义。后台独有的信息是生产环境、角色、配置版本、影响范围和审核记录。进入[后台首页](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/admin)后，先确定当前项目与路由，再判断是否需要调整。
+管理后台复用工作台的导航、顶栏、分栏、令牌和操作语义。后台独有的信息是生产环境、角色、配置版本、影响范围和审核记录。进入[后台首页](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/admin)后，先确定当前项目与路由，再判断是否需要调整。
 
 ## 前后台一致的边界
 
@@ -16,7 +16,7 @@
 
 ## 路由检查与监控
 
-[模型路由](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/routes)负责筛选和定位，[路由详情](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/route)负责解释生效配置。各页面共用同一权威数据源。
+[模型路由](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/routes)负责筛选和定位，[路由详情](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/route)负责解释生效配置。各页面共用同一权威数据源。
 
 | 状态 | 列表与详情说明 | 允许的主要动作 |
 | --- | --- | --- |
@@ -32,7 +32,7 @@
 
 ## 新增和编辑
 
-[新增路由](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/add)与[编辑路由](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/edit)共用字段顺序和只读预览。编辑时显示当前版本。申请提交、批准发布、实际生效和新数据采集均需有清晰的反馈。
+[新增路由](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/add)与[编辑路由](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/edit)共用字段顺序和只读预览。编辑时显示当前版本。申请提交、批准发布、实际生效和新数据采集均需有清晰的反馈。
 
 | 字段 | 约束 | 错误处理 |
 | --- | --- | --- |
@@ -47,7 +47,7 @@
 
 ## 审核与发布
 
-[变更审核](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/changes)默认同时展示申请原因、申请人、目标项目、生产环境、当前版本以及每个变更字段的原值和申请值。仅列变更字段时要提供只读完整配置入口。
+[变更审核](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/changes)默认同时展示申请原因、申请人、目标项目、生产环境、当前版本以及每个变更字段的原值和申请值。仅列变更字段时要提供只读完整配置入口。
 
 1. 申请人提交申请。返回申请 ID 和待审核状态，列表继续展示当前生效配置。
 2. 申请人可以在处理前撤回自己的申请。具备审核权限的其他人才能批准或拒绝。拒绝需要原因。观察者可以查看获准范围内的证据。
@@ -69,20 +69,20 @@
 
 这些身份用于演示。生产系统必须分别判断主体、资源、范围和动作，服务端重新鉴权。能看到任务不自动授予工具审批、配置发布、私密日志或审计导出的权限。已知但不可执行的操作给出附近的可读原因。对资源本身无权查看时隐藏受限内容，使用统一的范围提示与安全出口。
 
-[权限矩阵](https://dsh-focus.vercel.app/bundle/preview/spec.html#/patterns/PermissionMatrix)是扩展约定。角色与资源构成行列，单元格标明查看、修改、审批、执行或导出的有效权限。明确来自直接授予、继承还是显式拒绝。父级半选仅汇总可操作子项。授权前预览新增和撤销范围，权限提升要能追到独立审计事件。
+[权限矩阵](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/PermissionMatrix)是扩展约定。角色与资源构成行列，单元格标明查看、修改、审批、执行或导出的有效权限。明确来自直接授予、继承还是显式拒绝。父级半选仅汇总可操作子项。授权前预览新增和撤销范围，权限提升要能追到独立审计事件。
 
 ## 列表、批量与数据导出
 
-资源列表优先使用 A 的记录列与摘要。需要比较多行同一字段时使用[数据表](https://dsh-focus.vercel.app/bundle/preview/spec.html#/components/DataTable)。常见筛选包括项目、状态、操作人、版本和时间范围。支持清除单项和清除全部。若提供保存视图，标明私有或共享范围，不保存敏感自由文本。排序、分页和可分享条件支持返回恢复。
+资源列表优先使用 A 的记录列与摘要。需要比较多行同一字段时使用[数据表](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/DataTable)。常见筛选包括项目、状态、操作人、版本和时间范围。支持清除单项和清除全部。若提供保存视图，标明私有或共享范围，不保存敏感自由文本。排序、分页和可分享条件支持返回恢复。
 
-- [批量操作](https://dsh-focus.vercel.app/bundle/preview/spec.html#/patterns/BulkActionBar)属于扩展约定。当前页全选与跨页选中所有匹配项要明确区分。展示对象数、不可执行项、筛选快照和取消入口。条件变化后重新确认范围。
+- [批量操作](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/BulkActionBar)属于扩展约定。当前页全选与跨页选中所有匹配项要明确区分。展示对象数、不可执行项、筛选快照和取消入口。条件变化后重新确认范围。
 - 批量提交前预览影响。示例回执为「50 项中 47 项已更新，3 项权限不足」。失败列表逐行给出原因，只重试失败项。涉及逐项证据的生产审批不得批量盲批。
 - 大批量导出以异步任务呈现，标注时间范围、时区、列、敏感字段处理方式、有效期、操作者和下载权限。资源权限改变后重新验证下载资格。导出和下载分别留痕。
 - 资源冻结、吊销、删除等高风险动作显示影响对象、未完成依赖、可否撤回及恢复方式。输入目标确认与服务端权限复核缺一不可。
 
 ## 审计是发生时的事实
 
-[审计日志](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/audit)提供按事件、对象、关联申请、项目和操作者追查的入口。[审计详情](https://dsh-focus.vercel.app/bundle/preview/spec.html#/pages/event)固定展示事件编号、绝对时间与时区、操作者、环境、项目、对象、动作、原因、结果、生效版本及脱敏差异。
+[审计日志](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/audit)提供按事件、对象、关联申请、项目和操作者追查的入口。[审计详情](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/event)固定展示事件编号、绝对时间与时区、操作者、环境、项目、对象、动作、原因、结果、生效版本及脱敏差异。
 
 - 创建申请、拒绝、撤回、授权、失效、执行和发布分别记录。关联使用稳定 ID，不能从最新状态反推历史。
 - 例如 `act_817` 记录的是 `auth-eval` 在 v12 从 100% 降至 65%。再次发布到 v13 后，原事件仍显示 v12 及原始差异。「查看当前路由」明确进入当前对象，历史差异仍保持原样。

@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 为同一应用作用域提供消息、通知和轻量确认入口。 */
 const meta = {
-  id: 'focus-app',
+  id: 'kijun-app',
   title: '其他/App 包裹组件',
   component: App,
   tags: ['autodocs'],

@@ -9,12 +9,12 @@ import { workflow } from '../scripts/feedback.mjs'
 import { loadIndex } from '../scripts/design-data.mjs'
 const { db } = await loadIndex()
 const temp = (t) => {
-  const path = mkdtempSync(join(tmpdir(), 'focus-report-'))
+  const path = mkdtempSync(join(tmpdir(), 'kijun-report-'))
   t.after(() => rmSync(path, { force: true, recursive: true }))
   return path
 }
 const draft = {
-  ...localCommand(db, 'feedback', ['focus-dialog--typed']),
+  ...localCommand(db, 'feedback', ['kijun-dialog--typed']),
   steps: '输入后取消',
   actual: '原因被清空',
   expected: '保留未发送内容',
@@ -26,7 +26,7 @@ test('feedback uses an exact component, page or chapter and blocks invalid or se
     writeFileSync(path, JSON.stringify(input))
     return localCommand(db, 'feedback', ['--check', path])
   }
-  for (const ref of ['dsh--home', 'admin--routes', 'docs/10', 'design/approvals', 'focus-dialog--draft']) {
+  for (const ref of ['kijun--home', 'admin--routes', 'docs/10', 'design/approvals', 'kijun-dialog--draft']) {
     assert.equal(localCommand(db, 'feedback', [ref]).reference, ref)
     assert(check({ ...draft, reference: ref }).ok)
   }
@@ -58,7 +58,7 @@ test('an external Skill never writes through links or overwrites an existing cus
   assert.notEqual(cli().status, 0)
   rmSync(link)
   assert.equal(cli().status, 0)
-  const local = join(root, '.agents/skills/dsh-focus/SKILL.md')
+  const local = join(root, '.agents/skills/kijun-design/SKILL.md')
   writeFileSync(local, 'preserve me')
   assert.notEqual(cli().status, 0)
   assert.equal(readFileSync(local, 'utf8'), 'preserve me')
@@ -80,7 +80,7 @@ test('acceptance, a source change, regression checks and actual release confirma
   assert.equal((await run('defer', row.id)).status, 'deferred')
   await assert.rejects(run('accept', row.id, '../example'))
   assert.equal((await run('accept', row.id, 'src/system/core.tsx')).status, 'accepted')
-  const verify = () => run('verify', row.id, 'focus-dialog--draft', 'stories/components/Dialog.stories.tsx')
+  const verify = () => run('verify', row.id, 'kijun-dialog--draft', 'stories/components/Dialog.stories.tsx')
   await assert.rejects(verify(), /尚未修改/)
   await assert.rejects(run('close', row.id))
   // Simulate a previous revision in the isolated ledger, never touch real component sources.

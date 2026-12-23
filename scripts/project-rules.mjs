@@ -5,8 +5,8 @@ import colors from 'color-name'
 import { inspectUI, literal, properties } from './ui-source.mjs'
 import { inspect } from './check-style.mjs'
 
-const focus = '@dsh/focus'
-const stylesheet = focus + '/focus.css'
+const kijun = '@douglas-agent/kijun'
+const stylesheet = kijun + '/kijun.css'
 const publicPaths = new Set(
   [
     'manifest',
@@ -14,10 +14,13 @@ const publicPaths = new Set(
     'catalog',
     'tokens/light',
     'tokens/dark',
-    'assets/dsh-mark-light',
-    'assets/dsh-mark-dark',
-    'assets/dsh-mark-inverse',
-  ].map((path) => focus + '/' + path),
+    'assets/kijun-mark-light',
+    'assets/kijun-icon',
+    'assets/kijun-wordmark-light',
+    'assets/kijun-wordmark-dark',
+    'assets/kijun-mark-dark',
+    'assets/kijun-mark-inverse',
+  ].map((path) => kijun + '/' + path),
 )
 const primitives = new Set([
   'react',
@@ -60,7 +63,7 @@ const packageName = (name) =>
     .slice(0, name.startsWith('@') ? 2 : 1)
     .join('/')
 export const canApprove = (name) =>
-  typeof name === 'string' && /^(?:@[\w.-]+\/)?[\w-][\w.-]*$/.test(name) && !isUI(name) && name !== focus
+  typeof name === 'string' && /^(?:@[\w.-]+\/)?[\w-][\w.-]*$/.test(name) && !isUI(name) && name !== kijun
 const paint =
   /^(?:(?:background|border|outline|text-decoration|column-rule)(?:-.*)?|(?:.*-)?color|fill|stroke|box-shadow|text-shadow|filter)$/i
 const privateClass = /(?:^|\s)ah-[\w-]+/
@@ -132,10 +135,10 @@ export function auditFile(file, source, policy) {
       else styles.push(file)
       return
     }
-    if (name === focus) {
+    if (name === kijun) {
       if (node.importKind === 'type' || node.exportKind === 'type') return
       if (node.type !== 'ImportDeclaration' || !node.specifiers.length)
-        return flag(node, 'public-import', '从 @dsh/focus 静态按名称导入组件，保留可追溯的来源')
+        return flag(node, 'public-import', '从 @douglas-agent/kijun 静态按名称导入组件，保留可追溯的来源')
       for (const part of node.specifiers) {
         if (part.importKind === 'type') continue
         const key = part.imported?.name ?? literal(part.imported)
@@ -146,7 +149,7 @@ export function auditFile(file, source, policy) {
             'public-import',
             '仅命名导入公开 React 组件，检查 ' +
               (key ?? part.local.name) +
-              '。可执行 dsh-focus show ' +
+              '。可执行 kijun show ' +
               (key ?? 'Button'),
           )
         else imports.set(part.local.name, key)
@@ -155,11 +158,11 @@ export function auditFile(file, source, policy) {
     }
     if (publicPaths.has(name)) return
     const path = name.split(/[?]/)[0].replaceAll('\\', '/')
-    if (path.startsWith(focus + '/') || path.includes('/node_modules/@dsh/focus/'))
+    if (path.startsWith(kijun + '/') || path.includes('/node_modules/@douglas-agent/kijun/'))
       return flag(
         node,
         'private-import',
-        '请使用 @dsh/focus 公开导出，组件样式只加载 focus.css，检查 ' + name,
+        '请使用 @douglas-agent/kijun 公开导出，组件样式只加载 kijun.css，检查 ' + name,
       )
     if (skipFile.test(path))
       return flag(node, 'unsupported', '检查器不能解析 ' + name + '，请使用可检查的 React 和 CSS 源文件')
@@ -180,7 +183,7 @@ export function auditFile(file, source, policy) {
       primitives.has(name)
     )
       return
-    if (isUI(path)) return flag(node, 'foreign-ui', '请使用 Focus 组件或 Icon，移除 ' + name)
+    if (isUI(path)) return flag(node, 'foreign-ui', '请使用 Kijun 组件或 Icon，移除 ' + name)
     if (
       node.importKind === 'type' ||
       node.exportKind === 'type' ||

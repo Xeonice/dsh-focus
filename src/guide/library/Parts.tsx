@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Icon, Link, Button, IconButton, TextArea, Tooltip, type IconButtonProps } from '@dsh/focus'
+import { Icon, Link, Button, IconButton, TextArea, Tooltip, type IconButtonProps } from '@douglas-agent/kijun'
 import { tokens, useGuide } from '../data'
 import { bookRoot, bookPath } from '../reference'
 
@@ -177,8 +177,8 @@ export const related: Record<string, string[]> = {
   EmptyState: ['Notice', 'Skeleton'],
   Skeleton: ['EmptyState', 'DataTable'],
   CodeDiff: ['DataTable', 'Tabs'],
-  DshMark: ['Theme', 'IconButton'],
-  Theme: ['DshMark', 'Button'],
+  KijunMark: ['Theme', 'IconButton'],
+  Theme: ['KijunMark', 'Button'],
 }
 export const events: Record<string, string> = {
   Button: '点击、Enter 或空格触发 onClick。加载或禁用期间不会调用业务处理函数。',

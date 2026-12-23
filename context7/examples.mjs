@@ -1,6 +1,6 @@
 export const examples = {
   Dialog: `import { useState } from 'react'
-import { Button, Dialog, TextArea } from '@dsh/focus'
+import { Button, Dialog, TextArea } from '@douglas-agent/kijun'
 
 // Mount one editor per request revision. A changed scope starts a fresh draft.
 export function ReviewReason({ scope }: { scope: string }) {
@@ -23,7 +23,7 @@ function ReasonDraft() {
   )
 }`,
   Queue: `import { useId, useState } from 'react'
-import { Queue, SplitView } from '@dsh/focus'
+import { Queue, SplitView } from '@douglas-agent/kijun'
 
 const rows = [
   { id: 'a', title: '校对名称', subtitle: '示例一', status: '待处理' },
@@ -41,13 +41,13 @@ export function InspectQueue() {
     </SplitView>
   )
 }`,
-  Button: `import { Button } from '@dsh/focus'
+  Button: `import { Button } from '@douglas-agent/kijun'
 
 export function SaveAction({ saving, save }: { saving: boolean; save: () => void }) {
   return <Button variant="primary" loading={saving} disabled={saving} onClick={save}>保存</Button>
 }`,
-  Theme: `import { Theme, Button } from '@dsh/focus'
-import '@dsh/focus/focus.css'
+  Theme: `import { Theme, Button } from '@douglas-agent/kijun'
+import '@douglas-agent/kijun/kijun.css'
 
 export function ThemedApp({ mode, inspect }: { mode: 'light' | 'dark'; inspect: () => void }) {
   return <Theme mode={mode}><Button onClick={inspect}>查看详情</Button></Theme>

@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type ComponentType,
 } from 'react'
-import { Icon, Link, Button, Dropdown, Notice, SelectField } from '@dsh/focus'
+import { Icon, Link, Button, Dropdown, Notice, SelectField } from '@douglas-agent/kijun'
 import { db, icons, sceneById, useGuide, useLinks, type Item } from './data'
 import { Frame, Jump as More, Select } from './Scenes'
 import { SyntaxCode } from './SyntaxCode'
@@ -297,7 +297,7 @@ export function Examples({ id, part, runtime }: { id: string; part?: string; run
   const typeHref =
     (url ? './bundle/' : '../') +
     'dist/' +
-    (id === 'DshMark' ? 'mark' : 'index') +
+    (id === 'KijunMark' ? 'mark' : 'index') +
     '.d.ts.html?theme=' +
     mode +
     '#' +
@@ -318,7 +318,7 @@ export function Examples({ id, part, runtime }: { id: string; part?: string; run
       .join(' ')
   const route = (react ? 'components/' : 'patterns/') + id
   const ref = referenceFor(route).entry!
-  const imports = 'import { ' + id + " } from '@dsh/focus'\nimport '@dsh/focus/focus.css'"
+  const imports = 'import { ' + id + " } from '@douglas-agent/kijun'\nimport '@douglas-agent/kijun/kijun.css'"
   const select = (value: string) => setPart?.(value === variants[0]?.id ? undefined : value)
   useEffect(() => {
     expand(false)
@@ -445,7 +445,7 @@ export function Examples({ id, part, runtime }: { id: string; part?: string; run
             </div>
             {(id === 'IconButton' || id === 'EmptyState' || id === 'Icon') && (
               <p className="rf-note">
-                图标由 Focus 的 Icon 提供，可用名称见 <code>Icon.names</code>。
+                图标由 Kijun 的 Icon 提供，可用名称见 <code>Icon.names</code>。
               </p>
             )}
             {url && runtime?.properties && current ? (

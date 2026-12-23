@@ -1,6 +1,6 @@
 import { FeedbackAction } from './Feedback'
 import { useLayoutEffect, useRef, useState, useMemo, type ReactNode } from 'react'
-import { Icon, Link, IconButton, SegmentedControl, Button, SelectField } from '@dsh/focus'
+import { Icon, Link, IconButton, SegmentedControl, Button, SelectField } from '@douglas-agent/kijun'
 import { DebugLink } from './library/Parts'
 import {
   db,
@@ -87,7 +87,7 @@ export function Frame({ scene, size = 0, marks = false }: { scene: Scene; size?:
   const key = scene.id + '-' + mode
   const doc = useMemo(
     () =>
-      `<!doctype html><html lang="zh-CN" data-focus data-theme="${mode}" ><head><meta charset="utf-8"><style>${db.workbench.css}</style></head><body><div id="root">${db.workbench.screens[scene.id + '-' + mode]}</div></body></html>`,
+      `<!doctype html><html lang="zh-CN" data-kijun data-theme="${mode}" ><head><meta charset="utf-8"><style>${db.workbench.css}</style></head><body><div id="root">${db.workbench.screens[scene.id + '-' + mode]}</div></body></html>`,
     [mode, scene],
   )
   useLayoutEffect(() => {
@@ -261,7 +261,7 @@ export function Scenes({ id }: { id: string }) {
           </IconButton>
         </div>
         <div className="g-toolrow">
-          <FeedbackAction key={scene.id} reference={(scene.admin ? 'admin--' : 'dsh--') + scene.id} />
+          <FeedbackAction key={scene.id} reference={(scene.admin ? 'admin--' : 'kijun--') + scene.id} />
           <Select
             label="示例尺寸"
             value={String(size)}
@@ -302,7 +302,7 @@ export function Scenes({ id }: { id: string }) {
       <section className="g-sections">
         <h2>本页使用的组件</h2>
         <p className="g-source-note">
-          当前示例在初始状态下直接使用 {rendered.length} 个 Focus
+          当前示例在初始状态下直接使用 {rendered.length} 个 Kijun
           组件，包含导航与工具栏。弹窗等交互后才出现的内容和组件内部依赖另计。
         </p>
         <ul className="g-page-components">

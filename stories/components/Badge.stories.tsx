@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 在入口旁提示尚未处理的对象数量。 */
 const meta = {
-  id: 'focus-badge',
+  id: 'kijun-badge',
   title: '数据展示/Badge 徽标数',
   component: Badge,
   tags: ['autodocs'],

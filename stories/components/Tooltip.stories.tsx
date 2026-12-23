@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 用一句补充说明解释不常见的指标或术语。 */
 const meta = {
-  id: 'focus-tooltip',
+  id: 'kijun-tooltip',
   title: '数据展示/Tooltip 文字提示',
   component: Tooltip,
   tags: ['autodocs'],

@@ -51,7 +51,7 @@ export async function verifyPages(browser, origin, output = '') {
       )
       await page
         .locator('#storybook-root')
-        .getByRole(id.startsWith('focus-') ? 'button' : 'main')
+        .getByRole(/^kijun-[a-z0-9]/.test(id) ? 'button' : 'main')
         .first()
         .waitFor()
       await observe()
@@ -152,7 +152,7 @@ export async function verifyPages(browser, origin, output = '') {
   })
 
   await scenario('grant-and-execute', async ({ page, main, dialog, story, mask, observe }) => {
-    await story('dsh--approvals')
+    await story('kijun--approvals')
     const approve = button(main, '批准一次')
     await approve.click()
     await dialog.getByRole('textbox').fill('pg-prod-01')
@@ -284,7 +284,7 @@ export async function verifyPages(browser, origin, output = '') {
   })
 
   await scenario('modal-lock', async ({ page, story, mask, dialog, observe }) => {
-    await story('focus-dialog--typed', 'dark', 'dismissOnBackdrop:!false')
+    await story('kijun-dialog--typed', 'dark', 'dismissOnBackdrop:!false')
     const trigger = button(page, '中止任务')
     await trigger.click()
     const field = dialog.getByRole('textbox')
@@ -300,7 +300,7 @@ export async function verifyPages(browser, origin, output = '') {
     await observe()
     await button(dialog, '关闭').click()
     await focused(trigger)
-    await story('focus-dialog--busy')
+    await story('kijun-dialog--busy')
     await button(page, '提交审核').click()
     await button(dialog, '提交申请').click()
     await mask()
@@ -309,7 +309,7 @@ export async function verifyPages(browser, origin, output = '') {
     assert.ok(await button(dialog, '关闭').isDisabled())
     await page.getByText('变更已提交', { exact: true }).waitFor()
     await focused(button(page, '提交审核'))
-    await story('focus-drawer--default', 'dark', 'busy:!true')
+    await story('kijun-drawer--default', 'dark', 'busy:!true')
     await button(page, '查看任务详情').click()
     await focused(dialog.locator('h2'))
     for (const key of ['Tab', 'Shift+Tab']) {
@@ -331,7 +331,7 @@ export async function verifyPages(browser, origin, output = '') {
       ]) {
         for (const canDismiss of [true, false]) {
           await story(
-            'focus-drawer--' + id,
+            'kijun-drawer--' + id,
             canDismiss ? 'dark' : 'light',
             canDismiss ? '' : 'dismissOnBackdrop:!false',
           )
@@ -358,7 +358,7 @@ export async function verifyPages(browser, origin, output = '') {
   await scenario(
     'mobile-navigation-and-chart',
     async ({ page, main, dialog, story, observe }) => {
-      await story('dsh--usage', 'dark')
+      await story('kijun--usage', 'dark')
       const open = button(page, '打开导航')
       await open.tap()
       const first = dialog.getByRole('button').first()
@@ -485,7 +485,7 @@ export async function verifyPages(browser, origin, output = '') {
   })
 
   assert.deepEqual(errors, [])
-  console.log('Focus · ' + tests + ' page and backdrop paths verified', run ? '· ' + run : '')
+  console.log('Kijun · ' + tests + ' page and backdrop paths verified', run ? '· ' + run : '')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)

@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 在允许自由输入的同时提供匹配的候选值。 */
 const meta = {
-  id: 'focus-autocomplete',
+  id: 'kijun-autocomplete',
   title: '数据录入/AutoComplete 自动完成',
   component: AutoComplete,
   tags: ['autodocs'],

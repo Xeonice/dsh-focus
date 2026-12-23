@@ -6,7 +6,7 @@ import { guidance } from '../guidance'
 import { useState } from 'react'
 /** 用低权重短标签表达分类或可移除的筛选条件。 */
 const meta = {
-  id: 'focus-tag',
+  id: 'kijun-tag',
   title: '数据展示/Tag 标签',
   component: Tag,
   tags: ['autodocs'],

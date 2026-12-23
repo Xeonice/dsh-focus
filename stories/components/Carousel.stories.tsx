@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 在同一位置逐个查看一组相关预览。 */
 const meta = {
-  id: 'focus-carousel',
+  id: 'kijun-carousel',
   title: '数据展示/Carousel 走马灯',
   component: Carousel,
   tags: ['autodocs'],

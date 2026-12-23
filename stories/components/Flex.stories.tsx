@@ -6,7 +6,7 @@ import { guidance } from '../guidance'
 
 /** 在一个方向上分配控件和信息的剩余空间。 */
 const meta = {
-  id: 'focus-flex',
+  id: 'kijun-flex',
   title: '布局/Flex 弹性布局',
   component: Flex,
   tags: ['autodocs'],

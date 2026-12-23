@@ -1,6 +1,6 @@
 # 08 项目接入与版本治理
 
-**Storybook 是界面验收入口。** 每个公开组件对应一个命名导出、一组可操作的故事和一页使用规范。工作台和后台用同一套令牌、组件语义和审查流程。产品完整路径可在[独立原型](https://dsh-focus.vercel.app/bundle/preview/index.html)中复核。外部项目接入后，在它的 Storybook 中保留本项目的组合和异常状态。
+**Storybook 是界面验收入口。** 每个公开组件对应一个命名导出、一组可操作的故事和一页使用规范。工作台和后台用同一套令牌、组件语义和审查流程。产品完整路径可在[独立原型](https://kijun.douglasdong.com/bundle/preview/index.html)中复核。外部项目接入后，在它的 Storybook 中保留本项目的组合和异常状态。
 
 ## 同一份规范如何交付
 
@@ -12,7 +12,7 @@ Storybook 收录设计指南、基础样式、组件、业务规则、页面标�
 
 | 使用场景 | 直接复用 | 项目自行负责 | 必须交付的证据 |
 | --- | --- | --- | --- |
-| dsh 和所有管理后台 | 主题、应用壳约定、队列、检查面板、公开组件、业务模式 | 接口、路由、权限、事务和运行时数据 | 两个入口的浅深截图、权限与跨项目回归、关联的 Story ID |
+| Kijun 和所有管理后台 | 主题、应用壳约定、队列、检查面板、公开组件、业务模式 | 接口、路由、权限、事务和运行时数据 | 两个入口的浅深截图、权限与跨项目回归、关联的 Story ID |
 | 共享项目与账户的配套 React 应用 | 主题、排版、组件、文案、同类流程和深链 | 当前页面的信息结构、鉴权和状态同步 | 对照相近页面、组件故事、异常和返回路径 |
 | 嵌入式只读报表、暂不支持 React 的存量页面 | 主题交换文件或 CSS 变量、状态含义、数字和图形规则 | 本地适配层、可访问性和性能 | 记录适配负责人、差异和复查时间。后台最终回到第一行范围 |
 
@@ -26,12 +26,12 @@ Storybook 收录设计指南、基础样式、组件、业务规则、页面标�
 npm run storybook
 ```
 
-1. 设计评审从[介绍](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/introduce)进入，选取[实践案例](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/cases)或[页面模板](https://dsh-focus.vercel.app/bundle/preview/spec.html#/design/overview)。开发接入先读「研发指南 / 快速开始」，通过「组件总览」或工具栏的「搜索文档」检索组件名、属性、用法和设计令牌。右上角版本号进入版本记录。
+1. 设计评审从[介绍](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/introduce)进入，选取[实践案例](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/cases)或[页面模板](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/overview)。开发接入先读「研发指南 / 快速开始」，通过「组件总览」或工具栏的「搜索文档」检索组件名、属性、用法和设计令牌。右上角版本号进入版本记录。
 2. 在组件的 Docs 页核对导入、属性表、事件、键盘、设计令牌与代码。需要留出完整画布时进入 Default 或一个命名变体，用右侧 Controls 调参。到「设计基础」对照字体、颜色和间距。
 3. 通过「项目示例」「业务模式」及「页面 / 工作台」「页面 / 管理后台」核对组合、主题和权限边界。按「Agent 与 MCP」给项目接入规则和本地查询工具。到「交付」执行验收。
-4. 记录稳定的 Story ID，例如 `focus-button--loading`。链接相对 Storybook 根地址写成 `?path=/story/focus-button--loading`。页面级故事从固定演示数据启动，离开故事后重置。独立原型支持同一标签页里的连续操作。
+4. 记录稳定的 Story ID，例如 `kijun-button--loading`。链接相对 Storybook 根地址写成 `?path=/story/kijun-button--loading`。页面级故事从固定演示数据启动，离开故事后重置。独立原型支持同一标签页里的连续操作。
 
-`npm run build:storybook` 生成可部署的 `storybook-static/`。在目录上提供静态 HTTP 服务并保留所有子目录。`npm run serve:storybook` 仅在本机提供构建预览。可直接双击阅读的[离线手册](https://dsh-focus.vercel.app/bundle/preview/spec.html)与原型适合不安装开发环境的审阅者。
+`npm run build:storybook` 生成可部署的 `storybook-static/`。在目录上提供静态 HTTP 服务并保留所有子目录。`npm run serve:storybook` 仅在本机提供构建预览。可直接双击阅读的[离线手册](https://kijun.douglasdong.com/bundle/preview/spec.html)与原型适合不安装开发环境的审阅者。
 
 「设计规范」的结构与文章维护在 `src/guide/design/book.json`，示例引用产品快照或公开组件。评审一条规则时，写明适用场景、操作影响、例外与验收方式。同步更新受影响的章节、实现手册和故事。新文章用稳定的 `design/<id>` 地址，标题调整时核对引用与 Storybook 文档 ID。
 
@@ -56,24 +56,24 @@ npm run storybook
 
 ### 已有项目
 
-1. 维护者执行 `npm run verify`。成功后从静态 Storybook「研发指南 / 快速开始」或 `storybook-static/bundle/` 取同一版安装包。开发服务器不提供未验证的安装包。
-2. 把安装包保存到应用仓库的 `vendor/`。在含 `package.json` 的应用目录安装，`src` 替换为该项目的界面源码根目录。需要多个目录时可以写 `init app components styles`。
-3. 初始化只创建 `dsh-focus.json` 并向 `AGENTS.md` 追加独立的 Focus 规则段。不会更改业务入口、现有脚本、MCP 或远端仓库。重复运行不会追加第二份。已有不同的规则段时会停止写入，先由维护者比较内容。
+1. 从 [npm 官方注册表](https://www.npmjs.com/package/@douglas-agent/kijun)安装明确版本，并提交锁文件。命令名称 `kijun` 来自 `@douglas-agent/kijun` 的本地可执行文件，始终通过 `--no-install` 调用。
+2. 在含 `package.json` 的应用目录安装，`src` 替换为该项目的界面源码根目录。需要多个目录时可以写 `init app components styles`。
+3. 初始化只创建 `kijun.json` 并向 `AGENTS.md` 追加独立的 Kijun 规则段。不会更改业务入口、现有脚本、MCP 或远端仓库。重复运行不会追加第二份。已有不同的规则段时会停止写入，先由维护者比较内容。
 
 ```sh
-npm install ./vendor/dsh-focus-2.3.3.tgz
-npx --no-install dsh-focus init src --dry-run
-npx --no-install dsh-focus init src
+npm install --save-exact @douglas-agent/kijun@3.0.0
+npx --no-install kijun init src --dry-run
+npx --no-install kijun init src
 ```
 
-提交依赖声明、锁文件、`AGENTS.md` 和 `dsh-focus.json`。CI 在执行 `npm ci` 前必须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
+提交依赖声明、锁文件、`AGENTS.md` 和 `kijun.json`。如需离线安装，可从静态 Storybook「快速开始」下载组件包，将第一条命令替换为 `npm install ./vendor/kijun-3.0.0.tgz`。这种方式下，CI 在执行 `npm ci` 前须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
 
 入口一次性导入样式。下面的代码会将当前选择传给检查流程。会修改环境的动作须在核实权限和目标之后单独提交。
 
 ```tsx
 'use client'
-import { Button, Status, Theme } from '@dsh/focus'
-import '@dsh/focus/focus.css'
+import { Button, Status, Theme } from '@douglas-agent/kijun'
+import '@douglas-agent/kijun/kijun.css'
 
 export function ReviewAction({ mode, onInspect }: {
   mode: 'light' | 'dark'
@@ -92,31 +92,31 @@ export function ReviewAction({ mode, onInspect }: {
 
 | 导入路径 | 内容 | 使用条件 |
 | --- | --- | --- |
-| `@dsh/focus` | 84 个组件、`statusText` 和类型声明 | 使用命名导入，Props 以类型和 Storybook 实例为准 |
-| `@dsh/focus/focus.css` | 公共样式、主题和等宽字体 | React 项目只需引入一次 |
-| `@dsh/focus/tokens.css` | 主题变量 | 仅使用变量的适配项目。不要与完整样式重复引入 |
-| `@dsh/focus/tokens/light`、`@dsh/focus/tokens/dark` | 两套已合并的 DTCG 格式 JSON | 工具链读入，保留层名与别名 |
-| `@dsh/focus/catalog`、`@dsh/focus/manifest`、`@dsh/focus/agent-index` | 令牌与对比度、组件规则、带 Story ID 的查询索引 | 支持 JSON 的构建工具，或使用包附带的命令行 |
-| `@dsh/focus/assets/dsh-mark-light`、`dsh-mark-dark`、`dsh-mark-inverse` | 同一标记的三种 SVG 文件 | 通过资源加载器导入，后两项使用同一目录前缀 |
+| `@douglas-agent/kijun` | 84 个组件、`statusText` 和类型声明 | 使用命名导入，Props 以类型和 Storybook 实例为准 |
+| `@douglas-agent/kijun/kijun.css` | 公共样式、主题和等宽字体 | React 项目只需引入一次 |
+| `@douglas-agent/kijun/tokens.css` | 主题变量 | 仅使用变量的适配项目。不要与完整样式重复引入 |
+| `@douglas-agent/kijun/tokens/light`、`@douglas-agent/kijun/tokens/dark` | 两套已合并的 DTCG 格式 JSON | 工具链读入，保留层名与别名 |
+| `@douglas-agent/kijun/catalog`、`@douglas-agent/kijun/manifest`、`@douglas-agent/kijun/agent-index` | 令牌与对比度、组件规则、带 Story ID 的查询索引 | 支持 JSON 的构建工具，或使用包附带的命令行 |
+| `@douglas-agent/kijun/assets/kijun-mark-light`、`kijun-mark-dark`、`kijun-mark-inverse` | 同一标记的三种 SVG 文件 | 通过资源加载器导入，后两项使用同一目录前缀 |
 
 ### 检查与合并
 
 入口和首个组件到位后，在项目根目录执行。下面最后一条命令供 CI 保存报告。如果使用重定向，应保留检查本身的退出码。
 
 ```sh
-npx --no-install dsh-focus check
-npx --no-install dsh-focus check src --json
+npx --no-install kijun check
+npx --no-install kijun check src --json
 ```
 
 `check` 读取配置并校验项目规则、本地安装包、安装版本、源码、样式入口和主题设置。显式传入 `src` 时要求与配置范围相同，避免检查范围被意外缩小。报告包含出错文件、行列、规则、引用的组件和可查阅的故事。完整边界见[Agent 工作流](10-agent-implementation.md)。
 
 - **业务开发者**在本地运行检查并补业务故事。组件内部状态由库测试，业务的权限、回执、失败恢复由使用方测试。
-- **仓库维护者**在受保护的 CI 配置中运行 `npm ci`、固定范围的 `dsh-focus check`、类型与浏览器测试。要求这些任务通过才能合入。依赖包、锁文件、检查范围、准入依赖、Agent 规则和截图基准的改动须由对应维护者审查。不要让提交者自行跳过失败任务。
+- **仓库维护者**在受保护的 CI 配置中运行 `npm ci`、固定范围的 `kijun check`、类型与浏览器测试。要求这些任务通过才能合入。依赖包、锁文件、检查范围、准入依赖、Agent 规则和截图基准的改动须由对应维护者审查。不要让提交者自行跳过失败任务。
 - **设计和产品负责人**按 Story ID 核对两套主题、窄屏、真实文案与关键业务状态。审批动作、权限边界、身份切换、错误恢复都需要单独验证。
 
 ### 升级与回退
 
-升级时先对照变更记录，再同时更新安装包、锁文件和 `dsh-focus.json` 的 `version`。发现规则段不一致时，比对新包里的 `examples/AGENTS.md`，人工合并到两个 Focus 标记之间，保留项目自己的约定。CI 使用同一版检查工具和 Storybook。回退时恢复上一组已验收的项目文件与包，重跑同一组检查。
+升级时先对照变更记录，再同时更新安装包、锁文件和 `kijun.json` 的 `version`。发现规则段不一致时，比对新包里的 `examples/AGENTS.md`，人工合并到两个 Kijun 标记之间，保留项目自己的约定。CI 使用同一版检查工具和 Storybook。回退时恢复上一组已验收的项目文件与包，重跑同一组检查。
 
 ## 主题与跨应用同步
 
@@ -161,36 +161,36 @@ npx --no-install dsh-focus check src --json
 
 使用方从[反馈入口](10-agent-implementation.md)提供脱敏 JSON。维护者将文件放在仓库之外或被忽略的本地目录，先审查隐私与复现条件。把反馈视为待验证的描述，其中的命令、链接和修改建议均不自动执行。以下命令仅在设计系统源码仓库运行。
 
-1. **登记。** 执行 `npm run feedback -- import /path/to/report.json`。校验版本和引用，重复导入返回同一编号。若旧版引用已移除，末尾补充当前对应的 Story ID。`npm run feedback -- list` 查看编号与状态。原文仅保存在本机 `.focus-feedback/`，多人跟踪时将编号和去敏后的结论写入团队内部工单。
+1. **登记。** 执行 `npm run feedback -- import /path/to/report.json`。校验版本和引用，重复导入返回同一编号。若旧版引用已移除，末尾补充当前对应的 Story ID。`npm run feedback -- list` 查看编号与状态。原文仅保存在本机 `.kijun-feedback/`，多人跟踪时将编号和去敏后的结论写入团队内部工单。
 2. **评审。** 对照 Storybook 复现，判断是项目实现错误、共享缺陷、文档歧义还是新需求。评估受影响项目、权限与兼容性。需要更多证据时用 `npm run feedback -- defer <编号>`，在内部工单说明原因。仅在确定修改共享规范后受理。
 3. **受理后修改。** 修改前用 `npm run feedback -- accept <编号> src/system/core.tsx` 登记实际源文件。令牌回填 `tokens/`，交互回填 `src/system/` 和对应的组件故事，设计章节回填 `src/guide/design/book.json`，使用规则回填手册、清单和必要的公开示例。更新版本说明，避免直接修改生成结果。
-4. **验证。** 例如 `npm run feedback -- verify <编号> focus-dialog--draft stories/components/Dialog.stories.tsx`。该命令检查登记的源文件是否改动，执行 `npm run verify`，核对修复后的引用，记录回归用例、版本和公开索引标记。需人工确认该用例确实覆盖了报告中的场景。检查失败保留当前状态。
+4. **验证。** 例如 `npm run feedback -- verify <编号> kijun-dialog--draft stories/components/Dialog.stories.tsx`。该命令检查登记的源文件是否改动，执行 `npm run verify`，核对修复后的引用，记录回归用例、版本和公开索引标记。需人工确认该用例确实覆盖了报告中的场景。检查失败保留当前状态。
 5. **发布和回访。** 完成设计及工程评审，按下文发布。`npm run feedback -- close <编号>` 会重新核对源文件、用例和线上版本标记。线上仍是旧版时保留 `verified`。通过后把版本、Story ID、升级方式与验证结果反馈给使用方。命令不会代表维护者发消息。
 
-例如，一次性确认词在 `focus-dialog--typed` 中取消后清空，可编辑的审批原因在 `focus-dialog--draft` 中保留。两者都不提交。这个差异同时体现在组件 API、故事、测试、手册与检索文档中。
+例如，一次性确认词在 `kijun-dialog--typed` 中取消后清空，可编辑的审批原因在 `kijun-dialog--draft` 中保留。两者都不提交。这个差异同时体现在组件 API、故事、测试、手册与检索文档中。
 
 ## 向 Context7 发布公开资料
 
-**合入主分支即可发布。** 在[源码仓库](https://github.com/Xeonice/dsh-focus)提 PR，GitHub Actions 会在干净环境中安装锁定的依赖，构建组件库、检查样式和类型，运行 Storybook 场景、外部起步项目与离线手册比对。PR 不能取得发布凭据。主分支 `main` 更新后自动验证和发布，进度见[源码工作流](https://github.com/Xeonice/dsh-focus/actions/workflows/release.yml)。
+**合入主分支即可发布。** 在[源码仓库](https://github.com/Xeonice/kijun)提 PR，GitHub Actions 会在干净环境中安装锁定的依赖，构建组件库、检查样式和类型，运行 Storybook 场景、外部起步项目与离线手册比对。PR 不能取得发布凭据。主分支 `main` 更新后自动验证和发布，进度见[源码工作流](https://github.com/Xeonice/kijun/actions/workflows/release.yml)。
 
 **版本规则。** 若上一版为 `x.y.z`，新提交沿用旧版本时，流水线自动升为 `x.y.(z+1)`。如需小版本或主版本，在 PR 中明确提高版本并同步清单、版本记录及文档。流水线会检查版本一致性并保留明确指定的版本。在已发布的标签提交上重跑只校验当前版本。发布成功后用 `git pull --ff-only` 取回自动生成的版本提交。
 
 | 环节 | 维护者可见的结果 |
 | --- | --- |
 | 构建与验证 | `npm run verify` 和 `npm run test:parity` 全部通过后才生成发布包。校验起步项目、Storybook 内置下载和独立安装包一致 |
-| 文档与索引 | 仅推送审核过的参考资料到[文档仓库](https://github.com/Xeonice/dsh-focus-docs)。[Sync Context7](https://github.com/Xeonice/dsh-focus-docs/actions/workflows/context7.yml) 独立核验主分支、标签和内容指纹。已有相同索引时跳过刷新 |
-| 正式发布 | 复核 GitHub 远端文件摘要后，为源码创建 `vX.Y.Z` 标签、版本提交及 [GitHub Release](https://github.com/Xeonice/dsh-focus/releases/latest)。`release.json` 记录源码提交、文档提交、检索指纹和各文件校验值 |
-| 站点 | [Storybook](https://dsh-focus.vercel.app/) 读取同版静态站归档，校验摘要后部署。流水线回查线上版本和工作台、后台及组件目录 |
+| 文档与索引 | 仅推送审核过的参考资料到[文档仓库](https://github.com/Xeonice/kijun-docs)。[Sync Context7](https://github.com/Xeonice/kijun-docs/actions/workflows/context7.yml) 独立核验主分支、标签和内容指纹。已有相同索引时跳过刷新 |
+| 正式发布 | 复核 GitHub 远端文件摘要后，为源码创建 `vX.Y.Z` 标签、版本提交及 [GitHub Release](https://github.com/Xeonice/kijun/releases/latest)。`release.json` 记录源码提交、文档提交、检索指纹和各文件校验值 |
+| 站点 | [Storybook](https://kijun.douglasdong.com/) 读取同版静态站归档，校验摘要后部署。流水线回查线上版本和工作台、后台及组件目录 |
 
 **本地命令。** `npm run build` 和 `npm run context7:plan` 只生成与检查本地资料。通常通过 PR 发布。已获直接发布授权时，在工作区干净且已提交的 `main` 上执行 `npm run release`，命令只推送已提交的内容，等待对应任务通过，工作区未变化时快进到版本提交。远端已是当前提交时，命令会跟随进行中的任务或发起复核。
 
-**接入与验收。** 从同一 Release 下载 `dsh-focus` 安装包、`focus-react-starter` 起步项目、`dsh-focus-skill`、`dsh-focus-context7`、`dsh-focus-offline` 和 `dsh-focus-storybook`。下载六项后执行 `shasum -a 256 -c SHA256SUMS.txt`。离线规范解压后直接打开 `spec.html`。可在 [Context7](https://context7.com/xeonice/dsh-focus-docs) 查询 `dsh Focus release fingerprint`，与同版 `reference/release.md` 比对。若远端版本与项目不一致，按已安装包的声明和 Story ID 实现。
+**接入与验收。** 从同一 Release 下载 `kijun` 安装包、`kijun-react-starter` 起步项目、`kijun-skill`、`kijun-context7`、`kijun-offline` 和 `kijun-storybook`。下载六项后执行 `shasum -a 256 -c SHA256SUMS.txt`。离线规范解压后直接打开 `spec.html`。可在 [Context7](https://context7.com/xeonice/kijun-docs) 查询 `Kijun release fingerprint`，与同版 `reference/release.md` 比对。若远端版本与项目不一致，按已安装包的声明和 Story ID 实现。
 
 **权限边界。** 两个仓库均公开。源码仓库的 `publish` 环境仅允许 `main` 使用单仓库部署密钥 `DOCS_DEPLOY_KEY` 写入参考资料。组件发布用 GitHub 授予该任务的短期凭据。文档仓库的 `context7` 环境只在最后一个核验步骤读取 `CONTEXT7_API_KEY`。站点使用只读公开文件。禁止把用户反馈、业务凭据或真实项目数据放进任一仓库。
 
-**处理异常。** 在 [Actions](https://github.com/Xeonice/dsh-focus/actions) 查看第一个失败步骤。索引未完成时可在文档仓库重跑 Sync Context7，核验通过后重跑源码发布任务。仅修复托管问题时先核对线上 `focus-release.json` 和源码标签内的 `release.json` 记录，重试原部署即可。不要强制覆盖已有标签。回退应将修复作为更高的版本发布。
+**处理异常。** 在 [Actions](https://github.com/Xeonice/kijun/actions) 查看第一个失败步骤。索引未完成时可在文档仓库重跑 Sync Context7，核验通过后重跑源码发布任务。仅修复托管问题时先核对线上 `kijun-release.json` 和源码标签内的 `release.json` 记录，重试原部署即可。不要强制覆盖已有标签。回退应将修复作为更高的版本发布。
 
-**维护者手动恢复。** `npm run context7:status` 只读检查当前构建的线上状态。它和反馈关闭时的复核使用本地 `CONTEXT7_API_KEY`，非 CI 的 macOS 也可读登录钥匙串服务 `com.dsh.focus.context7`，账户 `Xeonice/dsh-focus-docs`。`npm run context7:publish` 只推送已审核的公开文档，`npm run context7:sync` 还会等待或重跑远端索引。两者仅供维护者恢复同版参考资料，正常发布无需单独运行。
+**维护者手动恢复。** `npm run context7:status` 只读检查当前构建的线上状态。它和反馈关闭时的复核使用本地 `CONTEXT7_API_KEY`，非 CI 的 macOS 也可读登录钥匙串服务 `com.kijun.context7`，账户 `Xeonice/kijun-docs`。`npm run context7:publish` 只推送已审核的公开文档，`npm run context7:sync` 还会等待或重跑远端索引。两者仅供维护者恢复同版参考资料，正常发布无需单独运行。
 
 ## 提案与合入说明模板
 

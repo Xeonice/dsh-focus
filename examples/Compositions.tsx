@@ -1,5 +1,5 @@
 'use client'
-// 可独立使用的交互示例。应用根节点加载 @dsh/focus/focus.css，数据与保存回执均为本地演示。
+// 可独立使用的交互示例。应用根节点加载 @douglas-agent/kijun/kijun.css，数据与保存回执均为本地演示。
 import { useRef, useState } from 'react'
 import {
   Button,
@@ -26,7 +26,7 @@ import {
   Tag,
   Timeline,
   type SortOrder,
-} from '@dsh/focus'
+} from '@douglas-agent/kijun'
 
 export function ConsoleLayout() {
   const [page, setPage] = useState('overview')

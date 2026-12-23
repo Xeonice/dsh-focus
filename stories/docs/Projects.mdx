@@ -11,28 +11,28 @@ import { ChapterLinks } from '../../.storybook/DocParts'
 
 ## 在项目中组合队列与详情
 
-在[任务收件箱](?path=/story/integration--task-inbox-example)中选择第二条任务，切换项目。检查同名任务不会沿用上一个项目的选择，再切换到空项目并返回。这个例子从 `@dsh/focus` 导入公开组件。可直接下载[完整 TSX](./bundle/examples/TaskInbox.tsx)和[配套 CSS](./bundle/examples/task-inbox.css)。
+在[任务收件箱](?path=/story/integration--task-inbox-example)中选择第二条任务，切换项目。检查同名任务不会沿用上一个项目的选择，再切换到空项目并返回。这个例子从 `@douglas-agent/kijun` 导入公开组件。可直接下载[完整 TSX](./bundle/examples/TaskInbox.tsx)和[配套 CSS](./bundle/examples/task-inbox.css)。
 
 | 要处理的需求 | 可复用组件 | 交互验证 |
 | --- | --- | --- |
-| 连续查看多条任务 | [SplitView](?path=/docs/focus-splitview--使用规范)、[Queue](?path=/docs/focus-queue--使用规范) | [方向键跳过禁用项](?path=/story/focus-queue--keyboard) |
-| 判断当前状态 | [Status](?path=/docs/focus-status--使用规范)、[Notice](?path=/docs/focus-notice--使用规范) | [全部运行状态](?path=/story/focus-status--lifecycle) |
-| 处理空结果 | [EmptyState](?path=/docs/focus-emptystate--使用规范) | [清除筛选](?path=/story/focus-emptystate--filtered) |
+| 连续查看多条任务 | [SplitView](?path=/docs/kijun-splitview--使用规范)、[Queue](?path=/docs/kijun-queue--使用规范) | [方向键跳过禁用项](?path=/story/kijun-queue--keyboard) |
+| 判断当前状态 | [Status](?path=/docs/kijun-status--使用规范)、[Notice](?path=/docs/kijun-notice--使用规范) | [全部运行状态](?path=/story/kijun-status--lifecycle) |
+| 处理空结果 | [EmptyState](?path=/docs/kijun-emptystate--使用规范) | [清除筛选](?path=/story/kijun-emptystate--filtered) |
 
 ## 工作台
 
-从[工作台首页](?path=/story/dsh--home)的待审批任务进入[生产操作审批](?path=/story/dsh--approvals)。先检查实际目标和请求，再输入确认值。批准后还需单独执行。使用[执行详情](?path=/story/dsh--run)查看日志和产物。
+从[工作台首页](?path=/story/kijun--home)的待审批任务进入[生产操作审批](?path=/story/kijun--approvals)。先检查实际目标和请求，再输入确认值。批准后还需单独执行。使用[执行详情](?path=/story/kijun--run)查看日志和产物。
 
-- [新建任务](?path=/story/dsh--new)中的约束决定执行范围。
-- [沙箱恢复](?path=/story/dsh--sandboxes)演示快照来源、资源调整与重启位置。
+- [新建任务](?path=/story/kijun--new)中的约束决定执行范围。
+- [沙箱恢复](?path=/story/kijun--sandboxes)演示快照来源、资源调整与重启位置。
 - [只读身份](?path=/story/flow--read-only)用于检查无写入权限时的说明与返回路径。
 
 ## 管理后台
 
 从[模型路由](?path=/story/admin--admin)定位延迟异常，进入[编辑路由](?path=/story/admin--edit)，比较权重与当前版本。提交生成申请，复核后才能发布。
 
-- [数据表](?path=/docs/focus-datatable--使用规范)演示排序、空结果和列对齐。
-- [配置差异](?path=/docs/focus-codediff--使用规范)演示变更前后值和脱敏。
+- [数据表](?path=/docs/kijun-datatable--使用规范)演示排序、空结果和列对齐。
+- [配置差异](?path=/docs/kijun-codediff--使用规范)演示变更前后值和脱敏。
 - [申请人不能自审](?path=/story/flow--own-change)与[过期基线](?path=/story/flow--stale-change)展示两种阻断路径。
 
 ## 接入和评审

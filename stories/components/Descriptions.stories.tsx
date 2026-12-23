@@ -4,7 +4,7 @@ import { guidance } from '../guidance'
 
 /** 以键值对展示单个对象的属性。 */
 const meta = {
-  id: 'focus-descriptions',
+  id: 'kijun-descriptions',
   title: '数据展示/Descriptions 描述列表',
   component: Descriptions,
   tags: ['autodocs'],

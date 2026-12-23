@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 在有限空间中从树状资源中选择一项。 */
 const meta = {
-  id: 'focus-treeselect',
+  id: 'kijun-treeselect',
   title: '数据录入/TreeSelect 树选择',
   component: TreeSelect,
   tags: ['autodocs'],

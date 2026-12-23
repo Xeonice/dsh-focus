@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Dialog, CommandSearch } from '@dsh/focus'
+import { Dialog, CommandSearch } from '@douglas-agent/kijun'
 
 export type SearchResult = {
   id: string

@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 /** 编辑预算、权重或并发上限等可以计算的量。 */
 const meta = {
-  id: 'focus-inputnumber',
+  id: 'kijun-inputnumber',
   title: '数据录入/InputNumber 数字输入框',
   component: InputNumber,
   tags: ['autodocs'],

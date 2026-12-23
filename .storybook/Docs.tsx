@@ -79,7 +79,7 @@ export default function Docs({ context, children }: PropsWithChildren<DocsContai
     }
   }, [context])
   return (
-    <div data-theme={mode} className="focus-docs" ref={host}>
+    <div data-theme={mode} className="kijun-docs" ref={host}>
       <ThemeContext.Provider value={mode}>
         <DocsContainer context={context} theme={themes[mode]}>
           {children}

@@ -45,7 +45,7 @@ function scope(name, args, render, text) {
   function value(key, node) {
     if (node.type === 'Literal' && ['string', 'boolean', 'number'].includes(typeof node.value)) {
       values[key] = node.value
-      return 'FOCUS_ARG_' + key
+      return 'KIJUN_ARG_' + key
     }
     const raw = text(node)
     if (raw === 'fn()') return key === 'onClick' ? "()=>console.info('点击按钮')" : '()=>{}'
@@ -117,7 +117,7 @@ async function compositions(components, standalone) {
       return names.length ? ['import {' + names.join(',') + "} from '" + node.source.value + "'"] : []
     })
     const snippet = await format(
-      ["'use client'", ...deps, "import '@dsh/focus/focus.css'", '', code].join('\n'),
+      ["'use client'", ...deps, "import '@douglas-agent/kijun/kijun.css'", '', code].join('\n'),
       {
         parser: 'typescript',
         singleQuote: true,
@@ -132,7 +132,7 @@ async function compositions(components, standalone) {
   const input = await readFile(file, 'utf8')
   await updateFile(
     gallery + '/compositions.tsx',
-    input.replace("from '@dsh/focus'", "from '../../../src/system'"),
+    input.replace("from '@douglas-agent/kijun'", "from '../../../src/system'"),
   )
 }
 
@@ -163,11 +163,11 @@ export async function examples(components, { standalone = true } = {}) {
       if (!['react', '../../src/system', '../src/system'].includes(mod)) continue
       for (const spec of n.specifiers)
         imports.set(spec.local.name, [
-          mod.startsWith('.') ? '@dsh/focus' : mod,
+          mod.startsWith('.') ? '@douglas-agent/kijun' : mod,
           n.importKind === 'type' || spec.importKind === 'type',
         ])
     }
-    imports.set(name + 'Props', ['@dsh/focus', true])
+    imports.set(name + 'Props', ['@douglas-agent/kijun', true])
     for (const decl of exports) {
       const { id, init } = decl.declarations[0]
       const item = members(init)
@@ -201,7 +201,7 @@ export async function examples(components, { standalone = true } = {}) {
           groups.get(mod).push((type ? 'type ' : '') + key)
         }
       const deps = [...groups].map(([path, keys]) => 'import { ' + keys.join(', ') + " } from '" + path + "'")
-      deps.push("import '@dsh/focus/focus.css'")
+      deps.push("import '@douglas-agent/kijun/kijun.css'")
       const template = await format("'use client'\n\n" + deps.join('\n') + '\n\n' + code, {
         parser: 'typescript',
         singleQuote: true,
@@ -211,14 +211,14 @@ export async function examples(components, { standalone = true } = {}) {
       })
       const recipe = { values, template }
       const result = exampleCode(recipe)
-      assert.doesNotMatch(result, /focus-sample|storybook\/test|FOCUS_ARG_|\bfn\(\)|\.\.\/src/, storyId)
+      assert.doesNotMatch(result, /kijun-sample|storybook\/test|KIJUN_ARG_|\bfn\(\)|\.\.\/src/, storyId)
       examples[storyId] = recipe
       // The offline guide executes the same TSX as the consumer, without eval or a second example registry.
       // These are already part of a client-only preview. Keep the directive on consumer snippets.
       const local = result
         .replace(/^'use client'\s*/, '')
-        .replace("from '@dsh/focus'", "from '../../../src/system'")
-        .replace("import '@dsh/focus/focus.css'", '')
+        .replace("from '@douglas-agent/kijun'", "from '../../../src/system'")
+        .replace("import '@douglas-agent/kijun/kijun.css'", '')
       await updateFile(gallery + '/' + storyId + '.tsx', local)
       if (standalone) await writeFile(dest + '/' + storyId + '.tsx', result)
     }
@@ -253,10 +253,10 @@ export async function examples(components, { standalone = true } = {}) {
       JSON.stringify({
         extends: '../../../tsconfig.json',
         include: ['*.tsx', '../../../examples/styles.d.ts'],
-        compilerOptions: { paths: { '@dsh/focus': ['../../../dist/index.d.ts'] } },
+        compilerOptions: { paths: { '@douglas-agent/kijun': ['../../../dist/index.d.ts'] } },
       }),
     )
-  console.log('Focus · ' + Object.keys(examples).length + ' standalone React examples')
+  console.log('Kijun · ' + Object.keys(examples).length + ' standalone React examples')
   const { routes, search, extra, chapters } = await publication(stories)
   for (const [name, data] of Object.entries({ routes, search, extra, handbook: chapters })) {
     await updateFile(out + '/' + name + '.json', JSON.stringify(data) + '\n')

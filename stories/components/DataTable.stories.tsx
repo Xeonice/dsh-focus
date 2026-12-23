@@ -8,7 +8,7 @@ import { expect, fn } from 'storybook/test'
 
 /** 对同类型对象逐行扫描、对齐数值和比较差异。 */
 const meta = {
-  id: 'focus-datatable',
+  id: 'kijun-datatable',
   title: '数据展示/DataTable 数据表',
   component: DataTable,
   tags: ['autodocs'],

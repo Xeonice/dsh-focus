@@ -1,14 +1,14 @@
 {
-  "name": "@dsh/focus",
-  "version": "2.3.3",
+  "name": "@douglas-agent/kijun",
+  "version": "3.0.0",
   "themeAttribute": "data-theme",
   "themes": [
     "light",
     "dark"
   ],
-  "stylesheet": "@dsh/focus/focus.css",
+  "stylesheet": "@douglas-agent/kijun/kijun.css",
   "definition": {
-    "react": "可从 @dsh/focus 导入",
+    "react": "可从 @douglas-agent/kijun 导入",
     "pattern": "工作台提供可交互的页面实例，业务逻辑由项目接入",
     "contract": "扩展场景的设计约定，未交付对应组件或完整页面"
   },
@@ -1031,25 +1031,30 @@
       ]
     },
     {
-      "name": "DshMark",
+      "name": "KijunMark",
       "title": "品牌标记",
       "category": "基础",
       "kind": "react",
       "scene": "home",
-      "purpose": "标识 dsh 工作空间，前后台保持同一几何形态。",
+      "purpose": "标识 Kijun 工作空间，前后台保持同一几何形态。",
       "anatomy": [
-        "双斜线与三角形",
-        "品牌文字或名称"
+        "竖直主干与分离的上下斜臂",
+        "完整字标或独立图形"
       ],
       "states": [
         "标准",
         "单色反白",
         "装饰"
       ],
-      "keyboard": "和 dsh 文字并置时隐藏 SVG 的读屏名称，单独表达品牌时提供 label。首页链接另给目的地名称。",
-      "guidance": "默认 30 × 26，保持原有比例，四周清晰空间至少 6px。采用 accent-mark 或可读的单色。",
-      "avoid": "禁止拉伸、添加投影、用标志表示运行状态，或按后台身份改图形。",
+      "keyboard": "独立使用时提供 label，链接已有无障碍名称时隐藏 SVG 的读屏名称。",
+      "guidance": "侧栏收起时用 symbol，展开时用 wordmark。字标已包含首字母 K，保留至少 6px 净空。",
+      "avoid": "不要将图形与完整字标并排。禁止拉伸、加投影、用标志表示运行状态或按后台身份改图形。",
       "props": [
+        [
+          "variant",
+          "'symbol' | 'wordmark'",
+          "symbol 为独立图形，wordmark 为完整字标，默认 symbol"
+        ],
         [
           "label",
           "string",
@@ -1058,7 +1063,7 @@
         [
           "width / height",
           "number",
-          "保持 30 ∶ 26"
+          "图形 30 ∶ 26，字标 91 ∶ 38"
         ],
         [
           "color",
@@ -1066,7 +1071,7 @@
           "继承 currentColor"
         ]
       ],
-      "example": "<DshMark label=\"dsh\" />",
+      "example": "<KijunMark variant=\"wordmark\" label=\"Kijun\" />",
       "tokens": [
         "--ah-accent-mark",
         "--ah-button-fg"
@@ -5168,7 +5173,7 @@
         "--ah-panel-shadow"
       ],
       "composeWith": [
-        "DshMark",
+        "KijunMark",
         "Theme",
         "SplitView",
         "Queue",
@@ -5941,511 +5946,511 @@
         "ant": "Button",
         "title": "按钮",
         "category": "通用",
-        "focus": "Button",
+        "kijun": "Button",
         "status": "existing"
       },
       {
         "ant": "FloatButton",
         "title": "悬浮按钮",
         "category": "通用",
-        "focus": "FloatButton",
+        "kijun": "FloatButton",
         "status": "new"
       },
       {
         "ant": "Icon",
         "title": "图标",
         "category": "通用",
-        "focus": "Icon",
+        "kijun": "Icon",
         "status": "new"
       },
       {
         "ant": "Typography",
         "title": "排版",
         "category": "通用",
-        "focus": "Typography",
+        "kijun": "Typography",
         "status": "new"
       },
       {
         "ant": "Divider",
         "title": "分割线",
         "category": "布局",
-        "focus": "Divider",
+        "kijun": "Divider",
         "status": "new"
       },
       {
         "ant": "Flex",
         "title": "弹性布局",
         "category": "布局",
-        "focus": "Flex",
+        "kijun": "Flex",
         "status": "new"
       },
       {
         "ant": "Grid",
         "title": "栅格",
         "category": "布局",
-        "focus": "Grid",
+        "kijun": "Grid",
         "status": "new"
       },
       {
         "ant": "Layout",
         "title": "布局",
         "category": "布局",
-        "focus": "Layout",
+        "kijun": "Layout",
         "status": "new"
       },
       {
         "ant": "Masonry",
         "title": "瀑布流",
         "category": "布局",
-        "focus": "Masonry",
+        "kijun": "Masonry",
         "status": "new"
       },
       {
         "ant": "Space",
         "title": "间距",
         "category": "布局",
-        "focus": "Space",
+        "kijun": "Space",
         "status": "new"
       },
       {
         "ant": "Splitter",
         "title": "分隔面板",
         "category": "布局",
-        "focus": "Splitter",
+        "kijun": "Splitter",
         "status": "new"
       },
       {
         "ant": "Anchor",
         "title": "锚点",
         "category": "导航",
-        "focus": "Anchor",
+        "kijun": "Anchor",
         "status": "new"
       },
       {
         "ant": "Breadcrumb",
         "title": "面包屑",
         "category": "导航",
-        "focus": "Breadcrumb",
+        "kijun": "Breadcrumb",
         "status": "new"
       },
       {
         "ant": "Dropdown",
         "title": "下拉菜单",
         "category": "导航",
-        "focus": "Dropdown",
+        "kijun": "Dropdown",
         "status": "new"
       },
       {
         "ant": "Menu",
         "title": "导航菜单",
         "category": "导航",
-        "focus": "Menu",
+        "kijun": "Menu",
         "status": "new"
       },
       {
         "ant": "Pagination",
         "title": "分页",
         "category": "导航",
-        "focus": "Pagination",
+        "kijun": "Pagination",
         "status": "new"
       },
       {
         "ant": "Steps",
         "title": "步骤条",
         "category": "导航",
-        "focus": "Steps",
+        "kijun": "Steps",
         "status": "new"
       },
       {
         "ant": "Tabs",
         "title": "标签页",
         "category": "导航",
-        "focus": "Tabs",
+        "kijun": "Tabs",
         "status": "existing"
       },
       {
         "ant": "AutoComplete",
         "title": "自动完成",
         "category": "数据录入",
-        "focus": "AutoComplete",
+        "kijun": "AutoComplete",
         "status": "new"
       },
       {
         "ant": "Cascader",
         "title": "级联选择",
         "category": "数据录入",
-        "focus": "Cascader",
+        "kijun": "Cascader",
         "status": "new"
       },
       {
         "ant": "Checkbox",
         "title": "多选框",
         "category": "数据录入",
-        "focus": "Checkbox",
+        "kijun": "Checkbox",
         "status": "existing"
       },
       {
         "ant": "ColorPicker",
         "title": "颜色选择器",
         "category": "数据录入",
-        "focus": "ColorPicker",
+        "kijun": "ColorPicker",
         "status": "new"
       },
       {
         "ant": "DatePicker",
         "title": "日期选择框",
         "category": "数据录入",
-        "focus": "DatePicker",
+        "kijun": "DatePicker",
         "status": "new"
       },
       {
         "ant": "Form",
         "title": "表单",
         "category": "数据录入",
-        "focus": "Form",
+        "kijun": "Form",
         "status": "new"
       },
       {
         "ant": "Input",
         "title": "输入框",
         "category": "数据录入",
-        "focus": "Field",
+        "kijun": "Field",
         "status": "existing"
       },
       {
         "ant": "InputNumber",
         "title": "数字输入框",
         "category": "数据录入",
-        "focus": "InputNumber",
+        "kijun": "InputNumber",
         "status": "new"
       },
       {
         "ant": "Mentions",
         "title": "提及",
         "category": "数据录入",
-        "focus": "Mentions",
+        "kijun": "Mentions",
         "status": "new"
       },
       {
         "ant": "Radio",
         "title": "单选框",
         "category": "数据录入",
-        "focus": "Radio",
+        "kijun": "Radio",
         "status": "new"
       },
       {
         "ant": "Rate",
         "title": "评分",
         "category": "数据录入",
-        "focus": "Rate",
+        "kijun": "Rate",
         "status": "new"
       },
       {
         "ant": "Select",
         "title": "选择器",
         "category": "数据录入",
-        "focus": "SelectField",
+        "kijun": "SelectField",
         "status": "existing"
       },
       {
         "ant": "Slider",
         "title": "滑动输入条",
         "category": "数据录入",
-        "focus": "Slider",
+        "kijun": "Slider",
         "status": "new"
       },
       {
         "ant": "Switch",
         "title": "开关",
         "category": "数据录入",
-        "focus": "Switch",
+        "kijun": "Switch",
         "status": "existing"
       },
       {
         "ant": "TimePicker",
         "title": "时间选择框",
         "category": "数据录入",
-        "focus": "TimePicker",
+        "kijun": "TimePicker",
         "status": "new"
       },
       {
         "ant": "Transfer",
         "title": "穿梭框",
         "category": "数据录入",
-        "focus": "Transfer",
+        "kijun": "Transfer",
         "status": "new"
       },
       {
         "ant": "TreeSelect",
         "title": "树选择",
         "category": "数据录入",
-        "focus": "TreeSelect",
+        "kijun": "TreeSelect",
         "status": "new"
       },
       {
         "ant": "Upload",
         "title": "上传",
         "category": "数据录入",
-        "focus": "Upload",
+        "kijun": "Upload",
         "status": "new"
       },
       {
         "ant": "Avatar",
         "title": "头像",
         "category": "数据展示",
-        "focus": "Avatar",
+        "kijun": "Avatar",
         "status": "new"
       },
       {
         "ant": "Badge",
         "title": "徽标数",
         "category": "数据展示",
-        "focus": "Badge",
+        "kijun": "Badge",
         "status": "new"
       },
       {
         "ant": "Calendar",
         "title": "日历",
         "category": "数据展示",
-        "focus": "Calendar",
+        "kijun": "Calendar",
         "status": "new"
       },
       {
         "ant": "Card",
         "title": "卡片",
         "category": "数据展示",
-        "focus": "Card",
+        "kijun": "Card",
         "status": "new"
       },
       {
         "ant": "Carousel",
         "title": "走马灯",
         "category": "数据展示",
-        "focus": "Carousel",
+        "kijun": "Carousel",
         "status": "new"
       },
       {
         "ant": "Collapse",
         "title": "折叠面板",
         "category": "数据展示",
-        "focus": "Collapse",
+        "kijun": "Collapse",
         "status": "new"
       },
       {
         "ant": "Descriptions",
         "title": "描述列表",
         "category": "数据展示",
-        "focus": "Descriptions",
+        "kijun": "Descriptions",
         "status": "new"
       },
       {
         "ant": "Empty",
         "title": "空状态",
         "category": "数据展示",
-        "focus": "EmptyState",
+        "kijun": "EmptyState",
         "status": "existing"
       },
       {
         "ant": "Image",
         "title": "图片",
         "category": "数据展示",
-        "focus": "Image",
+        "kijun": "Image",
         "status": "new"
       },
       {
         "ant": "List",
         "title": "列表",
         "category": "数据展示",
-        "focus": "RecordList",
+        "kijun": "RecordList",
         "status": "migration"
       },
       {
         "ant": "Listy",
         "title": "虚拟列表",
         "category": "数据展示",
-        "focus": "VirtualList",
+        "kijun": "VirtualList",
         "status": "new"
       },
       {
         "ant": "Popover",
         "title": "气泡卡片",
         "category": "数据展示",
-        "focus": "Popover",
+        "kijun": "Popover",
         "status": "new"
       },
       {
         "ant": "QRCode",
         "title": "二维码",
         "category": "数据展示",
-        "focus": "QRCode",
+        "kijun": "QRCode",
         "status": "new"
       },
       {
         "ant": "Segmented",
         "title": "分段控制器",
         "category": "数据展示",
-        "focus": "SegmentedControl",
+        "kijun": "SegmentedControl",
         "status": "existing"
       },
       {
         "ant": "Statistic",
         "title": "统计数值",
         "category": "数据展示",
-        "focus": "Statistic",
+        "kijun": "Statistic",
         "status": "new"
       },
       {
         "ant": "Table",
         "title": "表格",
         "category": "数据展示",
-        "focus": "DataTable",
+        "kijun": "DataTable",
         "status": "existing"
       },
       {
         "ant": "Tag",
         "title": "标签",
         "category": "数据展示",
-        "focus": "Tag",
+        "kijun": "Tag",
         "status": "new"
       },
       {
         "ant": "Timeline",
         "title": "时间轴",
         "category": "数据展示",
-        "focus": "Timeline",
+        "kijun": "Timeline",
         "status": "new"
       },
       {
         "ant": "Tooltip",
         "title": "文字提示",
         "category": "数据展示",
-        "focus": "Tooltip",
+        "kijun": "Tooltip",
         "status": "new"
       },
       {
         "ant": "Tour",
         "title": "漫游式引导",
         "category": "数据展示",
-        "focus": "Tour",
+        "kijun": "Tour",
         "status": "new"
       },
       {
         "ant": "Tree",
         "title": "树形控件",
         "category": "数据展示",
-        "focus": "Tree",
+        "kijun": "Tree",
         "status": "new"
       },
       {
         "ant": "Alert",
         "title": "警告提示",
         "category": "反馈",
-        "focus": "Notice",
+        "kijun": "Notice",
         "status": "existing"
       },
       {
         "ant": "Drawer",
         "title": "抽屉",
         "category": "反馈",
-        "focus": "Drawer",
+        "kijun": "Drawer",
         "status": "new"
       },
       {
         "ant": "Message",
         "title": "全局提示",
         "category": "反馈",
-        "focus": "Message",
+        "kijun": "Message",
         "status": "new"
       },
       {
         "ant": "Modal",
         "title": "对话框",
         "category": "反馈",
-        "focus": "Dialog",
+        "kijun": "Dialog",
         "status": "existing"
       },
       {
         "ant": "Notification",
         "title": "通知提醒框",
         "category": "反馈",
-        "focus": "Notification",
+        "kijun": "Notification",
         "status": "new"
       },
       {
         "ant": "Popconfirm",
         "title": "气泡确认框",
         "category": "反馈",
-        "focus": "Popconfirm",
+        "kijun": "Popconfirm",
         "status": "new"
       },
       {
         "ant": "Progress",
         "title": "进度条",
         "category": "反馈",
-        "focus": "Progress",
+        "kijun": "Progress",
         "status": "new"
       },
       {
         "ant": "Result",
         "title": "结果",
         "category": "反馈",
-        "focus": "Result",
+        "kijun": "Result",
         "status": "new"
       },
       {
         "ant": "Skeleton",
         "title": "骨架屏",
         "category": "反馈",
-        "focus": "Skeleton",
+        "kijun": "Skeleton",
         "status": "existing"
       },
       {
         "ant": "Spin",
         "title": "加载中",
         "category": "反馈",
-        "focus": "Spin",
+        "kijun": "Spin",
         "status": "new"
       },
       {
         "ant": "Watermark",
         "title": "水印",
         "category": "反馈",
-        "focus": "Watermark",
+        "kijun": "Watermark",
         "status": "new"
       },
       {
         "ant": "Affix",
         "title": "固钉",
         "category": "其他",
-        "focus": "Affix",
+        "kijun": "Affix",
         "status": "new"
       },
       {
         "ant": "App",
         "title": "包裹组件",
         "category": "其他",
-        "focus": "App",
+        "kijun": "App",
         "status": "new"
       },
       {
         "ant": "BorderBeam",
         "title": "边框流光",
         "category": "其他",
-        "focus": "BorderBeam",
+        "kijun": "BorderBeam",
         "status": "new"
       },
       {
         "ant": "ConfigProvider",
         "title": "全局化配置",
         "category": "其他",
-        "focus": "ConfigProvider",
+        "kijun": "ConfigProvider",
         "status": "new"
       },
       {
         "ant": "Util",
         "title": "工具类",
         "category": "其他",
-        "focus": "GetProps / GetProp / GetRef",
+        "kijun": "GetProps / GetProp / GetRef",
         "status": "types"
       }
     ]

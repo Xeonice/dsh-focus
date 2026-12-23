@@ -4,8 +4,8 @@ import { template, validateFeedback } from '../src/guide/feedback-schema.ts'
 
 export function installSkill(args) {
   if (args.length && !(args.length === 1 && args[0] === '--dry-run'))
-    throw Error('用法 dsh-focus skill [--dry-run]')
-  const root = '.agents/skills/dsh-focus'
+    throw Error('用法 kijun skill [--dry-run]')
+  const root = '.agents/skills/kijun-design'
   const dirs = ['.agents', '.agents/skills', root, root + '/agents']
   for (const dir of dirs) {
     const stat = lstatSync(dir, { throwIfNoEntry: false })
@@ -14,11 +14,11 @@ export function installSkill(args) {
   const pending = []
   for (const file of skillFiles) {
     const path = root + '/' + file
-    const text = readFileSync(new URL('../skills/dsh-focus/' + file, import.meta.url), 'utf8')
+    const text = readFileSync(new URL('../skills/kijun-design/' + file, import.meta.url), 'utf8')
     const stat = lstatSync(path, { throwIfNoEntry: false })
     if (!stat) pending.push({ path, text })
     else if (!stat.isFile() || stat.nlink !== 1 || readFileSync(path, 'utf8') !== text)
-      throw Error('保留已有 Skill。请与包内 skills/dsh-focus/ 对比后合并 ' + path)
+      throw Error('保留已有 Skill。请与包内 skills/kijun-design/ 对比后合并 ' + path)
   }
   const dryRun = args.includes('--dry-run')
   if (!dryRun && pending.length) {
@@ -53,6 +53,6 @@ export function localCommand(db, command, args) {
     return { ok: true, reference, version }
   }
   if (args.length !== 1 || !supported(db, args[0]))
-    throw Error('用法 dsh-focus feedback <Story ID 或规范路径> 或 feedback --check <文件路径>')
+    throw Error('用法 kijun feedback <Story ID 或规范路径> 或 feedback --check <文件路径>')
   return template(db.version, args[0])
 }

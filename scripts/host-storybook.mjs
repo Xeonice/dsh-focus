@@ -11,7 +11,7 @@ import { hash } from './release-assets.mjs'
 
 export function archiveFor({ version, sha256 }) {
   assert.match(version, /^\d+\.\d+\.\d+$/)
-  const name = 'dsh-focus-storybook-' + version + '.zip'
+  const name = 'kijun-storybook-' + version + '.zip'
   assert.match(sha256[name], /^[0-9a-f]{64}$/)
   return {
     name,
@@ -22,7 +22,7 @@ export function archiveFor({ version, sha256 }) {
 
 export async function install(manifest, output = 'storybook-static', request = fetch) {
   const { url, name, digest } = archiveFor(manifest)
-  const temp = mkdtempSync(join(tmpdir(), 'focus-web-'))
+  const temp = mkdtempSync(join(tmpdir(), 'kijun-web-'))
   try {
     let bytes
     for (let i = 0; i < 12; i++) {
@@ -41,7 +41,7 @@ export async function install(manifest, output = 'storybook-static', request = f
     assert(paths.includes('index.html') && paths.includes('iframe.html'))
     for (const path of paths) assert(!/(^|\/)\.|^\/|\\/.test(path), 'Unsafe archive entry')
     execFileSync('unzip', ['-oq', zip, '-d', output])
-    assert.deepEqual(json(join(output, 'focus-release.json')), {
+    assert.deepEqual(json(join(output, 'kijun-release.json')), {
       version: manifest.version,
       marker: manifest.marker,
     })
@@ -56,7 +56,7 @@ export async function checkLive(manifest) {
   for (let i = 0; i < 42; i++) {
     try {
       const response = await fetch(
-        site + '/focus-release.json?version=' + manifest.version + '&attempt=' + i,
+        site + '/kijun-release.json?version=' + manifest.version + '&attempt=' + i,
         { signal: AbortSignal.timeout(8000), redirect: 'error' },
       )
       if (response.ok) {
@@ -65,7 +65,7 @@ export async function checkLive(manifest) {
           const { entries } = await (
             await fetch(site + '/index.json', { redirect: 'error', signal: AbortSignal.timeout(8000) })
           ).json()
-          assert(entries['focus-dialog--draft'] && entries['dsh--home'] && entries['admin--admin'])
+          assert(entries['kijun-dialog--draft'] && entries['kijun--home'] && entries['admin--admin'])
           console.log('Live Storybook verified', site, metadata)
           return
         }

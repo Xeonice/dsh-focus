@@ -8,7 +8,7 @@ import { Button, Notice } from '../../src/system'
 
 /** 区分尚无数据、无搜索结果和权限范围为空。 */
 const meta = {
-  id: 'focus-emptystate',
+  id: 'kijun-emptystate',
   title: '数据展示/EmptyState 空状态',
   component: EmptyState,
   tags: ['autodocs'],

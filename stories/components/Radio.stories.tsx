@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 
 /** 展示少量互斥选择，让用户同时看到所有后果。 */
 const meta = {
-  id: 'focus-radio',
+  id: 'kijun-radio',
   title: '数据录入/Radio 单选框',
   component: Radio,
   tags: ['autodocs'],
