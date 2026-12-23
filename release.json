@@ -1,0 +1,16 @@
+{
+  "version": "2.3.3",
+  "source": "fa0011b05ae39a36363cbac3f9c4b2f8572e085e",
+  "docs": "78a5defe276c524b6a1820bb8fc97408fec51a85",
+  "index": "https://github.com/Xeonice/dsh-focus-docs/actions/runs/51392578868",
+  "marker": "DSH_FOCUS_RELEASE_2_3_3_89d2212f6ff584b0",
+  "sha256": {
+    "dsh-focus-2.3.3.tgz": "8759014253c0492d1aa935b81c3da12c046c8f25c365b075016a98947e8b2b0a",
+    "dsh-focus-skill-2.3.3.zip": "a5ef65df6f4064fc73c095511d2f71ac6de7002befc4fa50a955c23d6c708a73",
+    "focus-react-starter-2.3.3.zip": "18d054cb64df0a1a302973c153aae388686498b619807586f7de106d75f80c99",
+    "dsh-focus-context7-2.3.3.zip": "38de99d8ab641e55e56341c54e8f2777a38335856ed0d1381988c53f26fab2fe",
+    "dsh-focus-offline-2.3.3.zip": "b019418dc28b5b617fc58bdb972c88bdf0febed98be77ff652ad8b5a8306d9f6",
+    "dsh-focus-storybook-2.3.3.zip": "5562a88fbff80c53104f7cc15583a95fa9387cb13e2a6e242973ac7b771e10f0",
+    "SHA256SUMS.txt": "c1aa0b26581ed1709ba1c88efc58d08b9fb46f3c413cd628b3a1b5c1767c45c3"
+  }
+}
