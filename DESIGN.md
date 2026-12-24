@@ -1,6 +1,6 @@
 # Kijun · 设计与实现快速规则
 
-正式版 3.0.1 适用于 Kijun 工作台、管理后台及使用同一账户与项目体系的相关产品。在收起的侧栏使用 `KijunMark`，在展开的侧栏与页头使用 `variant="wordmark"`，避免重复显示首字母。统一使用黑白灰主色和桌面分栏，保留表示状态与风险的语义色。界面使用简体中文，技术标识保留原文。React 项目使用 `@douglas-agent/kijun`。
+正式版 3.1.0 适用于 Kijun 工作台、管理后台及使用同一账户与项目体系的相关产品。在收起的侧栏使用 `KijunMark`，在展开的侧栏与页头使用 `variant="wordmark"`，避免重复显示首字母。统一使用黑白灰主色和桌面分栏，保留表示状态与风险的语义色。界面使用简体中文，技术标识保留原文。React 项目使用 `@douglas-agent/kijun`。
 
 设计评审从[图文规范](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/introduce)进入。先看[设计价值观](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/values)与[实践案例](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/cases)，再对照[全局样式](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/colors)、[设计模式](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/overview)与[资源索引](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/resources)。
 
@@ -58,12 +58,14 @@ Storybook 统一发布和验收设计语言。阅读版直接复用同一份目�
 
 ## 交互底线
 
-- **先选择，再检查。** 项目、队列、详情、权限与提交目标同时更新。返回后恢复仍有效的选择和筛选。搜索、身份与草稿不跨越授权边界。
+- **先选择，再检查。** 按稳定 ID 同步队列、详情、权限与提交目标。同一范围返回时恢复有效上下文。切换项目、身份或环境时清空旧搜索、筛选、选择、草稿和缓存，隔离迟到的请求结果。
 - **一个事实对应一个状态。** 运行枚举为 `queued`、`planning`、`running`、`waiting_approval`、`waiting_input`、`paused`、`succeeded`、`failed`、`aborted`、`budget_exceeded`。待确认、待执行、待验收是细分显示，不能直接计为成功。映射见[运行规则](docs/05-agent-harness-patterns.md)。
 - **风险先于执行。** 审查生产操作必须有环境、目标、操作内容、影响范围、预检和拒绝路径。一次性授权只绑定一份请求。关键证据缺失、被截断或版本过期时停止提交。
+- **审批有截止时刻。** 批准和驳回在确认、重试及权威写入时都核对范围、版本、待审状态和时限。到点禁止新决定，等待中的请求按回执核实。提交期间防止重复写入，批准后等待执行。
 - **后台同源。** 使用同一套布局与主题。由应用名、项目、环境和对象信息区分上下文。申请值与生效值分开，审核人和申请人分离。审计记录保存当时的事实。
 - **保留解释与恢复。** 首次加载、刷新、空、无匹配、失败、只读、权限不足、部分成功和版本冲突应逐一处理。错误提供原因、影响、下一步。
 - **保障可达性。** 标准文字至少 4.5∶1，关键图形和控件边界至少 3∶1。独立点击目标至少 24 × 24 CSS px。键盘能完成主路径，弹层关闭后焦点可预测。流式输出不抢焦点，不逐词播报。
+- **以实际渲染为准。** 选中项检查最内层文字的字色和背景。队列的短状态词保持完整。关闭弹层回到入口，成功后入口已移除时聚焦当前详情或队列，提示消失后不抢焦点。
 
 ## 禁止合入的情形
 
@@ -75,5 +77,7 @@ Storybook 统一发布和验收设计语言。阅读版直接复用同一份目�
 - 局部删除令牌、直接改构建结果、绕过清单新增同功能组件。
 
 ## 完成前
+
+消费项目先用 `kijun check` 定位源码问题，再按[浏览器验收](docs/10-agent-implementation.md)运行 `kijun browser`。业务页、交互故事与真实写入边界分别给出证据。缺失必要的 play、交互抛错或缺少业务断言时，不得标记为通过。
 
 按[接入指南](docs/08-adoption-and-governance.md)运行验证，附上桌面、窄屏及深色证据。修改语义、API 或典型页面时，同步更新规范站、清单和[版本记录](CHANGELOG.md)。逐项填写[验收清单](REVIEW_CHECKLIST.md)，列明未覆盖的读屏、权限或真实服务端验证。

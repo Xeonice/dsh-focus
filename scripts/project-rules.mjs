@@ -69,6 +69,14 @@ const paint =
 const privateClass = /(?:^|\s)ah-[\w-]+/
 const skipFile = /\.(?:s[ac]ss|styl|less|vue|svelte|mdx)$/i
 const within = (path, root) => path === root || path.startsWith(root + sep)
+const browserTargets = new Map([
+  ['Queue', 'queue-status'],
+  ['SplitView', 'responsive-layout'],
+  ['Dialog', 'dialog-focus'],
+  ['Drawer', 'drawer-contrast'],
+  ['Dropdown', 'menu-keyboard'],
+  ['ResizeHandle', 'resize-keyboard'],
+])
 
 function cssValue(key, raw, node, flag, tokens) {
   const value = String(raw) || 'unset'
@@ -114,7 +122,8 @@ export function auditFile(file, source, policy) {
     used = new Set(),
     styles = [],
     themes = []
-  const tags = [],
+  const browser = [],
+    tags = [],
     bindings = new Map(),
     inline = []
   const flag = (node, rule, message) => {
@@ -214,8 +223,15 @@ export function auditFile(file, source, policy) {
       inspectUI(file, source, {
         flag,
         checkImport: external,
-        onTag(name, node, native) {
-          if (!native && name) tags.push([name, node])
+        onTag(name, node, native, props) {
+          if (!native && name) tags.push([name, node, props])
+          if (
+            native &&
+            ['div', 'span'].includes(name) &&
+            !props.has('role') &&
+            (props.has('aria-label') || props.has('aria-labelledby'))
+          )
+            browser.push({ file, line: node.loc.start.line, component: name, target: 'accessible-name' })
         },
         onAttr(key, value, node) {
           const text = literal(value)
@@ -251,10 +267,14 @@ export function auditFile(file, source, policy) {
         },
       })
       for (const [value, node] of inline) attributeStyle(value, node, flag, tokens, bindings)
-      for (const [name, node] of tags) {
+      for (const [name, node, props] of tags) {
         const key = imports.get(name)
         if (!key) continue
         used.add(key)
+        const button = key === 'Button' || key === 'IconButton'
+        const target =
+          browserTargets.get(key) ?? (button && props.has('aria-pressed') ? 'selected-contrast' : null)
+        if (target) browser.push({ file, line: node.loc.start.line, component: key, target })
         if (
           key === 'Theme' ||
           (key === 'ConfigProvider' && node.attributes?.some((a) => a.name?.name === 'mode'))
@@ -275,6 +295,7 @@ export function auditFile(file, source, policy) {
   return {
     file,
     kind: css ? 'css' : 'source',
+    browser: browser.sort((a, b) => a.line - b.line),
     issues,
     components: [...used].sort(),
     tokens: [...tokens].sort(),

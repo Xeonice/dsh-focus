@@ -27,6 +27,8 @@ export function Divider({ children, vertical = false, dashed = false }: DividerP
 export type FlexProps = {
   /** 按阅读顺序传入内容。 */
   children: ReactNode
+  /** 默认 div。在按钮标签内仅排列图标和文本时用 span。 */
+  as?: 'div' | 'span'
   /** 使用 4px 间距级别。 */
   gap?: Gap
   /** 按列排列内容。 */
@@ -43,6 +45,7 @@ export type FlexProps = {
 /** 在一个方向上分配控件和信息的剩余空间。 让标题与操作两端对齐，窄屏允许操作换行。 */
 export function Flex({
   children,
+  as: Container = 'div',
   gap = 12,
   vertical = false,
   wrap = true,
@@ -51,10 +54,10 @@ export function Flex({
   className = '',
 }: FlexProps) {
   return (
-    <div
+    <Container
       className={'ah-kit ah-flex ' + className}
       style={{
-        display: 'flex',
+        display: Container === 'span' ? 'inline-flex' : 'flex',
         gap: gapToken(gap),
         flexDirection: vertical ? 'column' : 'row',
         flexWrap: wrap ? 'wrap' : 'nowrap',
@@ -63,7 +66,7 @@ export function Flex({
       }}
     >
       {children}
-    </div>
+    </Container>
   )
 }
 

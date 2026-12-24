@@ -23,6 +23,7 @@ jobs:
       artifact: kijun-${{ github.run_id }}-${{ github.run_attempt }}
     env:
       KIJUN_BROWSER_CHANNEL: chrome
+      KIJUN_BROWSER_ENGINES: all
       STORYBOOK_DISABLE_TELEMETRY: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,6 +46,8 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           fi
+      - name: Install Firefox and WebKit for the isolated starter
+        run: npx --no-install playwright install --with-deps firefox webkit
       - name: Build and test the package, Storybook and starter
         run: npm run verify
       - name: Compare the Storybook and standalone guides

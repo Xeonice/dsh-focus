@@ -175,6 +175,7 @@ export const Busy: Story = {
         )}
         <div>
           <Button
+            aria-haspopup="dialog"
             onClick={() => {
               finish(false)
               set(true)
@@ -225,7 +226,10 @@ export const Draft: Story = {
     return (
       <div style={sampleStack}>
         <div>
-          <Button onClick={() => (approved ? setApproved(false) : setOpen(true))}>
+          <Button
+            aria-haspopup={approved ? undefined : 'dialog'}
+            onClick={() => (approved ? setApproved(false) : setOpen(true))}
+          >
             {approved ? '重置审批示例' : '填写审批原因'}
           </Button>
         </div>

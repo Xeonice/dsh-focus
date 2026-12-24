@@ -4,6 +4,8 @@
 
 ## 桌面基准
 
+整页用 `--ah-queue-width` 按视口算队列。嵌入式 `SplitView` 使用 `--ah-split-queue-width` 按容器算。1440px 视口减去 60px 导航轨后，容器的 24% 是 331.2px，整页队列则是 345.6px。把嵌入式组件直接当作首页壳层会让检查面板向左偏移约 14px。
+
 以 1440 × 900 CSS px、导航收起、浏览器缩放 100% 为设计验收基准。流式列宽会产生亚像素，表内采用四舍五入。实现保留 CSS 计算，不按截图固定绝对坐标。
 
 | 分区 | 规则 | 基准读数 |
@@ -42,6 +44,8 @@
 | 资源与观测 | 资产、能力、窗口、数据口径、异常原因和可执行的恢复路径 | [沙箱](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/sandboxes) · [智能体](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/agents) · [用量分析](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/usage) |
 
 ## 响应式与滚动
+
+验收完整首页时对照 951 与 950px 的分栏，801 与 800px 的导航，540、390、320px 的状态与操作区。收起时 K 图形为 24 × 21px，展开时字标为 67 × 28px。打开 236px 的实色抽屉，核对当前项目名、焦点和选中背景，再跨断点拉到桌面，抽屉与蒙层均应消失。
 
 设计规范的正文使用一个纵向滚动区。展开示例时按内容撑开高度，视觉换行不进入剪贴板。目录、虚拟列表和演示吸附效果的容器保留独立滚动。焦点进入操作栏时，收起代码后仍能操作原来的按钮。
 

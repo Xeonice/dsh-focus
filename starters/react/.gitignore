@@ -1,6 +1,7 @@
 node_modules/
 dist/
 artifacts/
+test-results/
 *.log
 .DS_Store
 storybook-static/

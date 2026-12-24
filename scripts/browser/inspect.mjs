@@ -1,0 +1,231 @@
+// Each function is serialized by Playwright. Keep browser functions free of Node closures.
+export async function settle() {
+  await document.fonts.ready
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+  const active = () =>
+    document
+      .getAnimations()
+      .filter(
+        (a) =>
+          (a.playState === 'running' || a.pending) && Number.isFinite(a.effect?.getComputedTiming().endTime),
+      )
+  // A theme can update data-theme a frame before a child's transition starts.
+  await frame()
+  for (let quiet = 0; quiet < 2;) {
+    quiet = active().length ? 0 : quiet + 1
+    await frame()
+  }
+}
+
+export function measure({ shell, queue, themeRoot }) {
+  const issues = []
+  const root = document.querySelector(themeRoot)
+  const result = { width: innerWidth, theme: root?.getAttribute('data-theme'), issues }
+  if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('page-overflow')
+  if (queue) {
+    const rows = [...document.querySelectorAll(queue.rows)]
+    if (!rows.length || (queue.count && rows.length !== queue.count)) issues.push('queue-count')
+    const words = queue.statuses.slice().sort((a, b) => b.length - a.length)
+    const failures = []
+    for (const [index, row] of rows.entries()) {
+      const bounds = row.getBoundingClientRect()
+      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
+      let status
+      while (walker.nextNode()) {
+        const node = walker.currentNode
+        const word = words.find((w) => node.data.includes(w))
+        if (!word) continue
+        const start = node.data.lastIndexOf(word)
+        const range = document.createRange()
+        range.setStart(node, start)
+        range.setEnd(node, start + word.length)
+        const rects = [...range.getClientRects()].filter((r) => r.width > 0)
+        if (
+          !rects.length ||
+          !node.parentElement.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+        )
+          continue
+        status = rects.every(
+          (r) =>
+            Math.abs(r.top - rects[0].top) <= 1 &&
+            r.height > 2 &&
+            r.left >= bounds.left - 1 &&
+            r.right <= bounds.right + 1 &&
+            r.top >= bounds.top - 1 &&
+            r.bottom <= bounds.bottom + 1,
+        )
+      }
+      if (!status) failures.push({ index, reason: status === undefined ? 'missing' : 'split-or-clipped' })
+    }
+    result.queue = { rows: rows.length, failures }
+    if (failures.length) issues.push('queue-status')
+  }
+  if (shell) {
+    const metrics = {}
+    const box = (name) => {
+      const els = [...document.querySelectorAll(shell[name])].filter((el) => el.getClientRects().length)
+      if (els.length !== 1) {
+        issues.push('shell-' + name + '-missing')
+        return {}
+      }
+      const { width, height, x, y } = els[0].getBoundingClientRect()
+      return (metrics[name] = { width, height, x, y })
+    }
+    const near = (value, n, code) => {
+      if (!Number.isFinite(value) || Math.abs(value - n) > 1) issues.push('shell-' + code)
+    }
+    const header = box('header'),
+      panel = box('panel'),
+      list = box('queue')
+    near(header.height, innerWidth <= 800 ? 52 : 56, 'header-height')
+    if (innerWidth > 800) {
+      const rail = box('rail'),
+        mark = box('mark')
+      near(rail.width, 60, 'rail-width')
+      near(mark.width, 24, 'mark-width')
+      near(mark.height, 21, 'mark-height')
+    }
+    if (innerWidth > 950) {
+      const target = Math.min(370, Math.max(300, innerWidth * 0.24))
+      near(list.width, target, 'queue-width')
+      near(list.x, 60, 'queue-x')
+      near(panel.x, 61 + target, 'panel-x')
+      near(panel.y, 57, 'panel-y')
+      near(panel.x + panel.width, innerWidth - 12, 'right')
+      near(panel.y + panel.height, innerHeight - 12, 'bottom')
+      if (document.documentElement.scrollHeight > innerHeight + 1) issues.push('shell-document-scroll')
+    } else {
+      if (list.y + list.height > panel.y + 1) issues.push('shell-stack')
+      if (list.height > (innerWidth <= 540 ? 341 : 397)) issues.push('shell-queue-height')
+    }
+    result.shell = metrics
+  }
+  return result
+}
+
+// axe can report identical foreground and background as incomplete, e.g. a text
+// node inside a layout component inside a selected button. Inspect that text too.
+export function readTextContrast(selector) {
+  const roots = [...document.querySelectorAll(selector)].filter((el) => el.getClientRects().length)
+  const failures = [],
+    unresolved = []
+  const parse = (value) => {
+    if (!/^rgba?\(/.test(value)) return null
+    const [r, g, b, a = 1] = value.match(/[\d.]+/g).map(Number)
+    return [r, g, b, a]
+  }
+  const composite = (fg, bg) => fg.slice(0, 3).map((v, i) => v * fg[3] + (1 - fg[3]) * bg[i])
+  const lum = (c) =>
+    c
+      .map((v) => v / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0)
+  let count = 0,
+    minimum = null
+  for (const root of roots) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const node = walker.currentNode,
+        el = node.parentElement
+      if (
+        !node.data.trim() ||
+        el.closest('svg,style,script,[hidden],[inert],button:disabled,[aria-disabled=true]')
+      )
+        continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      if (
+        ![...range.getClientRects()].some((r) => r.width > 1 && r.height > 1) ||
+        !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+      )
+        continue
+      const style = getComputedStyle(el)
+      if (
+        style.clipPath === 'inset(50%)' ||
+        (el.offsetWidth <= 1 && el.offsetHeight <= 1 && style.overflow === 'hidden')
+      )
+        continue
+      const run = ++count,
+        layers = []
+      let solid = false
+      for (let n = el; n; n = n.parentElement) {
+        const cs = getComputedStyle(n),
+          c = parse(cs.backgroundColor)
+        if (!c || cs.backgroundImage !== 'none' || Number(cs.opacity) !== 1 || cs.mixBlendMode !== 'normal')
+          break
+        layers.push(c)
+        if (c[3] === 1) {
+          solid = true
+          break
+        }
+        if (n.matches('dialog[open],:popover-open')) break
+      }
+      const color = parse(style.color)
+      if (!solid || !color) {
+        unresolved.push(run)
+        continue
+      }
+      const bg = layers.reverse().reduce((base, layer) => composite(layer, base), [255, 255, 255])
+      const [lo, hi] = [lum(bg), lum(composite(color, bg))].sort((a, b) => a - b)
+      const ratio = (hi + 0.05) / (lo + 0.05),
+        size = parseFloat(style.fontSize)
+      const required = size >= 24 || (size >= 18.67 && Number(style.fontWeight) >= 700) ? 3 : 4.5
+      const observed = Number(ratio.toFixed(3))
+      minimum = minimum === null ? observed : Math.min(minimum, observed)
+      if (ratio < required) failures.push({ run, tag: el.tagName, observed, required })
+    }
+  }
+  return { count, minimum, failures, unresolved }
+}
+
+export function watchStory() {
+  const log = (window.__kijunEvents = [])
+  const poll = setInterval(() => {
+    const channel = window.__STORYBOOK_ADDONS_CHANNEL__ || window.__STORYBOOK_PREVIEW__?.channel
+    if (!channel?.on) return
+    clearInterval(poll)
+    for (const event of [
+      'storyFinished',
+      'playFunctionThrewException',
+      'storyThrewException',
+      'unhandledErrorsWhilePlaying',
+      'storyErrored',
+    ]) {
+      channel.on(event, (entry) =>
+        log.push({ event, id: entry?.storyId || entry?.id, status: entry?.status }),
+      )
+    }
+  }, 1)
+}
+
+// Generic div/span names can be ignored even when axe puts them in "incomplete".
+// Keep just the counts. Screenshots are already available to locate the affected area.
+export function genericNames() {
+  const nodes = document.querySelectorAll(
+    'div[aria-label],span[aria-label],div[aria-labelledby],span[aria-labelledby]',
+  )
+  return [...nodes].filter((el) => {
+    const role = el.getAttribute('role')?.trim()
+    return (
+      (!role || role === 'generic') &&
+      !el.isContentEditable &&
+      !el.closest('[hidden],[aria-hidden=true],[inert]') &&
+      el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
+      (el.getAttribute('aria-label')?.trim() || el.getAttribute('aria-labelledby')?.trim())
+    )
+  }).length
+}
+
+export function storyState(id) {
+  const render = window.__STORYBOOK_PREVIEW__?.currentRender
+  const events = window.__kijunEvents
+  return {
+    matches: render?.story?.id === id,
+    hasPlay: typeof render?.story?.playFunction === 'function',
+    phase: render?.phase,
+    events,
+    error:
+      document.body.classList.contains('sb-show-errordisplay') ||
+      document.body.classList.contains('sb-show-nopreview'),
+  }
+}

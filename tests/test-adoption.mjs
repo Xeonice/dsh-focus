@@ -21,6 +21,27 @@ const inspect = (source, file = 'src/App.tsx') =>
   auditFile(file, source, { library, roots: ['src'], approvedPackages: ['react-router-dom'] })
 const rules = (source, file) => inspect(source, file).issues.map((item) => item.rule)
 
+test('浏览器复核线索记录业务组件位置，不把静态使用当成交互通过', () => {
+  const input = [
+    'import { Queue as Q, Button as B, Drawer } from "@douglas-agent/kijun"',
+    'const nav = <B aria-pressed={active}>项目</B>',
+    'const list = <Q />',
+    'const drawer = createElement(Drawer, {})',
+    'const plain = <B>操作</B>',
+    'const heading = <div aria-label="策略">...</div>',
+    'const group = <div role="group" aria-label="策略">...</div>',
+  ].join('\n')
+  assert.deepEqual(
+    inspect(input).browser.map((x) => [x.line, x.component, x.target]),
+    [
+      [2, 'Button', 'selected-contrast'],
+      [3, 'Queue', 'queue-status'],
+      [4, 'Drawer', 'drawer-contrast'],
+      [6, 'div', 'accessible-name'],
+    ],
+  )
+})
+
 test('项目规则识别条件分支、别名、不同 JSX 写法和包边界', () => {
   for (const [code, expected] of [
     ['returning && <button/>', 'native-control'],
@@ -150,9 +171,18 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
   assert.ok(cli(0, 'show', 'admin--edit').rendered.includes('Slider'))
   assert.ok(cli(0, 'token', 'queue-selected').tokens.length)
   const dir = '.agents/skills/kijun-design/'
-  assert.equal(cli(0, 'skill', '--dry-run').changes.length, 2)
+  assert.equal(cli(0, 'skill', '--dry-run').changes.length, 3)
   assert.ok(!existsSync(join(app, dir)))
-  assert.equal(cli(0, 'skill').changes.length, 2)
+  assert.equal(cli(0, 'skill').changes.length, 3)
+  assert.equal(
+    read(app, dir + 'references/browser.md'),
+    readFileSync('skills/kijun-design/references/browser.md', 'utf8'),
+  )
+  assert.ok(cli(0, 'browser', '--help').usage.includes('kijun browser'))
+  assert.equal(cli(0, 'browser', '--init').created, 'kijun.browser.mjs')
+  assert.equal(read(app, 'kijun.browser.mjs'), readFileSync('examples/kijun.browser.mjs', 'utf8'))
+  assert.match(cli(2, 'browser', '--init').error, /已存在/)
+  assert.match(cli(2, 'browser', '--engine', 'unknown').error, /engine/)
   assert.equal(read(app, dir + 'SKILL.md'), readFileSync('skills/kijun-design/SKILL.md', 'utf8'))
   assert.deepEqual(cli(0, 'skill').changes, [])
   const draft = cli(0, 'feedback', 'kijun-dialog--draft')
@@ -192,6 +222,8 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
   for (const file of ['TaskInbox.tsx', 'task-inbox.css'])
     copyFileSync(join(app, 'node_modules/@douglas-agent/kijun/examples', file), join(app, 'src', file))
   const result = cli(0, 'check', 'src')
+  assert.equal(result.browserReview.executed, false)
+  assert.equal(result.browserReview.command, 'kijun browser')
   assert.equal(result.checked, 2)
   assert.equal(result.ok, true)
   assert.ok(result.stories.Queue.includes('kijun-queue--keyboard'))
@@ -224,7 +256,11 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
     ['native-control', 'stylesheet', 'theme', 'no-components'],
   )
   write(app, 'src/TaskInbox.test.tsx', '')
-  write(app, 'src/TaskInbox.tsx', 'import {Button} from "@douglas-agent/kijun"; export const x = <Button>OK</Button>')
+  write(
+    app,
+    'src/TaskInbox.tsx',
+    'import {Button} from "@douglas-agent/kijun"; export const x = <Button>OK</Button>',
+  )
   assert.deepEqual(
     cli(1, 'check').issues.map((i) => i.rule),
     ['stylesheet', 'theme'],

@@ -63,6 +63,17 @@ export const LongName: Story = {
       ...inbox.slice(1),
     ],
   },
+  play: async ({ canvas }) => {
+    const first = canvas.getAllByRole('button')[0]
+    await expect(first).toHaveAccessibleName(/待审批/)
+    const word = canvas.getByText('待审批')
+    const range = word.ownerDocument.createRange()
+    range.selectNodeContents(word)
+    const rects = Array.from(range.getClientRects()).filter((rect) => rect.width > 0)
+    await expect(rects.length).toBeGreaterThan(0)
+    await expect(rects.every((rect) => Math.abs(rect.top - rects[0].top) < 1)).toBe(true)
+    await expect(first.scrollWidth).toBeLessThanOrEqual(first.clientWidth + 1)
+  },
 }
 
 export const Grouped: Story = {

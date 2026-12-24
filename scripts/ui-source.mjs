@@ -92,9 +92,11 @@ export function inspectUI(file, source, { flag, checkImport, strict = true, onTa
   function element(name, node, attrs, native) {
     if (native && Object.hasOwn(controls, name))
       flag(node, 'native-control', '请用 @douglas-agent/kijun 的 ' + controls[name] + ' 替换 <' + name + '>')
-    onTag?.(name, node, native)
+    // Track prop names across JSX and element factories without evaluating application code.
+    const props = new Set()
     attrs((key, value, attr) => {
       if (typeof key !== 'string') return
+      props.add(key)
       const val = literal(value)
       onAttr?.(key, value, attr, native)
       if (!native) return
@@ -103,6 +105,7 @@ export function inspectUI(file, source, { flag, checkImport, strict = true, onTa
       if (strict && (actions.has(key.replace(/Capture$/, '')) || (key === 'tabIndex' && Number(val) >= 0)))
         flag(attr, 'native-action', '请将 <' + name + '> 上的 ' + key + ' 移到公开组件')
     })
+    onTag?.(name, node, native, props)
   }
   visit(root, (node) => {
     switch (node.type) {

@@ -166,6 +166,10 @@ a.ah-button {
 .ah-button-label > svg {
   flex-shrink: 0;
 }
+.ah-button-label .ah-flex {
+  color: inherit;
+  font: inherit;
+}
 .ah-button[data-size='sm'] {
   min-height: var(--ah-button-sm);
   min-width: var(--ah-button-sm);
@@ -554,6 +558,23 @@ textarea.ah-control {
   align-items: center;
   max-width: 36%;
   overflow-wrap: anywhere;
+}
+.ah-queue-status {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ah-queue-meta:has(.ah-queue-status) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 2px;
+}
+.ah-queue-signal {
+  display: inline-flex;
+  align-items: center;
+  column-gap: inherit;
+  max-width: 100%;
+  flex: none;
 }
 .ah-queue-meta i {
   width: 7px;

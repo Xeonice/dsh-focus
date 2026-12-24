@@ -45,3 +45,32 @@ export const Alternative: Story = {
   name: '垂直排列',
   args: { vertical: true, align: 'start', justify: 'start' },
 }
+export const SelectedLabel: Story = {
+  name: '选中按钮的行内标签',
+  args: { as: 'span', gap: 8, children: '生产环境' },
+  render: (args) => {
+    const [selected, setSelected] = useState(true)
+    return (
+      <Button
+        variant={selected ? 'primary' : 'secondary'}
+        aria-pressed={selected}
+        onClick={() => setSelected(!selected)}
+      >
+        <Flex {...args} as="span">
+          <span>{args.children}</span>
+          <span>12</span>
+        </Flex>
+      </Button>
+    )
+  },
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: /生产环境/ })
+    const label = canvas.getByText('生产环境')
+    for (const pressed of [true, false]) {
+      await expect(button).toHaveAttribute('aria-pressed', String(pressed))
+      await expect(label.parentElement?.tagName).toBe('SPAN')
+      await expect(getComputedStyle(label).color).toBe(getComputedStyle(button).color)
+      await userEvent.click(button)
+    }
+  },
+}

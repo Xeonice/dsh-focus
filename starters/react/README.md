@@ -29,6 +29,8 @@ npx --no-install kijun check src --json
 
 ## 验收和合并
 
+模板已安装 Playwright 和 axe-core。根目录的 `kijun.browser.mjs` 对应本项目的五条示例任务与四个业务故事。开发新页面时，按业务替换入口、队列、状态词和 Story ID，保留原页面的回归测试。只加载经过审查的本地配置。
+
 本机装有 macOS Chrome 时直接测试。其他环境先执行 `npx --no-install playwright install chromium` 安装匹配版本的浏览器。在具备浏览器及操作系统依赖的干净环境运行下列命令。
 
 ```sh
@@ -36,6 +38,10 @@ npm ci
 npx --no-install kijun check src --json
 npm run verify
 ```
+
+验收命令会核对十种宽度下的浅深主题、队列键盘选择、项目隔离、Esc 与蒙层取消、焦点返回和四个业务故事。其中默认和空状态必须实际执行 play。每次都在 `test-results/kijun-browser-*/` 保存 report.html、report.json 与截图。模板仅审查任务信息，没有批准或驳回写入。
+
+需要三引擎复验时，先执行 `npx --no-install playwright install chromium firefox webkit ffmpeg`。在核对过的最新构建上运行 `npm run test:cross-browser -- --record`。业务场景会保留 WebM 录屏。改动审批、身份或弹层后必须验证相应场景。新增决策写入时改用 `profile: 'approval'`，按项目 Skill 的 [浏览器验收](.agents/skills/kijun-design/references/browser.md) 补齐断言。不要提交报告和录屏。
 
 `verify` 依次检查 Kijun、TypeScript、应用构建、Storybook 构建与 Playwright。`artifacts/` 保存四种宽度、浅深主题、弹窗、空状态及项目故事的截图。点击或键盘筛选项目，确认选择正确重置。点击「审查请求」，按 Esc 或点蒙层关闭，核对焦点和执行结果。测试检查行为和水平溢出，截图需要评审者核对版式。Vite 构建纯客户端应用时可能提示忽略库的 `use client` 指令。
 

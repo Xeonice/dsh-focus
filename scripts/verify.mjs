@@ -94,6 +94,8 @@ const required = new Set([
   'dist/light.tokens.json',
   'skills/kijun-design/SKILL.md',
   'skills/kijun-design/agents/openai.yaml',
+  'skills/kijun-design/references/browser.md',
+  ...globSync('scripts/browser/*.mjs'),
   'component-manifest.json',
   'preview/index.html',
   'preview/spec.html',

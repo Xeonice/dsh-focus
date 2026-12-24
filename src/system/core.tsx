@@ -81,6 +81,13 @@ export function Button({
           e.stopPropagation()
           return
         }
+        // A pointer click in WebKit can leave focus on body or on a different field.
+        // Establish the opener before a controlled dialog records its return target.
+        if (
+          props['aria-haspopup'] === 'dialog' &&
+          e.currentTarget.ownerDocument.activeElement !== e.currentTarget
+        )
+          e.currentTarget.focus({ preventScroll: true })
         onClick?.(e)
       }}
     >
@@ -585,13 +592,24 @@ export function Queue({
         <strong>{item.title}</strong>
         <small>
           {item.subtitle}
-          {statusPlacement === 'inline' && ' · ' + item.status}
+          {statusPlacement === 'inline' && (
+            <>
+              {' '}
+              · <span className="ah-queue-status">{item.status}</span>
+            </>
+          )}
         </small>
       </span>
       <span className="ah-queue-meta">
         {item.meta && <span>{item.meta}</span>}
-        <i aria-hidden="true" />
-        {statusPlacement === 'end' && item.status}
+        {statusPlacement === 'end' ? (
+          <span className="ah-queue-signal">
+            <i aria-hidden="true" />
+            <span className="ah-queue-status">{item.status}</span>
+          </span>
+        ) : (
+          <i aria-hidden="true" />
+        )}
         {statusPlacement === 'group' && <span className="ah-sr">{item.status}</span>}
       </span>
     </button>

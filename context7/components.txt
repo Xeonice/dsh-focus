@@ -1,4 +1,4 @@
-Button Trigger a primary, secondary, quiet or dangerous action. Disable duplicate submissions during loading.
+Button Trigger a primary, secondary, quiet or dangerous action. Disable duplicate submissions during loading. Declare aria-haspopup="dialog" on a dialog opener to restore focus after a pointer click even in WebKit.
 IconButton Give an icon-only action a name that screen readers can announce.
 Field Enter a single line of text with a visible label.
 SelectField Pick one value from a fixed set using native option children.
@@ -6,8 +6,8 @@ Checkbox Select independent options and summarize a partial selection.
 Switch Apply a reversible, low-risk binary setting immediately.
 SegmentedControl Switch between a short set of mutually exclusive filters.
 Tabs Switch related views of the same entity without losing context.
-Queue Select a task or resource with the keyboard while keeping the list in view.
-SplitView Place a selectable queue beside its detail panel. Connect the queue controls to the panel ID.
+Queue Select a task or resource by stable ID. Keep focus and details in sync. Keep short status words intact. Clear search, filters and selection when the access scope changes.
+SplitView Place an embedded queue beside its detail panel. Connect controls to the panel ID. Stack at 890px of container width. A full home page uses the 950px viewport breakpoint instead.
 Status Pair a short status label with a visual indicator.
 Notice Explain the impact of an event near the affected content.
 EmptyState Explain why a view is empty and offer a useful next step.
@@ -21,7 +21,7 @@ Icon Choose a named icon from the public icon set.
 FloatButton Keep a frequently used action accessible on a long page.
 Typography Set the hierarchy for titles, body content and supporting text.
 Divider Separate adjacent content groups.
-Flex Align a group of controls on a single axis.
+Flex Align controls on one axis. Use as="span" inside a Button for non-interactive inline labels. Check the visible text color on the actual selected background in both themes.
 Grid Arrange related content in responsive columns.
 Layout Arrange content within an application shell.
 Masonry Display items of uneven heights.

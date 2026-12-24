@@ -139,6 +139,7 @@ for (const entry of [
   'src/system/status.ts',
   'skills/kijun-design/SKILL.md',
   'skills/kijun-design/agents/openai.yaml',
+  'skills/kijun-design/references/browser.md',
   'component-manifest.json',
   'AGENTS.md',
   'README.md',

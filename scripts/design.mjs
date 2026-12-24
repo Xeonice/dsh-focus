@@ -80,7 +80,11 @@ function print(result) {
     )
 }
 try {
-  if (command === 'skill' || command === 'feedback') {
+  if (command === 'browser') {
+    // Never load a consuming application's configuration from check, show, init or MCP.
+    const { runBrowser } = await import('./browser/index.mjs')
+    await runBrowser(words, json)
+  } else if (command === 'skill' || command === 'feedback') {
     const { localCommand } = await import('../dist/integration.mjs')
     const { db } = await loadIndex()
     console.log(JSON.stringify(localCommand(db, command, words), null, 2))
@@ -94,11 +98,11 @@ try {
   }
 } catch (error) {
   const reason =
-    command === 'init' || command === 'check'
+    command === 'init' || command === 'check' || command === 'browser'
       ? error.message
       : error.code === 'ENOENT'
         ? '索引未生成。请在设计系统仓库运行 npm run build:storybook，或安装包含 dist 的正式包。'
         : error.message
   console.error(json ? JSON.stringify({ error: reason }) : reason)
-  process.exitCode = command === 'init' || command === 'check' ? 2 : 1
+  process.exitCode = ['init', 'check', 'browser'].includes(command) ? 2 : 1
 }

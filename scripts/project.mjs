@@ -166,6 +166,11 @@ function check({ config, agent, block, index, manifest }) {
     styles,
     themes,
     tokens: collect('tokens'),
+    browserReview: {
+      executed: false,
+      command: 'kijun browser',
+      targets: application.flatMap(entry => entry.browser),
+    },
     stories: Object.fromEntries(components.map((name) => [name, refs.get(name)])),
     files: list.map(({ file, components, tokens }) => ({ file, components, tokens })),
     issues,
@@ -225,6 +230,7 @@ export function runProject(command, args) {
         console.error(
           issue.file + ':' + issue.line + ':' + issue.column + ' [' + issue.rule + '] ' + issue.message,
         )
+      console.log('浏览器尚未验收。构建应用与 Storybook 后运行 npx --no-install kijun browser')
     }
   }
   if (result.ok === false) process.exitCode = 1

@@ -76,7 +76,12 @@ function Inbox({ rows, mode, onInspect, onBack }: Omit<TaskInboxProps, 'scopeKey
               { label: '分支', value: current.branch },
             ]}
           />
-          <Button className="inbox-action" variant="primary" onClick={() => onInspect(current.id)}>
+          <Button
+            className="inbox-action"
+            variant="primary"
+            aria-haspopup="dialog"
+            onClick={() => onInspect(current.id)}
+          >
             {current.status === 'waiting_approval' ? '审查请求' : '查看详情'}
           </Button>
         </SplitView>

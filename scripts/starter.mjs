@@ -54,6 +54,7 @@ export async function buildStarter(out, pkg, packed, catalog) {
   const sidebar = (mode) =>
     navigationStyles((name) => catalog.tokens.find((t) => t.name === '--ah-' + name)[mode])
   const content = {
+    'kijun.browser.mjs': await readFile(new URL('../examples/kijun.browser.mjs', import.meta.url)),
     'public/kijun-icon.svg': await readFile(join(out, 'dist/kijun-icon.svg')),
     '.storybook/manager-head.html': strToU8(
       '<link rel="icon" type="image/svg+xml" href="./kijun-icon.svg">\n<style>\n' +

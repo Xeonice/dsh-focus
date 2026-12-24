@@ -6,7 +6,7 @@ export function installSkill(args) {
   if (args.length && !(args.length === 1 && args[0] === '--dry-run'))
     throw Error('用法 kijun skill [--dry-run]')
   const root = '.agents/skills/kijun-design'
-  const dirs = ['.agents', '.agents/skills', root, root + '/agents']
+  const dirs = ['.agents', '.agents/skills', root, root + '/agents', root + '/references']
   for (const dir of dirs) {
     const stat = lstatSync(dir, { throwIfNoEntry: false })
     if (stat && !stat.isDirectory()) throw Error('请检查目标目录，不能经链接写入 ' + dir)
@@ -22,7 +22,7 @@ export function installSkill(args) {
   }
   const dryRun = args.includes('--dry-run')
   if (!dryRun && pending.length) {
-    mkdirSync(root + '/agents', { recursive: true })
+    for (const dir of dirs) mkdirSync(dir, { recursive: true })
     for (const { path, text } of pending) writeFileSync(path, text, { flag: 'wx' })
   }
   return { root, dryRun, changes: pending.map((p) => p.path) }

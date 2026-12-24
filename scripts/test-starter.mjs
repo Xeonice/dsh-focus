@@ -1,7 +1,16 @@
 // Exercise the actual project ZIP outside this repository, with its own module resolution.
 import { unzipSync } from 'fflate'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, mkdtempSync, rmSync, writeFileSync, readdirSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+  readdirSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve, dirname, sep } from 'node:path'
 import assert from 'node:assert/strict'
@@ -26,14 +35,53 @@ try {
   npm('ci', '--ignore-scripts', '--prefer-offline', '--no-audit', '--no-fund')
   const cli = (...args) =>
     JSON.parse(
-      execFileSync(process.execPath, ['node_modules/@douglas-agent/kijun/scripts/design.mjs', ...args, '--json'], opts),
+      execFileSync(
+        process.execPath,
+        ['node_modules/@douglas-agent/kijun/scripts/design.mjs', ...args, '--json'],
+        opts,
+      ),
     )
   assert.deepEqual(cli('init', 'src', '--dry-run').changes, [])
   assert.deepEqual(cli('skill', '--dry-run').changes, [])
   const check = cli('check', 'src')
   assert.equal(check.version, pkg.version)
   assert.ok(check.ok && check.components.includes('Queue') && check.components.includes('Dialog'))
+  assert.equal(check.browserReview.executed, false)
+  assert.ok(check.browserReview.targets.length)
+  assert.ok(readFileSync('examples/kijun.browser.mjs').equals(entries['kijun.browser.mjs']))
   npm('run', 'verify')
+  const evidence = join(folder, 'test-results')
+  const reports = readdirSync(evidence).filter((name) => name.startsWith('kijun-browser-'))
+  assert.equal(reports.length, 1)
+  const reportDir = join(evidence, reports[0])
+  const report = JSON.parse(readFileSync(join(reportDir, 'report.json')))
+  assert.equal(report.ok, true)
+  assert.equal(report.packageVersion, pkg.version)
+  assert.equal(report.version, pkg.version)
+  assert.ok(existsSync(join(reportDir, 'report.html')))
+  if (process.env.KIJUN_BROWSER_ENGINES === 'all')
+    assert.deepEqual(
+      report.engines.map((e) => e.name),
+      ['chromium', 'firefox', 'webkit'],
+    )
+  for (const { name } of report.engines) {
+    const checks = report.checks.filter((row) => row.engine === name)
+    assert.equal(checks.filter((r) => r.measurement?.queue.rows === 5).length, 20)
+    assert.equal(checks.filter((r) => r.kind === 'scenario' && r.assertions > 0).length, 3)
+    assert.equal(checks.filter((r) => r.kind === 'story' && r.assertions > 0).length, 4)
+    assert.equal(checks.filter((r) => r.story?.hasPlay).length, 2)
+    for (const row of checks) {
+      assert.ok(row.captures.length > 0)
+      for (const { file } of row.captures) assert.ok(existsSync(join(reportDir, file)))
+    }
+  }
+  console.log(
+    'Kijun · starter browser checks · ' +
+      report.passed +
+      ' passed · ' +
+      report.manual.length +
+      ' axe groups to review',
+  )
   const files = readdirSync(output)
   for (const label of ['default', 'dark', 'empty', 'failed'])
     assert.ok(files.includes('story-' + label + '.png'))
@@ -51,5 +99,11 @@ try {
   if (error.stderr) console.error(error.stderr)
   throw error
 } finally {
+  // Keep failed runs too when a maintainer requested evidence outside the temporary installation.
+  const evidence = join(folder, 'test-results')
+  if (process.env.KIJUN_SHOTS && existsSync(evidence)) {
+    for (const name of readdirSync(evidence).filter((file) => file.startsWith('kijun-browser-')))
+      cpSync(join(evidence, name), join(output, name), { recursive: true, force: false, errorOnExist: true })
+  }
   rmSync(folder, { recursive: true, force: true })
 }

@@ -40,4 +40,8 @@
 
 ## 完成前
 
+消费项目按 [浏览器验收手册](skills/kijun-design/references/browser.md)验证。静态检查的 `browserReview.targets` 用于定位，`executed: false` 表示尚未运行浏览器。维护验收逻辑时同步测试、起步模板、外部 Skill 与 Context7 资料。补充失败示例，确认错误能够拦截合并。项目配置是受信任的 Node 代码，只能在显式验收时执行。
+
+审批同时验证批准与驳回，覆盖对话框打开、首次失败、重试和等待回执时到期。核实跨范围清理与回执后的焦点。用 Chromium、Firefox、WebKit 重放高风险交互。记录未运行和待人工复核的项目，报告、截图和录屏只留本地。
+
 运行 `npm run verify`。涉及跨页面状态或弹层时，可在构建后用 `KIJUN_RECORDINGS=/tmp/kijun-review npm run test:pages` 重放并保留录屏。双端视觉偏差按 `tests/focus-reference.json` 定位。先比较 Storybook 与产品源码，不得为通过测试自动改写评审基准。在 `npm run storybook` 中核对浅深、桌面、窄屏及键盘路径，按 [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) 记录证据。答复列出受影响的 Story ID、界面变化、测试结果、截图和未覆盖项。没有运行的检查不得写成通过。外部消费项目可采用[项目模板](examples/AGENTS.md)。

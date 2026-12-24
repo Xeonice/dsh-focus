@@ -1,8 +1,10 @@
 # 10 让 Coding Agent 遵循设计系统
 
-Agent 应能从一个业务需求定位到页面、组件、令牌和验收条件。每次实现都留下可以重放的 Story ID。入口文件为仓库的 [AGENTS.md](../AGENTS.md)。业务项目用 `npm install --save-exact @douglas-agent/kijun@3.0.1` 安装同版本组件包后，在应用根目录执行 `npx --no-install kijun init src`。命令将[消费方规则](../examples/AGENTS.md)附加到项目已有的 `AGENTS.md`。如果 Agent 读取其他项目规则入口，在原入口要求先读取本项目 `AGENTS.md`。业务权限和原有测试要求继续生效。
+Agent 应能从一个业务需求定位到页面、组件、令牌和验收条件。每次实现都留下可以重放的 Story ID。入口文件为仓库的 [AGENTS.md](../AGENTS.md)。业务项目用 `npm install --save-exact @douglas-agent/kijun@3.1.0` 安装同版本组件包后，在应用根目录执行 `npx --no-install kijun init src`。命令将[消费方规则](../examples/AGENTS.md)附加到项目已有的 `AGENTS.md`。如果 Agent 读取其他项目规则入口，在原入口要求先读取本项目 `AGENTS.md`。业务权限和原有测试要求继续生效。
 
 ## 业务项目的必过检查
+
+本章末尾「在浏览器里验收」列出独立的界面检查。先用同版 CLI 核对源码，再凭真实应用和业务故事的报告判断交互。
 
 先按[接入步骤](08-adoption-and-governance.md)安装及接入主题。以下示例使用 `src` 目录。Agent 在编码前读取版本和规则，在改动后执行同一版检查，CI 在干净环境复验。
 
@@ -17,7 +19,7 @@ npx --no-install kijun check src
 
 ```json
 {
-  "version": "3.0.1",
+  "version": "3.1.0",
   "roots": ["src"],
   "approvedPackages": ["react-router-dom"]
 }
@@ -213,3 +215,75 @@ npx --no-install storybook tools docs show-story --storyId kijun-button--loading
 ```
 
 业务方装包和版本策略见[接入规范](08-adoption-and-governance.md)。无法使用浏览器时可先提交清单与源码比对结果，明确列出未验证的画面，不将其标成已验收。
+
+## 在浏览器里验收
+
+从 3.1.0 起，`kijun check --json` 中的 `browserReview.targets` 标出队列、菜单、抽屉、按钮等需要操作确认的位置。静态检查固定返回 `executed: false`。浏览器证据由另一条命令生成，两个结果都要检查。
+
+### 准备应用和故事
+
+React 起步模板已经带有依赖、四个业务故事、交互断言与 `kijun.browser.mjs`。在安装浏览器后运行 `npm run verify`。使用已有项目时，先核对 Node 24、组件包版本、Storybook 版本和测试环境。下面是首次配置时的参考命令。已有同类依赖时沿用锁文件，浏览器版本须与 Playwright 对应。
+
+```sh
+npx --no-install kijun browser --help
+npm install -D --save-exact playwright@1.66.1 axe-core@4.14.1
+npx --no-install playwright install chromium firefox webkit ffmpeg
+npx --no-install kijun browser --init
+```
+
+`--init` 只在文件不存在时复制同版的收件箱示例。先改成项目自己的选择器、模拟数据、业务断言和 Story ID，再执行。配置是本机运行的 Node 模块，必须审查其来源与改动。静态检查、检索和初始化都不会执行它。
+
+### 在应用根目录执行
+
+```sh
+npx --no-install kijun check --json
+npm run typecheck
+npm run build
+npm run build:storybook
+npx --no-install kijun browser --json
+npx --no-install kijun browser --engine all --record --json
+```
+
+类型与构建命令按项目替换。修改后先重建，避免对旧产物验收。默认运行 Chromium，macOS 检测到 Chrome 时优先使用它。也可以设置 `KIJUN_BROWSER_CHANNEL=chrome`。通过 `--engine chromium`、`firefox`、`webkit` 或 `all` 指定引擎。CI 可用 `KIJUN_BROWSER_ENGINES=all` 设置默认值。权限、审批、焦点和叠层改动应重放全部引擎。不得用模拟 UA 充当实际引擎。
+
+命令给应用与 Storybook 分别启动临时回环服务器，关闭后释放端口。测试使用新的浏览器上下文，阻止外部请求、WebSocket 和写入请求。只用本地资源、测试时钟和可控的模拟服务，不要传入登录状态或真实业务数据。这个边界不限制配置文件自身的 Node 权限。
+
+### 配置字段
+
+`kijun.browser.mjs` 默认导出一个对象。多个业务入口可分别使用 `--config tests/approval.browser.mjs` 等配置。构建目录和配置必须在项目内，不经过符号链接。
+
+| 字段 | 约定 |
+| --- | --- |
+| `appDir`、`storyDir` | 默认 `dist` 和 `storybook-static`，分别包含应用入口、故事索引与 iframe。使用 Storybook 11.1 的预览事件，升级后重放正反例 |
+| `profile`、`ready` | `page` 为一般页面，`approval` 为可决定批准或驳回的审批页。`ready` 应唯一定位可见入口 |
+| `themeRoot`、`setTheme(page, mode)` | 默认查询 `html[data-theme]`。局部主题用容器选择器，手动模式操作真实按钮。逐次等待主题、字体和过渡稳定 |
+| `clock` | 可选的带时区 ISO 时间。测试中用 `page.clock` 控制到期和延迟回执。等待 UI 稳定前恢复走时 |
+| `queue` | 有可见逐行状态的队列配置 `rows` 选择器、`statuses` 短状态词数组和可选的预期行数 `count`。分组标题式状态另写断言 |
+| `shell` | 完整首页提供 `rail`、`header`、`queue`、`panel`、`mark`、`expand`、`wordmark`、`openNav`、`drawer` 九个选择器。用业务元素、角色和可见属性定位，避开组件私有类名 |
+| `stories`、`play` | 业务项目的完整 Story ID 数组，均非空。`play` 是必须有交互断言的故事子集。`checkStory({ id, page, check })` 可补充业务结果核对 |
+| `scenarios` | 每项为独立运行的异步函数，接收 `{ page, check, audit }`。每项至少有一个来自页面的 `check(布尔结果, '失败说明')`。禁止用常量代替结果 |
+
+在关键中间态调用 `await audit('review', 'dialog[open]')`。阶段名在同一场景内唯一，使用英文、数字、连字符或下划线，避开内置的 result、failure。检查最内层可见文字与实际背景，适用于纯色及可计算的透明叠加。无法确定背景时提示人工复核。配置示例见包内 `examples/kijun.browser.mjs`。
+
+### 审批专项
+
+先用同名但不同 ID 的两条记录，令项目、身份和环境都可切换。明确是本次批准还是执行写入。以下是 `profile: 'approval'` 要求的场景键。工具检查是否提供函数及断言，业务维护者负责验证断言有效且覆盖下表。检查只读列表用 `page` 并验证没有决策入口。
+
+| 场景 | 关键断言 |
+| --- | --- |
+| `keyboard`、`scope` | 按键同步焦点、选择、详情与目标 ID。切换范围并切回，旧搜索、筛选、草稿、选择、缓存和迟到响应不越界 |
+| `readOnly`、`selfApproval` | 观察者、申请人本人无法批准或驳回，限制有明确原因 |
+| `draft`、`retry` | Esc 和蒙层取消不写入。同版本可恢复驳回原因，核对词重新输入。连续点击一次请求，失败后仍待审，核实结果后再重试 |
+| `expiryOpen`、`rejectExpiry` | 对话框打开后到期，两种决定都不可再提交，队列和详情一致 |
+| `expiryRetry`、`expiryPending` | 分别覆盖失败后与提交中到期。对批准、驳回都检查请求次数和最终回执。不要把超时当作成功或已撤销 |
+| `focus` | 取消还焦，成功后入口消失时聚焦当前详情或可选行。通知消失后再次核对，用户主动移动焦点后不再夺回 |
+
+在写入层另测截止前 1 毫秒、截止瞬间及之后。确认、重试和最终写入分别核对身份、环境、请求版本与有效期。截止前已写入的有效决定允许回执晚到，未知结果用原请求查询。浏览器断言不能证明后端授权、事务、审计与幂等正确。
+
+### 判断结果与保留证据
+
+常规页面按 1440、1024、390、320px 和浅深两种主题实拍。有队列或完整首页时加测 1280、951、950、801、800、540px。完整首页另查导航展开、抽屉、Esc、跨断点关闭与面板几何。逐页记录横向溢出、脚本和网络错误。四个常规宽度和场景终态执行 axe，展开的菜单或叠层用 `audit` 单独复核。业务场景默认在 1440px 浅色运行，其他主题及尺寸按业务另开场景。故事按实际参数运行。
+
+退出码 0 表示配置内自动检查通过，1 表示存在差异，2 表示配置或环境错误。缺少必要的故事、没有执行 play、抛出交互异常、出现控制台错误均不通过，即使随后收到成功事件。检查 `test-results/kijun-browser-*/report.html` 和同目录 `report.json`。加 `--record` 会为业务场景保存 WebM，录屏依赖 Playwright 的 ffmpeg。
+
+核对 `manual` 里的 axe 未判定规则。对照无障碍树、实际界面与读屏结果，记录尚未验收的部分。报告、截图和录屏仅供本地验收，禁止提交到公开仓库或发到 Context7。验收记录区分原始失败、修复版本和仍未覆盖的路径。

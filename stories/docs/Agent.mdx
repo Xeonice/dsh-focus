@@ -84,4 +84,6 @@ npx --no-install kijun token queue-selected
 
 以新增待审批队列为例。先找到 [Queue 文档](?path=/docs/kijun-queue--使用规范)，核对 `items`、`value` 和 `onChange`。按 [SplitView 示例](?path=/story/kijun-splitview--default)联动详情。用[任务收件箱](?path=/story/integration--task-inbox-example)检查项目切换，补充键盘、权限不足和列表为空的故事。
 
-消费项目使用 `npx --no-install kijun check` 运行项目检查，并执行类型和浏览器测试。维护此设计系统时运行 `npm run verify`。详见 [Agent 实现手册](?path=/docs/手册-10-agent-实现--使用规范)和[仓库规则](./bundle/AGENTS.md)。
+在消费项目先用 `npx --no-install kijun check --json` 找到需复核的业务组件。构建真实页面与业务故事，再按项目 Skill 的浏览器手册配置 `kijun.browser.mjs`。运行 `npx --no-install kijun browser --json` 检查自动结果，在本地 report.html 查看截图和待复核项。审批、权限、弹层和焦点改动加上 `--engine all --record`。
+
+维护此设计系统时运行 `npm run verify`。详见 [Agent 实现手册](?path=/docs/手册-10-agent-实现--使用规范)和[仓库规则](./bundle/AGENTS.md)。
