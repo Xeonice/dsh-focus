@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, copyFileSync, rmSync, readFileSync } from 'node
 import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { zipSync, strToU8 } from 'fflate'
-import { json, read, nextVersion, setVersion, versionFiles } from '../scripts/release-version.mjs'
+import { json, read, nextVersion, setVersion, site, versionFiles } from '../scripts/release-version.mjs'
 import { assets, hash } from '../scripts/release-assets.mjs'
 import { checkRemoteAssets } from '../scripts/release-publish.mjs'
 import { archiveFor, install } from '../scripts/host-storybook.mjs'
@@ -61,6 +61,17 @@ test('published files require exact names, upload states and server-side digests
   assert.throws(() => checkRemoteAssets([{ ...remote[0], digest: 'mismatch' }, ...remote.slice(1)], digests))
   assert.throws(() => checkRemoteAssets([{ ...remote[0], state: 'open' }, ...remote.slice(1)], digests))
 })
+test('legacy host forwards deep links without redirecting production or previews', () => {
+  const [rule] = json('vercel.json').redirects
+  assert.equal(rule.source, '/:path*')
+  assert.equal(rule.destination, site + '/:path*')
+  assert.equal(rule.has[0].type, 'host')
+  const host = new RegExp(rule.has[0].value)
+  assert(host.test('dsh-focus.vercel.app'))
+  for (const other of [new URL(site).host, 'preview-dsh-focus.vercel.app', 'dsh-focus.vercel.app.invalid'])
+    assert(!host.test(other))
+})
+
 test('hosting serves only the checksummed Storybook from this version of the source repository', async (t) => {
   const root = temp(t)
   const meta = { version: '2.0.3', marker: 'test' }
@@ -119,7 +130,7 @@ test('CI retries can use the exact successful docs receipt without cross-repo wo
 })
 test('release permissions stay outside PR validation and only one step receives the docs key', () => {
   const yaml = read('.github/workflows/release.yml')
-  const [ci, publish] = yaml.split('\n  publish:\n')
+  const [ci, publish] = yaml.split('\n  npm:\n')[0].split('\n  publish:\n')
   assert.doesNotMatch(ci, /pull_request_target|secrets\.|contents: write|id-token: write/)
   assert.match(ci, /npm run verify[\s\S]*npm run test:parity/)
   assert.match(ci, /include-hidden-files: true/)
@@ -134,7 +145,7 @@ test('release permissions stay outside PR validation and only one step receives 
   assert.match(publish, /actions: read/)
   assert.match(publish, /id: reference\s+env:\s+GH_TOKEN: \$\{\{ github\.token \}\}\s+DOCS_DEPLOY_KEY:/)
   assert.match(publish, /environment:\s+name: publish/)
-  assert.doesNotMatch(publish, /npm (?:ci|install)|npx /)
+  assert.doesNotMatch(publish, /id-token: write|npm (?:ci|install)|npx /)
   assert.equal(yaml.match(/secrets\.DOCS_DEPLOY_KEY/g).length, 1)
   assert.doesNotMatch(yaml, /secrets\.CONTEXT7_API_KEY|secrets\.GH_TOKEN/)
   for (const m of yaml.matchAll(/\buses:\s*(\S+)/g)) assert.match(m[1], /^actions\/[\w-]+@[a-f0-9]{40}$/)

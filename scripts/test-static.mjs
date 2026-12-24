@@ -125,6 +125,29 @@ try {
   assert.equal(await fullMark.locator('path').nth(1).getAttribute('d'), brand.letters)
   assert.equal(await app.locator('.brand svg').count(), 1)
   assert.equal(new URL(bookmark.url()).searchParams.get('path'), '/story/kijun--home')
+  const header = bookmark.locator('a img[src^="data:image/svg"]').first()
+  await header.waitFor()
+  const managerMark = await header.evaluate(async (img) => {
+    await img.decode()
+    const svg = decodeURIComponent(img.src.slice(img.src.indexOf(',') + 1))
+    const group = new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('svg > svg')
+    return {
+      scale: img.getBoundingClientRect().width / img.naturalWidth,
+      width: Number(group.getAttribute('width')),
+      height: Number(group.getAttribute('height')),
+      viewBox: group.getAttribute('viewBox'),
+      paths: Array.from(group.querySelectorAll('path'), (node) => node.getAttribute('d')),
+    }
+  })
+  const { width: markWidth, height: markHeight } = await fullMark.boundingBox()
+  assert.deepEqual([markWidth, markHeight], [67, 28])
+  assert.deepEqual(managerMark, {
+    scale: 1,
+    width: markWidth,
+    height: markHeight,
+    viewBox: brand.wordmarkViewBox,
+    paths: [brand.path, brand.letters],
+  })
   await bookmark.close()
   async function go(relative) {
     await page.goto(origin + relative, { waitUntil: 'domcontentloaded' })
@@ -514,6 +537,8 @@ try {
       .locator('.fd-book[data-theme=' + mode + '] h1')
       .filter({ hasText: '介绍' })
       .waitFor()
+    const readerMark = await page.locator('.g-brand [data-kijun-logo=wordmark]').boundingBox()
+    assert.deepEqual([readerMark.width, readerMark.height], width === 320 ? [58, 24] : [markWidth, markHeight])
     if (width === 320) {
       await page.getByRole('button', { name: '打开导航' }).click()
       await page.getByRole('dialog').waitFor()

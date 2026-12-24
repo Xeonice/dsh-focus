@@ -468,7 +468,7 @@ export function Typography() {
             </Theme>
           ))}
         </div>
-        <p>收起侧栏只显示 K 图形，展开侧栏和导航栏使用完整字标。字标已包含首字母，周边留空至少 6px。</p>
+        <p>收起侧栏只显示 K 图形。桌面应用和规范站使用 67 × 28 px 的完整字标，窄屏阅读版使用 58 × 24 px。字标已包含首字母，周边留空至少 6px。</p>
         <div className="g-toolrow g-brand-links">
           {[
             ['wordmark-light', '浅底字标'],

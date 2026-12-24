@@ -129,3 +129,53 @@ jobs:
         run: node scripts/release-publish.mjs confirm
       - name: Verify live Storybook version and component directory
         run: node scripts/host-storybook.mjs check
+
+  npm:
+    name: Publish the verified package to npm
+    needs: [verify, publish]
+    if: github.repository_id == '1508926881' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@douglas-agent/kijun/v/${{ needs.verify.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ needs.verify.outputs.version }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Download only the published archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "v$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --pattern "kijun-$RELEASE_VERSION.tgz" --dir .release
+      - name: Check the receipt, publish via OIDC and verify public bytes
+        run: node scripts/release-npm.mjs
+
+  consumer:
+    name: Install the public package in a clean React project
+    needs: [verify, npm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ needs.verify.outputs.version }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify anonymous install, rendering, CLI, project rules and Skill
+        run: node scripts/test-registry.mjs

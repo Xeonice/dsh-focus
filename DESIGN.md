@@ -1,6 +1,6 @@
 # Kijun · 设计与实现快速规则
 
-正式版 3.0.0 适用于 Kijun 工作台、管理后台及使用同一账户与项目体系的相关产品。在收起的侧栏使用 `KijunMark`，在展开的侧栏与页头使用 `variant="wordmark"`，避免重复显示首字母。统一使用黑白灰主色和桌面分栏，保留表示状态与风险的语义色。界面使用简体中文，技术标识保留原文。React 项目使用 `@douglas-agent/kijun`。
+正式版 3.0.1 适用于 Kijun 工作台、管理后台及使用同一账户与项目体系的相关产品。在收起的侧栏使用 `KijunMark`，在展开的侧栏与页头使用 `variant="wordmark"`，避免重复显示首字母。统一使用黑白灰主色和桌面分栏，保留表示状态与风险的语义色。界面使用简体中文，技术标识保留原文。React 项目使用 `@douglas-agent/kijun`。
 
 设计评审从[图文规范](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/introduce)进入。先看[设计价值观](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/values)与[实践案例](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/cases)，再对照[全局样式](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/colors)、[设计模式](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/overview)与[资源索引](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/resources)。
 

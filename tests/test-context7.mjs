@@ -152,6 +152,40 @@ test('first submission uses the fixed public repository, never credentials for G
   )
 })
 
+test('first registration gives a safe path for a read-only key and keeps the release blocked', async () => {
+  const urls = []
+  const fetcher = async (url) => {
+    urls.push(url)
+    if (urls.length === 1) return new Response(null, { status: 404 })
+    return Response.json(
+      { error: 'write_access_required', message: 'private response text test-credential' },
+      { status: 403 },
+    )
+  }
+  await assert.rejects(refreshIndex(marker, { key: 'test-credential', fetcher }), (error) => {
+    assert.match(error.message, /403 \(write_access_required\)/)
+    assert(error.message.includes('https://context7.com/add-library'))
+    assert(error.message.includes('https://github.com/Xeonice/kijun-docs'))
+    assert.doesNotMatch(error.message, /private response|test-credential/)
+    return true
+  })
+  assert.equal(urls.length, 2)
+  assert.equal(urls[1], 'https://context7.com/api/v2/add/repo/github')
+})
+
+test('a newly registered public library with no snippets yet is polled without registering twice', async () => {
+  let calls = 0
+  const fetcher = async (url, init) => {
+    assert.notEqual(init.method, 'POST')
+    return ++calls === 1
+      ? Response.json({ error: 'no_snippets_found' }, { status: 404 })
+      : Response.json(body(marker))
+  }
+  const result = await refreshIndex(marker, { key: 'test-credential', fetcher, pause: async () => {} })
+  assert.deepEqual(result, { indexed: true, requested: false, marker })
+  assert.equal(calls, 2)
+})
+
 test('a pending Context7 job is observed without posting a second refresh', async () => {
   const { options, calls } = transport(202, 202, body(marker))
   assert.deepEqual(await refreshIndex(marker, options), { indexed: true, requested: false, marker })

@@ -1,6 +1,6 @@
 {
   "name": "@douglas-agent/kijun",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "type": "module",
   "scripts": {
     "tokens": "node scripts/tokens.mjs",

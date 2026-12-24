@@ -20,8 +20,8 @@ export function KijunMark({ variant = 'symbol', label, ...props }: KijunMarkProp
   const full = variant === 'wordmark'
   return (
     <svg
-      width={full ? 67 : 30}
-      height={full ? 28 : 26}
+      width={full ? brand.wordmarkWidth : 30}
+      height={full ? brand.wordmarkHeight : 26}
       viewBox={full ? brand.wordmarkViewBox : brand.viewBox}
       data-kijun-logo={variant}
       fill="currentColor"

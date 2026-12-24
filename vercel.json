@@ -4,6 +4,14 @@
   "installCommand": "",
   "buildCommand": "node scripts/host-storybook.mjs",
   "outputDirectory": "storybook-static",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "^dsh-focus\\.vercel\\.app$" }],
+      "destination": "https://kijun.douglasdong.com/:path*",
+      "permanent": false
+    }
+  ],
   "ignoreCommand": "test ! -f release.json || git diff --quiet HEAD^ HEAD -- release.json",
   "git": { "deploymentEnabled": { "**": false, "main": true } }
 }

@@ -8,15 +8,16 @@ function createTheme(base: Mode) {
   return create({
     base,
     brandUrl: '?path=/docs/设计规范-介绍--使用规范&globals=theme:' + base,
+    // Storybook limits this image to 150px. Keep the wordmark at the same scale as the app.
     brandImage:
       'data:image/svg+xml,' +
       encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="36" viewBox="0 0 160 36">
-          <g transform="translate(0 6.9) scale(.74)" fill="${value('accent-mark')}">
+        `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="34" viewBox="0 0 150 34">
+          <svg y="3" width="${symbol.wordmarkWidth}" height="${symbol.wordmarkHeight}" viewBox="${symbol.wordmarkViewBox}" fill="${value('accent-mark')}">
             <path d="${symbol.path}"/><path d="${symbol.letters}"/>
-          </g>
-          <path d="M82 10 78 26" stroke="${value('border-control')}"/>
-          <text x="92" y="23" font-family="system-ui,sans-serif" font-weight="550" font-size="15" fill="${value('text-primary')}">设计系统</text>
+          </svg>
+          <path d="M81 9 77 25" stroke="${value('border-control')}"/>
+          <text x="90" y="22" font-family="system-ui,sans-serif" font-weight="550" font-size="14.5" letter-spacing="-.18" fill="${value('text-primary')}">设计系统</text>
         </svg>`,
       ),
     brandTitle: 'Kijun 设计系统 · Storybook',

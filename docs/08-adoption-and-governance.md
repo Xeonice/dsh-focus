@@ -61,12 +61,12 @@ npm run storybook
 3. 初始化只创建 `kijun.json` 并向 `AGENTS.md` 追加独立的 Kijun 规则段。不会更改业务入口、现有脚本、MCP 或远端仓库。重复运行不会追加第二份。已有不同的规则段时会停止写入，先由维护者比较内容。
 
 ```sh
-npm install --save-exact @douglas-agent/kijun@3.0.0
+npm install --save-exact @douglas-agent/kijun@3.0.1
 npx --no-install kijun init src --dry-run
 npx --no-install kijun init src
 ```
 
-提交依赖声明、锁文件、`AGENTS.md` 和 `kijun.json`。如需离线安装，可从静态 Storybook「快速开始」下载组件包，将第一条命令替换为 `npm install ./vendor/kijun-3.0.0.tgz`。这种方式下，CI 在执行 `npm ci` 前须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
+提交依赖声明、锁文件、`AGENTS.md` 和 `kijun.json`。如需离线安装，可从静态 Storybook「快速开始」下载组件包，将第一条命令替换为 `npm install ./vendor/kijun-3.0.1.tgz`。这种方式下，CI 在执行 `npm ci` 前须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
 
 入口一次性导入样式。下面的代码会将当前选择传给检查流程。会修改环境的动作须在核实权限和目标之后单独提交。
 
@@ -169,7 +169,7 @@ npx --no-install kijun check src --json
 
 例如，一次性确认词在 `kijun-dialog--typed` 中取消后清空，可编辑的审批原因在 `kijun-dialog--draft` 中保留。两者都不提交。这个差异同时体现在组件 API、故事、测试、手册与检索文档中。
 
-## 向 Context7 发布公开资料
+## 发布组件库、规范和 Context7 资料
 
 **合入主分支即可发布。** 在[源码仓库](https://github.com/Xeonice/kijun)提 PR，GitHub Actions 会在干净环境中安装锁定的依赖，构建组件库、检查样式和类型，运行 Storybook 场景、外部起步项目与离线手册比对。PR 不能取得发布凭据。主分支 `main` 更新后自动验证和发布，进度见[源码工作流](https://github.com/Xeonice/kijun/actions/workflows/release.yml)。
 
@@ -181,14 +181,20 @@ npx --no-install kijun check src --json
 | 文档与索引 | 仅推送审核过的参考资料到[文档仓库](https://github.com/Xeonice/kijun-docs)。[Sync Context7](https://github.com/Xeonice/kijun-docs/actions/workflows/context7.yml) 独立核验主分支、标签和内容指纹。已有相同索引时跳过刷新 |
 | 正式发布 | 复核 GitHub 远端文件摘要后，为源码创建 `vX.Y.Z` 标签、版本提交及 [GitHub Release](https://github.com/Xeonice/kijun/releases/latest)。`release.json` 记录源码提交、文档提交、检索指纹和各文件校验值 |
 | 站点 | [Storybook](https://kijun.douglasdong.com/) 读取同版静态站归档，校验摘要后部署。流水线回查线上版本和工作台、后台及组件目录 |
+| npm 发布 | 只从本次 GitHub Release 取出组件包。核对标签、版本和 SHA-256 后，用 GitHub OIDC 发布 [@douglas-agent/kijun](https://www.npmjs.com/package/@douglas-agent/kijun)。检查 `latest`、来源证明和公开下载的 SHA-512 |
+| 消费方验证 | 另起只读任务，在空白项目中从官方注册表匿名安装确切版本和 React 19。核对锁文件和归档，渲染浅深主题的字标与按钮，运行组件查询、项目初始化、Skill 安装与示例检查 |
 
 **本地命令。** `npm run build` 和 `npm run context7:plan` 只生成与检查本地资料。通常通过 PR 发布。已获直接发布授权时，在工作区干净且已提交的 `main` 上执行 `npm run release`，命令只推送已提交的内容，等待对应任务通过，工作区未变化时快进到版本提交。远端已是当前提交时，命令会跟随进行中的任务或发起复核。
 
 **接入与验收。** 从同一 Release 下载 `kijun` 安装包、`kijun-react-starter` 起步项目、`kijun-skill`、`kijun-context7`、`kijun-offline` 和 `kijun-storybook`。下载六项后执行 `shasum -a 256 -c SHA256SUMS.txt`。离线规范解压后直接打开 `spec.html`。可在 [Context7](https://context7.com/xeonice/kijun-docs) 查询 `Kijun release fingerprint`，与同版 `reference/release.md` 比对。若远端版本与项目不一致，按已安装包的声明和 Story ID 实现。
 
-**权限边界。** 两个仓库均公开。源码仓库的 `publish` 环境仅允许 `main` 使用单仓库部署密钥 `DOCS_DEPLOY_KEY` 写入参考资料。组件发布用 GitHub 授予该任务的短期凭据。文档仓库的 `context7` 环境只在最后一个核验步骤读取 `CONTEXT7_API_KEY`。站点使用只读公开文件。禁止把用户反馈、业务凭据或真实项目数据放进任一仓库。
+**权限边界。** 两个仓库均公开。源码仓库的 `publish` 环境仅允许 `main` 使用单仓库部署密钥 `DOCS_DEPLOY_KEY` 写入参考资料。GitHub Release 使用该任务的短期凭据。文档仓库的 `context7` 环境只在最后一个核验步骤读取 `CONTEXT7_API_KEY`。站点使用只读公开文件。禁止把用户反馈、业务凭据或真实项目数据放进任一仓库。
 
-**处理异常。** 在 [Actions](https://github.com/Xeonice/kijun/actions) 查看第一个失败步骤。索引未完成时可在文档仓库重跑 Sync Context7，核验通过后重跑源码发布任务。仅修复托管问题时先核对线上 `kijun-release.json` 和源码标签内的 `release.json` 记录，重试原部署即可。不要强制覆盖已有标签。回退应将修复作为更高的版本发布。
+**npm 授权。** 在 npm 的 Trusted Publishers 中绑定 `Xeonice/kijun`、`release.yml` 和 GitHub 环境 `npm`。此环境仅允许 `main`。只有 npm 发布任务持有 `id-token: write`，无需保存 npm 访问令牌。它在 GitHub 托管的 Linux 环境执行，禁止重新打包、安装依赖和运行包内生命周期脚本。更换仓库、工作流文件或环境前须核对 [npm 官方配置要求](https://docs.npmjs.com/trusted-publishers/)。
+
+**首次登记与仓库改名。** 当新库 ID 尚未收录，且首次添加报 `403 write_access_required`，使用已有账号在 [Context7 添加页面](https://context7.com/add-library) 登记公开仓库 `https://github.com/Xeonice/kijun-docs`。无需授予源码仓库权限。确认 `/xeonice/kijun-docs` 可检索后，先在文档仓库重跑失败的 Sync Context7，再在源码仓库重跑失败的发布任务。两个任务都使用原提交，保留原标签。
+
+**处理异常。** 在 [Actions](https://github.com/Xeonice/kijun/actions) 查看第一个失败步骤。索引未完成时可在文档仓库重跑 Sync Context7，核验通过后重跑源码发布任务。仅修复托管问题时先核对线上 `kijun-release.json` 和源码标签内的 `release.json` 记录，重试原部署即可。若 GitHub Release 已生成但 npm 步骤失败，先核对版本、授权和注册表状态，再在原任务选择「Re-run failed jobs」。同一版本已有相同归档时只复核，摘要不符或 `latest` 更高时停止。不要强制覆盖已有标签。回退应将修复作为更高的版本发布。
 
 **维护者手动恢复。** `npm run context7:status` 只读检查当前构建的线上状态。它和反馈关闭时的复核使用本地 `CONTEXT7_API_KEY`，非 CI 的 macOS 也可读登录钥匙串服务 `com.kijun.context7`，账户 `Xeonice/kijun-docs`。`npm run context7:publish` 只推送已审核的公开文档，`npm run context7:sync` 还会等待或重跑远端索引。两者仅供维护者恢复同版参考资料，正常发布无需单独运行。
 

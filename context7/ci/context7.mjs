@@ -57,12 +57,24 @@ export async function refreshIndex(
   const headers = { Authorization: 'Bearer ' + key.trim() }
   async function request(path, init) {
     const r = await fetcher(path, { ...init, redirect: 'error', signal: AbortSignal.timeout(20000) })
-    if (r.status === 404 && path === search.href) return null
+    if (r.status === 404 && path === search.href) {
+      // A newly registered public repository can be visible before its snippets are searchable.
+      const problem = await r.json().catch(() => null)
+      return problem?.error === 'no_snippets_found' ? 'processing' : null
+    }
     if (r.status === 404) throw Error('未找到公开库。请先登录 ' + add + ' 添加 ' + repoUrl)
     if (r.status === 429) throw Error('Context7 限流，请稍后运行 context7:status 核对，再决定是否重试。')
     if (!r.ok) {
       // Do not echo response bodies, owner details or credentials in CI logs.
       const problem = await r.json().catch(() => null)
+      if (r.status === 403 && problem?.error === 'write_access_required' && path === api + 'v2/add/repo/github')
+        throw Error(
+          'Context7 HTTP 403 (write_access_required)。请登录 ' +
+            add +
+            '，登记公开仓库 ' +
+            repoUrl +
+            '，收录后重跑 Sync Context7。已有库的日常刷新使用原有流程。',
+        )
       const reason =
         typeof problem?.error === 'string' && /^[a-z][a-z_-]{1,64}$/.test(problem.error)
           ? ' (' + problem.error + ')'
@@ -74,7 +86,7 @@ export async function refreshIndex(
   async function indexed() {
     const response = await request(search.href, { headers })
     if (!response) return null
-    if (response.status === 202) return 'processing'
+    if (response === 'processing' || response.status === 202) return 'processing'
     const data = await response.json()
     if (data.libraryId?.toLowerCase() !== library) throw Error('Context7 返回的库与目标不符。')
     return Boolean(
