@@ -3,6 +3,17 @@ import { readFileSync, realpathSync, statSync, lstatSync } from 'node:fs'
 import { resolve, relative, isAbsolute, extname, sep } from 'node:path'
 
 export const engines = ['chromium', 'firefox', 'webkit']
+export const shellSelectors = [
+  'rail',
+  'header',
+  'queue',
+  'panel',
+  'mark',
+  'expand',
+  'wordmark',
+  'openNav',
+  'drawer',
+]
 export const usage =
   'kijun browser [--init | --config kijun.browser.mjs] [--engine chromium|firefox|webkit|all] [--record] [--json]'
 export const approvalCases = [
@@ -16,8 +27,23 @@ export const approvalCases = [
   'expiryRetry',
   'expiryPending',
   'rejectExpiry',
+  'receiptReopen',
+  'retryConfirmation',
+  'rejectReceipt',
   'focus',
 ]
+export const approvalByLayout = {
+  queue: ['expiryFilteredApprove', 'expiryFilteredReject'],
+  shell: ['darkDrawerAndMenu'],
+}
+export function requiredApprovalCases({ queue, shell }) {
+  // The full shell includes a queue, even if statuses appear only in group headings.
+  return [
+    ...approvalCases,
+    ...(queue || shell ? approvalByLayout.queue : []),
+    ...(shell ? approvalByLayout.shell : []),
+  ]
+}
 const safeId = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/
 const validString = (v) => typeof v === 'string' && v.trim().length > 0
 function valid(value, message) {
@@ -88,17 +114,7 @@ export function validate(config) {
     if ('count' in q) valid(Number.isSafeInteger(q.count) && q.count > 0, 'queue.count 必须为正整数')
   }
   if ('shell' in config)
-    for (const key of [
-      'rail',
-      'header',
-      'queue',
-      'panel',
-      'mark',
-      'expand',
-      'wordmark',
-      'openNav',
-      'drawer',
-    ]) {
+    for (const key of shellSelectors) {
       valid(validString(config.shell?.[key]), '完整首页缺少 shell.' + key)
     }
   for (const key of ['stories', 'play']) {
@@ -121,7 +137,8 @@ export function validate(config) {
     '请声明带英文标识的 scenarios 函数',
   )
   if (config.profile === 'approval') {
-    const missing = approvalCases.filter((key) => !Object.hasOwn(config.scenarios, key))
+    const missing = requiredApprovalCases(config).filter((key) => !Object.hasOwn(config.scenarios, key))
+    if (!config.checkStory) missing.push('checkStory')
     valid(!missing.length, '审批验收缺少 ' + missing.join(', '))
   }
 }

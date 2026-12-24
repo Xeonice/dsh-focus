@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Drawer, Descriptions } from '../../src/system'
+import { Button, Drawer, Descriptions, Menu } from '../../src/system'
 import { guidance } from '../guidance'
-import { expect } from 'storybook/test'
+import { expect, within } from 'storybook/test'
+import { useState } from 'react'
 
 /** 在保留列表上下文的同时查看详情或编辑局部字段。 */
 const meta = {
@@ -63,5 +64,62 @@ export const Alternative: Story = {
     title: '任务目录',
     description: '当前项目',
     children: '任务与审批',
+  },
+}
+
+export const Navigation: Story = {
+  name: '窄屏主导航',
+  args: { variant: 'navigation', label: '打开导航', title: '项目导航', description: '管理后台' },
+  render: (args) => {
+    const [current, select] = useState('#reviews')
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <Button aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          {args.label}
+        </Button>
+        <Drawer
+          variant={args.variant}
+          title={args.title}
+          description={args.description}
+          dismissOnBackdrop={args.dismissOnBackdrop}
+          onChange={setOpen}
+          open={open}
+        >
+          <Menu
+            label="管理后台"
+            items={[
+              { href: '#overview', label: '概览', current: current === '#overview' },
+              { href: '#reviews', label: '审批', suffix: <span>2</span>, current: current === '#reviews' },
+            ]}
+            onNavigate={(href, event) => {
+              event.preventDefault()
+              select(href)
+              setOpen(false)
+            }}
+          />
+        </Drawer>
+      </>
+    )
+  },
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: '打开导航' })
+    await userEvent.click(trigger)
+    const panel = canvas.getByRole('dialog', { name: '项目导航' })
+    const width = panel.ownerDocument.documentElement.clientWidth
+    await expect(panel.getBoundingClientRect().width).toBeCloseTo(Math.min(236, width - 32), 0)
+    await expect(panel.getBoundingClientRect().left).toBe(0)
+    await expect(getComputedStyle(panel).backgroundColor).toMatch(/^rgb\(/)
+    await expect(panel.contains(panel.ownerDocument.activeElement)).toBe(true)
+    await expect(within(panel).getByRole('link', { name: /审批\s*2/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await userEvent.click(within(panel).getByRole('link', { name: '概览' }))
+    await expect(trigger).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    await expect(canvas.getByRole('link', { name: '概览' })).toHaveAttribute('aria-current', 'page')
+    await userEvent.keyboard('{Escape}')
+    await expect(trigger).toHaveFocus()
   },
 }

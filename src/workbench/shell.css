@@ -267,9 +267,7 @@ main {
 .recent {
   margin-top: 28px;
 }
-.ah-dialog.workspace-nav[data-placement='start'] {
-  width: min(236px, calc(100vw - var(--ah-space-32)));
-  background: var(--ah-bg-rail);
+.workspace-nav[open] {
   animation: none;
 }
 .workspace-nav .ah-dialog-body {

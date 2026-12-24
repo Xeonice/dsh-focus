@@ -61,12 +61,12 @@ npm run storybook
 3. 初始化只创建 `kijun.json` 并向 `AGENTS.md` 追加独立的 Kijun 规则段。不会更改业务入口、现有脚本、MCP 或远端仓库。重复运行不会追加第二份。已有不同的规则段时会停止写入，先由维护者比较内容。
 
 ```sh
-npm install --save-exact @douglas-agent/kijun@3.1.0
+npm install --save-exact @douglas-agent/kijun@3.2.0
 npx --no-install kijun init src --dry-run
 npx --no-install kijun init src
 ```
 
-提交依赖声明、锁文件、`AGENTS.md` 和 `kijun.json`。如需离线安装，可从静态 Storybook「快速开始」下载组件包，将第一条命令替换为 `npm install ./vendor/kijun-3.1.0.tgz`。这种方式下，CI 在执行 `npm ci` 前须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
+提交依赖声明、锁文件、`AGENTS.md` 和 `kijun.json`。如需离线安装，可从静态 Storybook「快速开始」下载组件包，将第一条命令替换为 `npm install ./vendor/kijun-3.2.0.tgz`。这种方式下，CI 在执行 `npm ci` 前须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
 
 入口一次性导入样式。下面的代码会将当前选择传给检查流程。会修改环境的动作须在核实权限和目标之后单独提交。
 
@@ -101,9 +101,13 @@ export function ReviewAction({ mode, onInspect }: {
 
 ### 检查与合并
 
-3.1.0 起，消费项目应在源码检查之后构建应用与 Storybook，并按[浏览器验收手册](10-agent-implementation.md)运行 `npx --no-install kijun browser`。有决策写入的页面使用 `approval`，合并前用 `--engine all --record`。将场景、断言、入口选择器和必要的 play 清单一并评审。对照同一配置的失败证据和修复记录。
+有审批写入时，将 `kijun preflight approval --layout shell --config kijun.browser.mjs --json` 放在消费项目的构建前，布局按实选择。新功能在写代码前先去掉 `--config kijun.browser.mjs` 获取计划。预检无法证明实际权限、写入次数或焦点行为。不能用计划代替静态配置检查，也不能用预检替代浏览器验收。
 
-升级时核对 `kijun.json` 的版本、锁文件和本地规则。用 `kijun init src --dry-run`、`kijun skill --dry-run` 查看差异，保留项目定制内容并同步 `references/browser.md`。旧版不支持 browser 时明确记录缺项，不能将静态结果标为浏览器通过。模板的 `npm run verify` 已包含浏览器验收。报告保留在本地的 `test-results/`，不进入交付包。
+从 3.1 起，消费项目应在源码检查之后构建应用与 Storybook，并按[浏览器验收手册](10-agent-implementation.md)运行 `npx --no-install kijun browser`。有决策写入的页面使用 `approval`，合并前用 `--engine all --record`。将场景、断言、入口选择器和必要的 play 清单一并评审。对照同一配置的失败证据和修复记录。
+
+升级时核对 `kijun.json` 的版本、锁文件和本地规则。用 `kijun init src --dry-run`、`kijun skill --dry-run` 预检。遇到已有修改，手动对照同版包内的 `examples/AGENTS.md` 和 `skills/kijun-design/`，保留项目规则并同步两份参考手册。旧版不支持 browser 时明确记录缺项，不能将静态结果标为浏览器通过。模板的 `npm run verify` 已包含浏览器验收。报告保留在本地的 `test-results/`，不进入交付包。
+
+3.2 收紧审批验收。原有 11 个场景继续运行，另需 `checkStory`、回执重开、同一弹窗核实后重新确认和成功驳回。待审队列增加两种筛选中到期，完整首页再测深色窄屏导航。用 `kijun browser --help --json` 核对当前清单。缺项会返回配置错误，不能改成只读档或移除队列和壳层绕过检查。普通页面保持原配置。
 
 入口和首个组件到位后，在项目根目录执行。下面最后一条命令供 CI 保存报告。如果使用重定向，应保留检查本身的退出码。
 

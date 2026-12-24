@@ -1,6 +1,6 @@
 # 10 让 Coding Agent 遵循设计系统
 
-Agent 应能从一个业务需求定位到页面、组件、令牌和验收条件。每次实现都留下可以重放的 Story ID。入口文件为仓库的 [AGENTS.md](../AGENTS.md)。业务项目用 `npm install --save-exact @douglas-agent/kijun@3.1.0` 安装同版本组件包后，在应用根目录执行 `npx --no-install kijun init src`。命令将[消费方规则](../examples/AGENTS.md)附加到项目已有的 `AGENTS.md`。如果 Agent 读取其他项目规则入口，在原入口要求先读取本项目 `AGENTS.md`。业务权限和原有测试要求继续生效。
+Agent 应能从一个业务需求定位到页面、组件、令牌和验收条件。每次实现都留下可以重放的 Story ID。入口文件为仓库的 [AGENTS.md](../AGENTS.md)。业务项目用 `npm install --save-exact @douglas-agent/kijun@3.2.0` 安装同版本组件包后，在应用根目录执行 `npx --no-install kijun init src`。命令将[消费方规则](../examples/AGENTS.md)附加到项目已有的 `AGENTS.md`。如果 Agent 读取其他项目规则入口，在原入口要求先读取本项目 `AGENTS.md`。业务权限和原有测试要求继续生效。
 
 ## 业务项目的必过检查
 
@@ -19,7 +19,7 @@ npx --no-install kijun check src
 
 ```json
 {
-  "version": "3.1.0",
+  "version": "3.2.0",
   "roots": ["src"],
   "approvedPackages": ["react-router-dom"]
 }
@@ -63,6 +63,9 @@ Skill 位于 `.agents/skills/kijun-design/`。也可以从 Storybook「研发指
 | 远端是否对应这个版本 | 查询 `Kijun release fingerprint`，与相应版本标签下 `reference/release.md` 的标记及本地版本比对 |
 | 应用怎样组合队列和详情 | `npx --no-install kijun show kijun-queue--keyboard --json`，核对 `selected.storyExample` 与焦点顺序 |
 | 审批原因能否保留 | 对比 `kijun-dialog--draft` 与 `kijun-dialog--typed`，确认关闭、草稿和提交行为 |
+| 筛选后审的是哪一条 | 查 `kijun-splitview--filtered-approval`，用两条同名申请分别验证批准与驳回 |
+| 关闭后如何继续核实 | 查 `kijun-dialog--receipt-recovery`，确认决定与执行回执分离 |
+| 窄屏主导航怎么实现 | 查 `kijun-drawer--navigation` 与 `nav-drawer-width`，核对展开名称、计数、背景和焦点 |
 | 实现能否合入 | `npx --no-install kijun check --json`，再运行应用自己的类型检查和浏览器测试 |
 
 查不到库、版本不符、网络受限或结果不完整时，直接查已安装包的 CLI、类型、只读 MCP 和对应版本 Storybook。不要拿远端最新的 Props 填进旧版项目。项目规则、锁文件和必过的 CI 检查持续有效。
@@ -216,9 +219,24 @@ npx --no-install storybook tools docs show-story --storyId kijun-button--loading
 
 业务方装包和版本策略见[接入规范](08-adoption-and-governance.md)。无法使用浏览器时可先提交清单与源码比对结果，明确列出未验证的画面，不将其标成已验收。
 
+## 审批预检
+
+从 3.2 起，审批页可以在没有应用构建、Storybook 产物和浏览器时先做两步。普通只读页面继续使用 `page`，无需套用审批写入的清单。
+
+```sh
+npx --no-install kijun preflight approval --layout shell --json
+npx --no-install kijun preflight approval --layout shell --config kijun.browser.mjs --json
+```
+
+1. **写页面前生成计划。** 选真实布局。独立审批页用 `standalone`，有待审队列用 `queue`，带导航的完整首页用 `shell`。`mode: plan` 列出参考故事、准备条件、必测场景和 `auditAt` 截图时机。先用同名工单和可控时钟写两条失败用例。甲到期移出队列后弹窗不能改审乙。回执未知后在原弹窗核实未写入，旧确认词不能继续使用。用模拟服务分别记录请求、决定和授权次数。
+2. **构建前核对配置。** 把带 `--config` 的命令放在类型检查与打包前。`mode: static` 只解析项目内的 `.mjs`，不执行它或加载它的依赖。核对 `profile`、布局选择器声明、`checkStory` 与必测函数。可解析本文件顶层常量、函数和对象展开。缺失、空函数、无法核对的外部回调或显式解构漏掉 `check`、必要的 `audit` 时退出 1，见 `issues[].path`。参数、路径、语法错误或动态生成的配置结构无法解析时退出 2。对动态结构可改用显式声明，保留实际业务逻辑与验收要求。
+3. **写页面时检查源码。** 运行 `kijun check --json`。若 `browserReview.targets` 出现 `dialog-selection-fallback`，按 `line` 查看弹窗传参，按 `originLine` 查看类似 `rows.find(match) ?? rows[0]` 的选择逻辑。将确认和写入指向打开时的快照。提示限于直接传值或简单的同文件变量和 `useMemo`，需结合流程判断。
+
+两种预检均为 `executed: false`。静态检查不证明选择器有效、函数运行、业务断言成立或接口权限正确。完整检查仍需在构建后显式运行 `kijun browser`，并按项目要求验证服务端。
+
 ## 在浏览器里验收
 
-从 3.1.0 起，`kijun check --json` 中的 `browserReview.targets` 标出队列、菜单、抽屉、按钮等需要操作确认的位置。静态检查固定返回 `executed: false`。浏览器证据由另一条命令生成，两个结果都要检查。
+从 3.1 起，`kijun check --json` 中的 `browserReview.targets` 标出队列、菜单、抽屉、按钮等需要操作确认的位置。静态检查固定返回 `executed: false`。浏览器证据由另一条命令生成，两个结果都要检查。遇到 `queue-identity`、`dialog-target` 时检查同名行与弹窗快照，`expanded-navigation-name` 与 `accessible-name` 查可见文字和计数，`panel-scroll` 查代码差异撑高页面。
 
 ### 准备应用和故事
 
@@ -260,23 +278,46 @@ npx --no-install kijun browser --engine all --record --json
 | `clock` | 可选的带时区 ISO 时间。测试中用 `page.clock` 控制到期和延迟回执。等待 UI 稳定前恢复走时 |
 | `queue` | 有可见逐行状态的队列配置 `rows` 选择器、`statuses` 短状态词数组和可选的预期行数 `count`。分组标题式状态另写断言 |
 | `shell` | 完整首页提供 `rail`、`header`、`queue`、`panel`、`mark`、`expand`、`wordmark`、`openNav`、`drawer` 九个选择器。用业务元素、角色和可见属性定位，避开组件私有类名 |
-| `stories`、`play` | 业务项目的完整 Story ID 数组，均非空。`play` 是必须有交互断言的故事子集。`checkStory({ id, page, check })` 可补充业务结果核对 |
+| `stories`、`play` | 业务项目的完整 Story ID 数组，均非空。`play` 是必须有交互断言的故事子集。审批页必须提供 `checkStory({ id, page, check })`，逐个故事核对业务结果 |
 | `scenarios` | 每项为独立运行的异步函数，接收 `{ page, check, audit }`。每项至少有一个来自页面的 `check(布尔结果, '失败说明')`。禁止用常量代替结果 |
 
 在关键中间态调用 `await audit('review', 'dialog[open]')`。阶段名在同一场景内唯一，使用英文、数字、连字符或下划线，避开内置的 result、failure。检查最内层可见文字与实际背景，适用于纯色及可计算的透明叠加。无法确定背景时提示人工复核。配置示例见包内 `examples/kijun.browser.mjs`。
 
 ### 审批专项
 
-先用同名但不同 ID 的两条记录，令项目、身份和环境都可切换。明确是本次批准还是执行写入。以下是 `profile: 'approval'` 要求的场景键。工具检查是否提供函数及断言，业务维护者负责验证断言有效且覆盖下表。检查只读列表用 `page` 并验证没有决策入口。
+先用同名但不同 ID 的两条记录，令项目、身份和环境都可切换。对照 `design/approvals` 和外部 Skill 的 `references/approval.md`，明确浏览选择、决定快照、尝试编号和执行回执。检查只读列表用 `page` 并验证没有决策入口。
+
+有决策写入时使用 `profile: 'approval'`。命令 `npx --no-install kijun browser --help --json` 返回 `approvalCases` 和 `approvalByLayout`。基础 14 项，有待审队列 16 项，完整首页 17 项。声明 `queue` 或 `shell` 时强制两种筛选到期，声明 `shell` 时另验窄屏菜单。分组队列如不配置逐行状态检测，仍须补相应场景。不要删除真实布局的检查项。
 
 | 场景 | 关键断言 |
 | --- | --- |
 | `keyboard`、`scope` | 按键同步焦点、选择、详情与目标 ID。切换范围并切回，旧搜索、筛选、草稿、选择、缓存和迟到响应不越界 |
-| `readOnly`、`selfApproval` | 观察者、申请人本人无法批准或驳回，限制有明确原因 |
+| `readOnly`、`selfApproval` | 观察者、申请人本人无法批准或驳回，限制有明确原因。观察者仅用 Tab、PageDown 和 End 能读到详情末行 |
 | `draft`、`retry` | Esc 和蒙层取消不写入。同版本可恢复驳回原因，核对词重新输入。连续点击一次请求，失败后仍待审，核实结果后再重试 |
 | `expiryOpen`、`rejectExpiry` | 对话框打开后到期，两种决定都不可再提交，队列和详情一致 |
 | `expiryRetry`、`expiryPending` | 分别覆盖失败后与提交中到期。对批准、驳回都检查请求次数和最终回执。不要把超时当作成功或已撤销 |
+| `receiptReopen` | 结果未知后关闭、切走、再重开。核实前调用 `await audit('unresolved')`，不开放相同或相反决定。按原提交查询，已写入不重做，明确未写入重新验证 |
+| `retryConfirmation` | 弹窗保持打开，直接核实服务端明确未写入。重新输入前调用 `await audit('verified-empty')`，检查一次性确认词为空、重试不可用。无确认输入的业务应明确要求重新确认，核实本身不能触发写入 |
+| `rejectReceipt` | 空白原因不可提交。成功驳回后，详情和历史保留原原因、决定只写一次、无授权，通知消失后焦点仍有效 |
 | `focus` | 取消还焦，成功后入口消失时聚焦当前详情或可选行。通知消失后再次核对，用户主动移动焦点后不再夺回 |
+| `expiryFilteredApprove`、`expiryFilteredReject` | 队列页先筛选待审或模拟真实列表刷新。原申请离开而下一条仍待审时调用 `await audit('expired-filter', 'dialog[open]')`。核对仍是原目标、已说明到期、按钮禁用、无写入。关闭后焦点安全，下一条无旧输入 |
+| `darkDrawerAndMenu` | 完整首页切换深色，在 800px 及以下打开抽屉，切换项目、身份并核实权限。菜单展开时调用 `await audit('dark-menu', '[role="menu"]')` |
+
+场景必须提供业务断言。自动截图 `result` 不能代替中间态的 `audit`。有 `queue.rows` 或 `shell.queue` 且打开的弹窗单独显示选中行的 `data-id` 时，工具尝试在浏览器内跟踪原编号。报告只记录三个布尔结果。未显示或无法识别内部编号时，用稳定的可见工单、版本、目标进行项目断言。不要为了自动检测暴露私有标识。
+
+用两条申请做交叉测试。先给乙填写驳回理由并取消，再让甲在确认框中到期。甲不能借用乙的草稿完成提交。用键盘主动打开乙时，只恢复乙自己的理由。再让甲在核实回执时离开队列，断言记录只归入甲，乙的时间线和权限不变。对明确未写入的结果，先断言输入框为空、重试禁用，再重新输入确认词。用不同身份、对象、版本、动作或载荷复用尝试编号，验证不能取回他人结果或触发新写入。
+
+升级时检查所有包含重试的旧场景。明确的普通失败可按业务规则保留输入，未知回执核实未写入后则要重新确认。后者若仍直接点重试，会在禁用按钮上超时。报告的 `untrackedTargets` 列出未自动匹配原编号的截图，逐一补业务断言。
+
+| 失败标识 | 排查方向 |
+| --- | --- |
+| `approval-target-changed` | 打开时显示的原编号在弹窗中消失。查是否误读当前选中行、筛选后的首行或已替换的 DOM |
+| `missing-filtered-expiry`、`missing-expired-dialog-audit` | 截图时原行仍在，或没有捕捉到原行移除后的弹窗。核对筛选条件、时钟与调用顺序 |
+| `missing-receipt-audit`、`missing-dark-navigation-audit` | 分别补查重开后核实前的状态、深色窄屏菜单打开时的状态 |
+| `missing-confirmation-audit` | 在原弹窗内核实未写入之后、再次确认之前截取中间状态。关闭再开会掩盖旧确认词残留 |
+| `shell-header-clipped` | 检查选择器是否越过顶栏上沿、下沿或屏幕左右边缘。优先收起冗余描述，保留项目、身份及环境 |
+
+业务故事中使用 `within(队列)` 定位工单，在 `within(详情)` 和 `within(弹窗)` 中核实同一申请。浏览器 `checkStory` 同样按区域限定查找。例如先取 `page.getByRole('region', { name: '申请详情' })`，再对编号与决定分别 `getByText(value, { exact: true })`。遇到同一状态在队列、详情和通知重复出现，继续缩小到当前记录的可见字段。禁止用全局首个匹配或成功事件绕过实际断言。
 
 在写入层另测截止前 1 毫秒、截止瞬间及之后。确认、重试和最终写入分别核对身份、环境、请求版本与有效期。截止前已写入的有效决定允许回执晚到，未知结果用原请求查询。浏览器断言不能证明后端授权、事务、审计与幂等正确。
 

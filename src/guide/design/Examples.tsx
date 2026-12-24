@@ -1,4 +1,7 @@
 import { SyntaxCode } from '../SyntaxCode'
+import FilteredApproval from '../../../.storybook/generated/playground/kijun-splitview--filtered-approval'
+import ReceiptRecovery from '../../../.storybook/generated/playground/kijun-dialog--receipt-recovery'
+import DrawerNavigation from '../../../.storybook/generated/playground/kijun-drawer--navigation'
 import { useId, useState } from 'react'
 import {
   Icon,
@@ -449,6 +452,12 @@ function Diagram({ name }: { name: string }) {
           <small>自动分流后的配置权重 · 合计 100%</small>
         </div>
       )
+    case 'kijun-splitview--filtered-approval':
+      return <FilteredApproval />
+    case 'kijun-dialog--receipt-recovery':
+      return <ReceiptRecovery />
+    case 'kijun-drawer--navigation':
+      return <DrawerNavigation />
     case 'palette':
       return <Palette />
     case 'motion':

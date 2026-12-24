@@ -38,6 +38,10 @@
 .ah-dialog[data-placement='start'] {
   margin-inline-end: auto;
 }
+.ah-dialog.ah-nav-drawer[data-placement] {
+  width: min(var(--ah-nav-drawer-width), calc(100vw - var(--ah-space-32)));
+  background: var(--ah-bg-rail);
+}
 .ah-dialog[data-placement]:not([data-placement='center'])[open] {
   display: flex;
   flex-direction: column;

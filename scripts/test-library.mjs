@@ -50,6 +50,17 @@ export async function verifyLibrary(page, origin) {
   await main.locator('.fc-example').getByRole('button', { name: '查看代码' }).click()
   assert.match(await main.locator('.ds-example .rf-source pre').innerText(), /from ['"]@douglas-agent\/kijun['"]/)
 
+  await open('design/navigation/keyboard', '[data-example="kijun-drawer--navigation"]')
+  const drawerExample = main.locator('[data-example="kijun-drawer--navigation"]')
+  const opener = drawerExample.getByRole('button', { name: '打开导航', exact: true })
+  await opener.click()
+  await drawerExample.getByRole('dialog').getByRole('link', { name: /审批\s*2/ }).waitFor()
+  await page.keyboard.press('Escape')
+  await drawerExample.getByRole('dialog').waitFor({ state: 'hidden' })
+  assert.ok(await opener.evaluate((element) => element === document.activeElement))
+  await main.getByRole('link', { name: '导航抽屉', exact: true }).click()
+  assert.equal(await main.getByLabel('示例', { exact: true }).inputValue(), 'kijun-drawer--navigation')
+
   for (const [name, value] of [
     ['InputNumber', '5'],
     ['Slider', '20'],
@@ -150,6 +161,22 @@ export async function verifyLibrary(page, origin) {
   await global.fill('Listy')
   await global.press('Enter')
   await main.locator('.ex-VirtualList').waitFor()
+  // The native scroll action is not exercised by the synthetic key events in CSF.
+  await page.goto(new URL('/iframe.html?viewMode=story&id=kijun-splitview--read-only', origin).href)
+  const panel = page.getByRole('region', { name: '只读审计记录' })
+  const last = page.getByRole('button', { name: /A-32/ })
+  await last.focus()
+  assert.ok(await panel.evaluate((el) => el.scrollHeight > el.clientHeight + 1))
+  await page.keyboard.press('Tab')
+  assert.ok(await panel.evaluate((el) => el === document.activeElement))
+  await page.keyboard.press('PageDown')
+  await page.keyboard.press('End')
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('section[aria-label="只读审计记录"]')
+    return panel && panel.scrollHeight - panel.clientHeight - panel.scrollTop <= 1
+  })
+  await page.keyboard.press('Shift+Tab')
+  assert.ok(await last.evaluate((el) => el === document.activeElement))
   await page.goto(origin + '?path=/docs/组件索引--使用规范')
   const canvas = page.frameLocator('#storybook-preview-iframe')
   await canvas.locator('.fc-query input').fill('ProTable')

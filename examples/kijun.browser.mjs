@@ -1,5 +1,8 @@
 // Project-owned tests. Change selectors, fixtures, scenarios and Story IDs together.
 // This module runs locally in Node. Only use synthetic data and built application assets.
+// For approval writes, run kijun preflight approval --layout shell before coding.
+// Match the layout, then add --config kijun.browser.mjs before building. This inbox uses page.
+
 const stories = {
   'workspace-inbox--default': 'run_018',
   'workspace-inbox--dark': 'run_018',
@@ -9,6 +12,12 @@ const stories = {
 const selected = (page) => page.getByRole('region', { name: '任务详情' })
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 
+// This inbox is read-only. For decision writes use profile 'approval', keep checkStory,
+// and read the installed Skill's references/approval.md and references/browser.md.
+// Run kijun browser --help --json for the required scenarios by layout.
+// Audit both expiryFiltered* dialogs before closing, receiptReopen before resolving,
+// retryConfirmation after a proven non-commit without closing the original dialog,
+// and darkDrawerAndMenu while the narrow dark navigation menu is open.
 export default {
   profile: 'page',
   ready: 'main h1',
@@ -18,7 +27,8 @@ export default {
   stories: Object.keys(stories),
   play: ['workspace-inbox--default', 'workspace-inbox--empty'],
   async checkStory({ id, page, check }) {
-    check(await page.getByText(stories[id], { exact: true }).isVisible(), '故事未展示指定记录或空态')
+    const scope = id === 'workspace-inbox--empty' ? page : selected(page)
+    check(await scope.getByText(stories[id], { exact: true }).isVisible(), '故事未展示指定记录或空态')
     check(
       (await page.locator('html').getAttribute('data-theme')) ===
         (id === 'workspace-inbox--dark' ? 'dark' : 'light'),

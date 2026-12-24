@@ -1,6 +1,6 @@
 # Kijun · 设计与实现快速规则
 
-正式版 3.1.0 适用于 Kijun 工作台、管理后台及使用同一账户与项目体系的相关产品。在收起的侧栏使用 `KijunMark`，在展开的侧栏与页头使用 `variant="wordmark"`，避免重复显示首字母。统一使用黑白灰主色和桌面分栏，保留表示状态与风险的语义色。界面使用简体中文，技术标识保留原文。React 项目使用 `@douglas-agent/kijun`。
+正式版 3.2.0 适用于 Kijun 工作台、管理后台及使用同一账户与项目体系的相关产品。在收起的侧栏使用 `KijunMark`，在展开的侧栏与页头使用 `variant="wordmark"`，避免重复显示首字母。统一使用黑白灰主色和桌面分栏，保留表示状态与风险的语义色。界面使用简体中文，技术标识保留原文。React 项目使用 `@douglas-agent/kijun`。
 
 设计评审从[图文规范](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/introduce)进入。先看[设计价值观](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/values)与[实践案例](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/cases)，再对照[全局样式](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/colors)、[设计模式](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/overview)与[资源索引](https://kijun.douglasdong.com/bundle/preview/spec.html#/design/resources)。
 
@@ -16,6 +16,8 @@
 2. 从[页面示例](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/home)选择最接近的结构。以[真实工作台](https://kijun.douglasdong.com/bundle/preview/index.html)检查布局、选择状态和返回路径。新功能先复用[现有页面模板](docs/03-layout-and-dashboard-shell.md)。
 3. 查[组件清单](component-manifest.json)。只对 `kind=react` 使用同名导入。`pattern` 参考工作台实例组合，`contract` 依照约定实现并补状态测试。禁止推测未导出的 API。
 4. 核对[令牌目录](https://kijun.douglasdong.com/bundle/dist/catalog.json)。浅深主题都在同一 DOM 结构上切换。对设计要求有冲突时，定位规范章节和源码差异，先修正源头，再重新构建。
+
+涉及审批写入，先用 `kijun preflight approval --layout shell --json` 按实际布局列出反例。写代码前画清申请移出队列后谁仍持有原目标，以及回执未知、明确未写入和确认已写入时各能做什么。构建前按[预检步骤](docs/10-agent-implementation.md)检查配置。
 
 ## Storybook 与阅读版
 
@@ -62,6 +64,7 @@ Storybook 统一发布和验收设计语言。阅读版直接复用同一份目�
 - **一个事实对应一个状态。** 运行枚举为 `queued`、`planning`、`running`、`waiting_approval`、`waiting_input`、`paused`、`succeeded`、`failed`、`aborted`、`budget_exceeded`。待确认、待执行、待验收是细分显示，不能直接计为成功。映射见[运行规则](docs/05-agent-harness-patterns.md)。
 - **风险先于执行。** 审查生产操作必须有环境、目标、操作内容、影响范围、预检和拒绝路径。一次性授权只绑定一份请求。关键证据缺失、被截断或版本过期时停止提交。
 - **审批有截止时刻。** 批准和驳回在确认、重试及权威写入时都核对范围、版本、待审状态和时限。到点禁止新决定，等待中的请求按回执核实。提交期间防止重复写入，批准后等待执行。
+- **确认对象不能漂移。** 浏览选择、确认快照和提交尝试分开保存。同名申请用工单与目标区分。确认期间原项离开待审队列，弹窗仍指向原对象，失效时保留说明并停止提交。回执未明时关闭重开仍需核实原提交，禁止重发和相反决定。
 - **后台同源。** 使用同一套布局与主题。由应用名、项目、环境和对象信息区分上下文。申请值与生效值分开，审核人和申请人分离。审计记录保存当时的事实。
 - **保留解释与恢复。** 首次加载、刷新、空、无匹配、失败、只读、权限不足、部分成功和版本冲突应逐一处理。错误提供原因、影响、下一步。
 - **保障可达性。** 标准文字至少 4.5∶1，关键图形和控件边界至少 3∶1。独立点击目标至少 24 × 24 CSS px。键盘能完成主路径，弹层关闭后焦点可预测。流式输出不抢焦点，不逐词播报。
@@ -79,5 +82,7 @@ Storybook 统一发布和验收设计语言。阅读版直接复用同一份目�
 ## 完成前
 
 消费项目先用 `kijun check` 定位源码问题，再按[浏览器验收](docs/10-agent-implementation.md)运行 `kijun browser`。业务页、交互故事与真实写入边界分别给出证据。缺失必要的 play、交互抛错或缺少业务断言时，不得标记为通过。
+
+审批改动先重放 `kijun-splitview--filtered-approval` 和 `kijun-dialog--receipt-recovery`。浅深色均检查同名申请、窄屏标题与导航、长详情滚动。确认框和结果断言要包含对象标识，不能只查按钮是否禁用。
 
 按[接入指南](docs/08-adoption-and-governance.md)运行验证，附上桌面、窄屏及深色证据。修改语义、API 或典型页面时，同步更新规范站、清单和[版本记录](CHANGELOG.md)。逐项填写[验收清单](REVIEW_CHECKLIST.md)，列明未覆盖的读屏、权限或真实服务端验证。

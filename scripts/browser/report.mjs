@@ -29,7 +29,13 @@ function item(row) {
     const incomplete = capture.axe?.incomplete.map((x) => html(x.id) + ' × ' + x.count) ?? []
     const details = incomplete.length ? ' · 待复核 ' + incomplete.join('、') : ''
     const contrast = capture.text?.minimum == null ? '' : ' · 最低对比度 ' + capture.text.minimum + '∶1'
-    return `<a href="${html(capture.file)}">${html(capture.name)} 截图</a>${contrast}${details}`
+    const target = !capture.target
+      ? ''
+      : !capture.target.tracked
+        ? ' · 未识别原编号，请核对工单和目标'
+        : (capture.target.originalVisible ? ' · 原编号可见' : ' · 原编号消失') +
+          (capture.target.rowRemoved ? ' · 原行已移出' : ' · 原行仍在')
+    return `<a href="${html(capture.file)}">${html(capture.name)} 截图</a>${target}${contrast}${details}`
   })
   if (row.recording) files.push(`<a href="${html(row.recording)}">查看录屏</a>`)
   const story = row.story ? (row.story.hasPlay ? '有 play' : '展示') + ' · ' + html(row.story.phase) : ''
@@ -83,6 +89,7 @@ tr>*:last-child{width:38%}td small,th small{display:block;color:inherit}
 <p>组件包 ${html(report.packageVersion ?? '未识别')} · 验收工具 ${html(report.version)} · Playwright ${html(report.playwright)} · axe ${html(report.axe)}<br>
 <small>${html(report.started)} 至 ${html(report.finished)}</small></p>
 <p>axe 有 ${report.manual.length} 组待复核项，按截图和规则计。自动检查只覆盖已配置的界面与断言。请另行复核读屏、业务权限、服务端写入与未判定项。</p>
+${report.untrackedTargets?.length ? '<p>有 ' + report.untrackedTargets.length + ' 个弹窗未识别原编号，请按截图和项目断言核对工单、版本和目标。</p>' : ''}
 ${sections.join('')}
 </main></html>`
 }

@@ -1,6 +1,6 @@
 {
   "name": "@douglas-agent/kijun",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "type": "module",
   "scripts": {
     "tokens": "node scripts/tokens.mjs",
@@ -89,6 +89,7 @@
     "examples",
     "skills/kijun-design/SKILL.md",
     "skills/kijun-design/agents/openai.yaml",
+    "skills/kijun-design/references/approval.md",
     "skills/kijun-design/references/browser.md",
     "scripts/browser",
     "scripts/check-style.mjs",

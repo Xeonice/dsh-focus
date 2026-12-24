@@ -2,7 +2,15 @@
 import { dirname, resolve, sep } from 'node:path'
 import postcss from 'postcss'
 import colors from 'color-name'
-import { inspectUI, literal, properties } from './ui-source.mjs'
+import {
+  firstRowFallback,
+  hasAccessibleNameOverride,
+  inspectUI,
+  literal,
+  properties,
+  staticConfig,
+} from './ui-source.mjs'
+import { shellSelectors } from './browser/config.mjs'
 import { inspect } from './check-style.mjs'
 
 const kijun = '@douglas-agent/kijun'
@@ -70,13 +78,74 @@ const privateClass = /(?:^|\s)ah-[\w-]+/
 const skipFile = /\.(?:s[ac]ss|styl|less|vue|svelte|mdx)$/i
 const within = (path, root) => path === root || path.startsWith(root + sep)
 const browserTargets = new Map([
-  ['Queue', 'queue-status'],
-  ['SplitView', 'responsive-layout'],
-  ['Dialog', 'dialog-focus'],
-  ['Drawer', 'drawer-contrast'],
-  ['Dropdown', 'menu-keyboard'],
-  ['ResizeHandle', 'resize-keyboard'],
+  ['Queue', ['queue-status', 'queue-identity']],
+  ['SplitView', ['responsive-layout', 'panel-keyboard']],
+  ['Dialog', ['dialog-focus', 'dialog-target']],
+  ['Drawer', ['drawer-contrast']],
+  ['Menu', ['expanded-navigation-name']],
+  ['CodeDiff', ['panel-scroll']],
+  ['Dropdown', ['menu-keyboard']],
+  ['ResizeHandle', ['resize-keyboard']],
 ])
+
+// Check declarations only. The browser runner still validates the resolved values and observes assertions.
+export function checkApprovalConfig(source, { layout, requiredScenarios, requiredAudits }) {
+  const { config, fields } = staticConfig(source)
+  const issues = []
+  const flag = (path, message, node) => issues.push({ path, line: node?.loc.start.line, message })
+  const required = (obj, keys, prefix = '') => {
+    for (const key of keys) {
+      const node = obj.get(key)
+      if (
+        !node ||
+        (node.type === 'Literal' && (typeof node.value !== 'string' || !node.value.trim())) ||
+        (node.type === 'Identifier' && node.name === 'undefined') ||
+        (node.type === 'ArrayExpression' && !node.elements.length)
+      )
+        flag(prefix + key, '请补齐非空声明', node)
+    }
+  }
+  if (literal(config.get('profile')) !== 'approval')
+    flag('profile', "审批写入需明确声明 profile: 'approval'", config.get('profile'))
+  required(config, ['ready', 'stories', 'play'])
+  if (layout === 'shell' && !config.has('shell')) flag('shell', '完整首页需声明 shell 选择器')
+  if (config.has('shell')) {
+    if (layout !== 'shell') flag('shell', '当前配置包含完整首页，请用 --layout shell')
+    required(fields(config.get('shell'), 'shell'), shellSelectors, 'shell.')
+  }
+  if (config.has('queue')) {
+    if (layout === 'standalone') flag('queue', '当前配置包含队列，请用 --layout queue 或 shell')
+    required(fields(config.get('queue'), 'queue'), ['rows', 'statuses'], 'queue.')
+  }
+  const scenarios = config.has('scenarios') ? fields(config.get('scenarios'), 'scenarios') : new Map()
+  function callback(path, fn, audit = false) {
+    if (!fn) return flag(path, '缺少验收函数')
+    if (!['FunctionExpression', 'ArrowFunctionExpression', 'FunctionDeclaration'].includes(fn.type))
+      return flag(path, '需声明函数，外部引用或动态值无法静态核对', fn)
+    const body = fn.body
+    if (
+      (body.type === 'BlockStatement' &&
+        !body.body.some((s) => s.type !== 'EmptyStatement' && (s.type !== 'ReturnStatement' || s.argument))) ||
+      body.type === 'Literal' ||
+      (body.type === 'Identifier' && body.name === 'undefined')
+    )
+      return flag(path, '不能使用空函数', fn)
+    const input = fn.params[0]
+    // Helpers receiving the entire context, aliases and rest parameters are resolved at runtime.
+    if (
+      input?.type === 'ObjectPattern' &&
+      input.properties.every((p) => !p.computed && p.type !== 'RestElement')
+    ) {
+      const props = new Set(input.properties.map((p) => p.key.name ?? literal(p.key)))
+      for (const key of audit ? ['check', 'audit'] : ['check'])
+        if (!props.has(key)) flag(path, '解构参数缺少 ' + key, fn)
+    }
+  }
+  callback('checkStory', config.get('checkStory'))
+  for (const id of requiredScenarios)
+    callback('scenarios.' + id, scenarios.get(id), requiredAudits.includes(id))
+  return issues
+}
 
 function cssValue(key, raw, node, flag, tokens) {
   const value = String(raw) || 'unset'
@@ -223,13 +292,13 @@ export function auditFile(file, source, policy) {
       inspectUI(file, source, {
         flag,
         checkImport: external,
-        onTag(name, node, native, props) {
-          if (!native && name) tags.push([name, node, props])
+        onTag(name, node, native, props, values) {
+          if (!native && name) tags.push([name, node, props, values])
           if (
             native &&
             ['div', 'span'].includes(name) &&
             !props.has('role') &&
-            (props.has('aria-label') || props.has('aria-labelledby'))
+            hasAccessibleNameOverride(props)
           )
             browser.push({ file, line: node.loc.start.line, component: name, target: 'accessible-name' })
         },
@@ -267,14 +336,31 @@ export function auditFile(file, source, policy) {
         },
       })
       for (const [value, node] of inline) attributeStyle(value, node, flag, tokens, bindings)
-      for (const [name, node, props] of tags) {
+      for (const [name, node, props, values] of tags) {
         const key = imports.get(name)
+        if (key === 'Dialog' || /(?:Dialog|Modal)$/.test(name)) {
+          for (const [prop, value] of values) {
+            const originLine = firstRowFallback(value, bindings)
+            if (originLine)
+              browser.push({
+                file,
+                line: node.loc.start.line,
+                component: name,
+                target: 'dialog-selection-fallback',
+                prop,
+                originLine,
+              })
+          }
+        }
         if (!key) continue
         used.add(key)
         const button = key === 'Button' || key === 'IconButton'
-        const target =
-          browserTargets.get(key) ?? (button && props.has('aria-pressed') ? 'selected-contrast' : null)
-        if (target) browser.push({ file, line: node.loc.start.line, component: key, target })
+        const targets = [...(browserTargets.get(key) ?? [])]
+        if (button && props.has('aria-pressed')) targets.push('selected-contrast')
+        if ((key === 'Button' || key === 'Link') && hasAccessibleNameOverride(props))
+          targets.push('accessible-name')
+        for (const target of targets)
+          browser.push({ file, line: node.loc.start.line, component: key, target })
         if (
           key === 'Theme' ||
           (key === 'ConfigProvider' && node.attributes?.some((a) => a.name?.name === 'mode'))

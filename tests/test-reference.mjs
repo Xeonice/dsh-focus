@@ -33,6 +33,22 @@ test('the offline design articles, Storybook URLs and machine-readable guidance 
   assert.throws(() => lookupDesign(index, 'show', 'design/unknown'), /找不到/)
 })
 
+test('guide links for approval, recovery and navigation select the illustrated variant', () => {
+  for (const [topic, id] of [
+    ['approvals', 'kijun-splitview--filtered-approval'],
+    ['result', 'kijun-dialog--receipt-recovery'],
+    ['navigation', 'kijun-drawer--navigation'],
+  ]) {
+    const { design } = lookupDesign(index, 'show', 'design/' + topic)
+    const { selected } = lookupDesign(index, 'show', id)
+    const route = selected.offline.split('#/')[1]
+    const section = design.sections.find((s) => s.figure === id)
+    assert.ok(section.links.some((link) => link.to === route), route)
+    assert.equal(design.destinations[route], selected.docsHref)
+    assert.equal(lookupDesign(index, 'show', selected.docsHref).selected.id, id)
+  }
+})
+
 test('every component has a reference page and real, portable examples with typed props', () => {
   assert.equal(index.db.version, pkg.version)
   assert.equal(index.db.version, metadata.version)

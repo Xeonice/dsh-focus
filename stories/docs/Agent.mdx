@@ -26,6 +26,15 @@ npx --no-install kijun skill
 
 示例操作栏的「反馈此示例」会把版本、主题和 Story ID 带到反馈弹窗。下载后先脱敏，通过内部渠道交给维护者。可对照[审批原因草稿](?path=/story/kijun-dialog--draft)和[一次性确认词](?path=/story/kijun-dialog--typed)了解如何复现与回填。
 
+## 在写审批页前准备反例
+
+先按布局生成验收计划。无队列用 `standalone`，队列页用 `queue`，带导航的完整首页用 `shell`。先验证两条同名工单不会换单，再验证在原弹窗查明未写入后需要重新确认。配置写好后执行第二条命令检查缺项。两步都不执行项目代码。
+
+```sh
+npx --no-install kijun preflight approval --layout shell --json
+npx --no-install kijun preflight approval --layout shell --config kijun.browser.mjs --json
+```
+
 ## 合并前的检查
 
 ```sh
@@ -84,6 +93,8 @@ npx --no-install kijun token queue-selected
 
 以新增待审批队列为例。先找到 [Queue 文档](?path=/docs/kijun-queue--使用规范)，核对 `items`、`value` 和 `onChange`。按 [SplitView 示例](?path=/story/kijun-splitview--default)联动详情。用[任务收件箱](?path=/story/integration--task-inbox-example)检查项目切换，补充键盘、权限不足和列表为空的故事。
 
-在消费项目先用 `npx --no-install kijun check --json` 找到需复核的业务组件。构建真实页面与业务故事，再按项目 Skill 的浏览器手册配置 `kijun.browser.mjs`。运行 `npx --no-install kijun browser --json` 检查自动结果，在本地 report.html 查看截图和待复核项。审批、权限、弹层和焦点改动加上 `--engine all --record`。
+有审批写入时，分别操作[筛选中到期](?path=/story/kijun-splitview--filtered-approval)和[回执中断后核实](?path=/story/kijun-dialog--receipt-recovery)。既要测试关闭重开，也要在同一弹窗内直接核实未写入。按原申请编号核对结果。完整首页还要验证[窄屏主导航](?path=/story/kijun-drawer--navigation)的计数和关闭焦点，并用[键盘读到只读详情末行](?path=/story/kijun-splitview--read-only)。业务故事和浏览器都应在当前详情或弹窗内核对对象，避免全局同名文字误命中。
+
+在消费项目先用 `npx --no-install kijun check --json` 找到需复核的业务组件。先按项目 Skill 的浏览器手册配置 `kijun.browser.mjs`，再构建真实页面与业务故事。运行 `npx --no-install kijun browser --json` 检查自动结果，在本地 report.html 查看截图和待复核项。审批、权限、弹层和焦点改动加上 `--engine all --record`。
 
 维护此设计系统时运行 `npm run verify`。详见 [Agent 实现手册](?path=/docs/手册-10-agent-实现--使用规范)和[仓库规则](./bundle/AGENTS.md)。

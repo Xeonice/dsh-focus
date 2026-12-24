@@ -4,6 +4,7 @@ import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { auditFile, canApprove } from './project-rules.mjs'
+export { runPreflight } from './preflight.mjs'
 
 const configFile = 'kijun.json'
 const instructions = 'AGENTS.md'

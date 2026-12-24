@@ -29,6 +29,14 @@
       "$value": "{primitive.space.60}",
       "$description": "收起后的导航轨宽"
     },
+    "nav-drawer-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 236,
+        "unit": "px"
+      },
+      "$description": "窄屏导航抽屉宽度，至少为蒙层保留 32px"
+    },
     "nav-target": {
       "$type": "dimension",
       "$value": "{primitive.space.40}",

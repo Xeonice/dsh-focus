@@ -630,6 +630,9 @@ textarea.ah-control {
   overflow: auto;
 }
 .ah-panel {
+  /* Keep absolutely positioned accessible labels inside the panel's scroll area. */
+  position: relative;
+  min-height: 0;
   margin: 1px var(--ah-panel-inset) var(--ah-panel-inset) 1px;
   padding: var(--ah-split-panel-py) var(--ah-split-panel-px);
   box-shadow: var(--ah-panel-shadow);
@@ -641,6 +644,10 @@ textarea.ah-control {
   overflow: auto;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.ah-panel:focus-visible {
+  outline: var(--ah-focus-width) solid var(--ah-focus-ring);
+  outline-offset: calc(-1 * (var(--ah-focus-offset) + var(--ah-focus-width)));
 }
 @container ah-split (max-width:890px) {
   .ah-split-inner {

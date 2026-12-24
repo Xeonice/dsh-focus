@@ -1,6 +1,6 @@
 # Kijun 设计系统
 
-**Kijun 3.1.0** 是工作台和管理后台共用的正式设计系统。浅色和深色共享一套黑白灰规范。主操作依靠明暗反差，当前对象使用灰底与短竖线。状态与风险同时使用文字和语义色。
+**Kijun 3.2.0** 是工作台和管理后台共用的正式设计系统。浅色和深色共享一套黑白灰规范。主操作依靠明暗反差，当前对象使用灰底与短竖线。状态与风险同时使用文字和语义色。
 
 [在线 Storybook](https://kijun.douglasdong.com/) · [版本与下载](https://github.com/Xeonice/kijun/releases/latest) · [构建与发布](https://github.com/Xeonice/kijun/actions/workflows/release.yml) · [Context7](https://context7.com/xeonice/kijun-docs)
 
@@ -27,14 +27,14 @@
 在 React 19 项目根目录安装 [Kijun 组件包](https://www.npmjs.com/package/@douglas-agent/kijun)，按实际源码目录调整 `src`。将锁文件和 `kijun.json` 一同提交，确保开发机和 CI 使用同一版本。
 
 ```sh
-npm install --save-exact @douglas-agent/kijun@3.1.0
+npm install --save-exact @douglas-agent/kijun@3.2.0
 npx --no-install kijun init src
 npx --no-install kijun skill
 ```
 
 **新项目**从静态 Storybook「研发指南 / 快速开始」下载 React 起步模板，解压并执行 `npm ci` 和 `npm run dev`。`npm run storybook` 打开项目自己的四个故事。按模板 README 准备测试浏览器后执行 `npm run verify`，检查组件、类型、构建、交互与双主题。生成模板时，`starters/react/` 中的源码会与同版组件包、项目规则及锁文件一起打包。
 
-**离线接入**可下载[同版安装包](https://github.com/Xeonice/kijun/releases/download/v3.1.0/kijun-3.1.0.tgz)到 `vendor/`，将上面的安装命令替换为 `npm install ./vendor/kijun-3.1.0.tgz`。只选一种安装方式。
+**离线接入**可下载[同版安装包](https://github.com/Xeonice/kijun/releases/download/v3.2.0/kijun-3.2.0.tgz)到 `vendor/`，将上面的安装命令替换为 `npm install ./vendor/kijun-3.2.0.tgz`。只选一种安装方式。
 
 在入口引入一次 `@douglas-agent/kijun/kijun.css`，用 `Theme` 或 `data-theme` 设置主题，再导入公开组件。参见[接入步骤](docs/08-adoption-and-governance.md)与[任务收件箱](examples/TaskInbox.tsx)。
 
@@ -46,6 +46,10 @@ npx --no-install kijun check src
 将源码检查和浏览器验收分别设为合入前必过的任务。静态报告的 `browserReview.targets` 只是复核位置。已有项目先按[Agent 工作流](docs/10-agent-implementation.md)安装 Playwright 和 axe-core，用 `npx --no-install kijun browser --init` 生成并适配本地配置。起步模板已配好。
 
 应用与 Storybook 构建后，运行 `npx --no-install kijun browser --json`。审批、跨权限和焦点改动执行 `npx --no-install kijun browser --engine all --record --json`。在 `test-results/kijun-browser-*/report.html` 查看实拍、断言、失败原因和未判定项。验收只用模拟数据，报告不对外发布。
+
+审批页在编码前用 `npx --no-install kijun preflight approval --layout shell --json` 生成验收计划。完整首页用 `shell`，队列页用 `queue`，无队列单页用 `standalone`。构建前加 `--config kijun.browser.mjs` 静态检查声明。预检不执行项目代码，实际交互仍需浏览器验证。
+
+**审批项目**先读[审批实现手册](skills/kijun-design/references/approval.md)，在[浏览器验收](skills/kijun-design/references/browser.md)中核对实际场景。3.2 需要 `checkStory`，基础审批 14 项、有队列 16 项、完整首页 17 项。用 `npx --no-install kijun browser --help --json` 获取当前清单。旧版 Skill 保留本地改动，按[升级说明](docs/08-adoption-and-governance.md)合并。
 
 ## 打开 Storybook
 
@@ -137,8 +141,8 @@ npm pack
 - `npm run test:pages` 在构建后检查列表返回、任务草稿、审批执行、双人发布、拒绝重提、弹窗关闭、短屏输入和触屏图表。使用 `KIJUN_RECORDINGS=/tmp/kijun-review npm run test:pages` 可保存每条路径的 WebM。录屏使用项目内置的示例数据。
 - `npm run test:parity` 对刚构建的静态站逐页检查。在相同的正文宽度下对照 Storybook 和阅读版的内容、示例代码与关键元素布局，按页面路径和窗口宽度定位差异。
 - `npm run check:pages` 检查工作台、管理后台、规范站和页面故事中的原生控件与私有导入。
-- 静态 Storybook「快速开始」可下载 Agent Skill。同版文件 `kijun-skill-3.1.0.zip`、`kijun-context7-3.1.0.zip` 位于 `storybook-static/bundle/`。`npm run build` 自动生成检索资料，合入 `main` 后由[发布工作流](https://github.com/Xeonice/kijun/actions/workflows/release.yml)自动验证、发布六个交付包、刷新 Context7、部署同版 Storybook，再通过 GitHub OIDC 发布到 npm 并检查匿名安装。参阅[版本规则与恢复流程](docs/08-adoption-and-governance.md)。
-- 构建完成后可在 `storybook-static/bundle/kijun-3.1.0.tgz` 取得同版组件包。同一目录的 `kijun-react-starter-3.1.0.zip` 是已完成初始化的项目。在根目录执行 `npm pack` 可以单独生成本地测试包。正式版由 CI 使用已核对摘要的归档发布。
+- 静态 Storybook「快速开始」可下载 Agent Skill。同版文件 `kijun-skill-3.2.0.zip`、`kijun-context7-3.2.0.zip` 位于 `storybook-static/bundle/`。`npm run build` 自动生成检索资料，合入 `main` 后由[发布工作流](https://github.com/Xeonice/kijun/actions/workflows/release.yml)自动验证、发布六个交付包、刷新 Context7、部署同版 Storybook，再通过 GitHub OIDC 发布到 npm 并检查匿名安装。参阅[版本规则与恢复流程](docs/08-adoption-and-governance.md)。
+- 构建完成后可在 `storybook-static/bundle/kijun-3.2.0.tgz` 取得同版组件包。同一目录的 `kijun-react-starter-3.2.0.zip` 是已完成初始化的项目。在根目录执行 `npm pack` 可以单独生成本地测试包。正式版由 CI 使用已核对摘要的归档发布。
 
 两个入口共用 `src/guide/Content.tsx` 与 `src/guide/Examples.tsx`。组件示例以 `stories/components/*.stories.tsx` 为准，组合以 `examples/Compositions.tsx` 为准。构建时从 `scripts/publication.mjs` 生成路由和搜索记录，并用 Storybook 的实际索引验证。请勿独立编辑生成的 HTML。
 

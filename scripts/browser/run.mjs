@@ -1,5 +1,14 @@
 import { join } from 'node:path'
-import { measure, readTextContrast, settle, watchStory, storyState, genericNames } from './inspect.mjs'
+import {
+  measure,
+  readTextContrast,
+  settle,
+  watchStory,
+  storyState,
+  genericNames,
+  watchApprovalTarget,
+} from './inspect.mjs'
+import { approvalByLayout } from './config.mjs'
 
 async function timed(promise, ms, message) {
   let timer
@@ -34,6 +43,25 @@ export function storyIssues(state, id, requirePlay) {
   return issues
 }
 
+// The automatic final audit often runs after a dialog has closed. Require evidence
+// at the point of risk, without exporting business labels or payloads.
+export function approvalEvidence(id, captures) {
+  if (approvalByLayout.queue.includes(id)) {
+    const dialogs = captures.filter((c) => c.state?.dialog)
+    if (!dialogs.length) return 'missing-expired-dialog-audit'
+    const observed = dialogs.filter((c) => c.target?.tracked)
+    if (observed.some((c) => !c.target.originalVisible)) return 'approval-target-changed'
+    if (observed.length && !observed.some((c) => c.target.rowRemoved)) return 'missing-filtered-expiry'
+  }
+  if (id === 'receiptReopen' && !captures.some((c) => c.state)) return 'missing-receipt-audit'
+  if (id === 'retryConfirmation' && !captures.some((c) => c.state)) return 'missing-confirmation-audit'
+  if (
+    id === 'darkDrawerAndMenu' &&
+    !captures.some((c) => c.state?.dark && c.state.width <= 800 && c.state.menu)
+  )
+    return 'missing-dark-navigation-audit'
+}
+
 export async function runEngine(
   browser,
   engine,
@@ -54,7 +82,7 @@ export async function runEngine(
     const story = kind === 'story'
     const origin = story ? stories : app
     const video = record && kind === 'scenario'
-    let context, page
+    let context, page, target
     try {
       context = await browser.newContext({
         viewport: { width, height: width <= 800 ? 844 : 900 },
@@ -100,6 +128,21 @@ export async function runEngine(
       const audit = async (name, selector) => {
         await settled(page)
         const capture = await screenshot(name)
+        if (kind === 'scenario' && config.profile === 'approval' && name !== 'result') {
+          capture.state = await page.evaluate((root) => {
+            const visible = (selector) =>
+              [...document.querySelectorAll(selector)].some((el) =>
+                el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
+              )
+            return {
+              width: innerWidth,
+              dark: document.querySelector(root)?.getAttribute('data-theme') === 'dark',
+              dialog: visible('dialog[open], [role="dialog"], [role="alertdialog"]'),
+              menu: visible('[role="menu"], [role="listbox"], [role="combobox"][aria-expanded="true"]'),
+            }
+          }, themeRoot)
+          if (target && capture.state.dialog) capture.target = await target.evaluate((read) => read())
+        }
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
           issue(name + ':overflow')
         capture.genericNames = await page.evaluate(genericNames)
@@ -148,9 +191,23 @@ export async function runEngine(
               { timeout: 5000 },
             )
           }
-          await fn({ page, id, theme, width, check, audit, screenshot, result, issue })
-          if (kind === 'scenario' && !result.assertions) issue('missing-assertion')
-          if (kind === 'scenario') await audit('result')
+          if (kind === 'scenario' && config.profile === 'approval' && approvalByLayout.queue.includes(id)) {
+            const rows = queue?.rows ?? (shell && ':is(' + shell.queue + ') [data-id][aria-pressed]')
+            if (rows) target = await page.evaluateHandle(watchApprovalTarget, rows)
+          }
+          try {
+            await fn({ page, id, theme, width, check, audit, screenshot, result, issue })
+          } finally {
+            // Keep the identifier check even if a project assertion throws first.
+            if (kind === 'scenario' && config.profile === 'approval') {
+              const missing = approvalEvidence(id, result.captures)
+              if (missing) issue(missing)
+            }
+          }
+          if (kind === 'scenario') {
+            if (!result.assertions) issue('missing-assertion')
+            await audit('result')
+          }
         })(),
         kind === 'scenario' ? 45000 : 30000,
         '验收超时',

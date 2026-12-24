@@ -54,6 +54,90 @@ export function literal(node) {
   if (node?.type === 'UnaryExpression' && node.operator === '-') return -Number(literal(node.argument))
 }
 const keyOf = (node) => node?.name ?? literal(node)
+// Resolve only declarations in this file. Never import a project module or call a factory.
+export function staticConfig(source) {
+  const { body } = parse(source, { sourceType: 'module', plugins: ['estree'], attachComment: false }).program
+  const bindings = new Map()
+  let root
+  for (const row of body) {
+    if (row.type === 'ExportDefaultDeclaration') root = row.declaration
+    const node = row.type === 'ExportNamedDeclaration' ? row.declaration : row
+    if (node?.type === 'FunctionDeclaration') bindings.set(node.id.name, node)
+    if (node?.type === 'VariableDeclaration' && node.kind === 'const')
+      for (const { id, init } of node.declarations) if (id.type === 'Identifier') bindings.set(id.name, init)
+  }
+  const resolve = (node) => {
+    const seen = new Set()
+    while (node?.type === 'Identifier' && bindings.has(node.name) && !seen.has(node)) {
+      seen.add(node)
+      node = bindings.get(node.name)
+    }
+    return node
+  }
+  function fields(node, path, parents = new Set()) {
+    const value = resolve(node)
+    const unknown = () => {
+      throw Error('无法静态确认 ' + path + '。请核对动态配置，并在审查后运行 kijun browser。')
+    }
+    if (value?.type !== 'ObjectExpression' || parents.has(value)) unknown()
+    const out = new Map()
+    parents.add(value)
+    for (const prop of value.properties) {
+      if (prop.type === 'SpreadElement') {
+        for (const [key, item] of fields(prop.argument, path, parents)) out.set(key, item)
+        continue
+      }
+      const key = prop.computed ? literal(resolve(prop.key)) : keyOf(prop.key)
+      if (typeof key !== 'string' || prop.kind !== 'init') unknown()
+      out.set(key, resolve(prop.value))
+    }
+    parents.delete(value)
+    return out
+  }
+  return { config: fields(root, 'export default'), fields }
+}
+// JSX and createElement can both override visible labels, including counts.
+// Only the browser sees the final text after a menu expands.
+export const hasAccessibleNameOverride = (props) => props.has('aria-label') || props.has('aria-labelledby')
+// A browsing fallback is legal. Surface the narrow case where the same expression
+// supplies a dialog directly, so the reviewer can test the original row disappearing.
+export function firstRowFallback(value, bindings) {
+  let node = unwrap(value)
+  if (node?.type === 'Identifier') node = unwrap(bindings.get(node.name))
+  if (node?.type === 'CallExpression' && (node.callee.name ?? keyOf(node.callee.property)) === 'useMemo') {
+    node = node.arguments[0]?.body
+    if (node?.type === 'BlockStatement') {
+      // Don't infer the target when a prior branch can return a pinned object.
+      const statements = node.body
+      if (
+        statements
+          .slice(0, -1)
+          .some(
+            (s) =>
+              s.type !== 'IfStatement' ||
+              s.alternate ||
+              s.consequent.type !== 'ReturnStatement' ||
+              (s.consequent.argument && literal(s.consequent.argument) !== null),
+          )
+      )
+        return
+      if (statements.at(-1)?.type !== 'ReturnStatement') return
+      node = unwrap(statements.at(-1).argument)
+    }
+  }
+  if (node?.type !== 'LogicalExpression' || !['||', '??'].includes(node.operator)) return
+  const { left, right } = node
+  if (
+    left.type === 'CallExpression' &&
+    left.callee.property?.name === 'find' &&
+    right.type === 'MemberExpression' &&
+    right.computed &&
+    literal(right.property) === 0 &&
+    right.object.type === 'Identifier' &&
+    left.callee.object?.name === right.object.name
+  )
+    return node.loc.start.line
+}
 export function properties(node, each) {
   const obj = unwrap(node)
   if (obj?.type !== 'ObjectExpression') return
@@ -94,9 +178,11 @@ export function inspectUI(file, source, { flag, checkImport, strict = true, onTa
       flag(node, 'native-control', '请用 @douglas-agent/kijun 的 ' + controls[name] + ' 替换 <' + name + '>')
     // Track prop names across JSX and element factories without evaluating application code.
     const props = new Set()
+    const values = new Map()
     attrs((key, value, attr) => {
       if (typeof key !== 'string') return
       props.add(key)
+      values.set(key, value)
       const val = literal(value)
       onAttr?.(key, value, attr, native)
       if (!native) return
@@ -105,7 +191,7 @@ export function inspectUI(file, source, { flag, checkImport, strict = true, onTa
       if (strict && (actions.has(key.replace(/Capture$/, '')) || (key === 'tabIndex' && Number(val) >= 0)))
         flag(attr, 'native-action', '请将 <' + name + '> 上的 ' + key + ' 移到公开组件')
     })
-    onTag?.(name, node, native, props)
+    onTag?.(name, node, native, props, values)
   }
   visit(root, (node) => {
     switch (node.type) {

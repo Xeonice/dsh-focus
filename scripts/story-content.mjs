@@ -2,6 +2,7 @@
 import { mkdir, readFile, writeFile, readdir, unlink, cp, rm } from 'node:fs/promises'
 import { basename, dirname, join, relative } from 'node:path'
 import { examples } from './examples.mjs'
+import { skillFiles } from './skill-files.mjs'
 import { syntaxParts } from '../src/guide/syntax.ts'
 const target = '.storybook/generated'
 const files = target + '/files'
@@ -43,6 +44,12 @@ const designLinks = Object.fromEntries(
     return [route, live ? story(canvas) : path(id.endsWith('--使用规范') ? 'docs' : 'story', id)]
   }),
 )
+// A guide example links to the exact CSF variant that renders it.
+for (const { route, id, parts = [] } of routes) {
+  if (!route.startsWith('components/')) continue
+  for (const part of parts)
+    designLinks[route + '/' + part] = path('docs', id) + '&kijunPart=' + encodeURIComponent(part)
+}
 await writeFile(join(target, 'design-links.json'), JSON.stringify(designLinks, null, 2) + '\n')
 
 // Export the already rendered, fixed-clock snapshots with one shared stylesheet.
@@ -137,9 +144,7 @@ for (const entry of [
   'examples',
   'docs',
   'src/system/status.ts',
-  'skills/kijun-design/SKILL.md',
-  'skills/kijun-design/agents/openai.yaml',
-  'skills/kijun-design/references/browser.md',
+  ...skillFiles.map((file) => 'skills/kijun-design/' + file),
   'component-manifest.json',
   'AGENTS.md',
   'README.md',

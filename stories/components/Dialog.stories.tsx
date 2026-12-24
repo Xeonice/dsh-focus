@@ -2,9 +2,9 @@ import { sampleStack } from '../fixtures'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Dialog } from '../../src/system'
 import { guidance } from '../guidance'
-import { useEffect, useRef, useState } from 'react'
-import { Button, Field, Notice, TextArea, type DialogProps } from '../../src/system'
-import { fn, expect, waitFor } from 'storybook/test'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Button, Field, Flex, Notice, SegmentedControl, TextArea, type DialogProps } from '../../src/system'
+import { fn, expect, waitFor, within } from 'storybook/test'
 
 /** 中断当前操作，要求用户确认一个已知后果的选择。 */
 const meta = {
@@ -280,8 +280,9 @@ export const Draft: Story = {
     await userEvent.type(canvas.getByRole('textbox'), '已核对范围')
     const panel = canvas.getByRole('dialog')
     if (!args.dismissOnBackdrop) {
+      await waitFor(() => expect(panel).toBeVisible())
       await userEvent.pointer({ keys: '[MouseLeft]', target: panel, coords: { clientX: 2, clientY: 2 } })
-      await expect(panel).toBeVisible()
+      await waitFor(() => expect(panel).toBeVisible())
     }
     for (const action of ['取消', 'Esc', '关闭']) {
       if (action === 'Esc') await userEvent.keyboard('{Escape}')
@@ -299,5 +300,184 @@ export const Draft: Story = {
     await userEvent.click(start)
     await expect(canvas.getByRole('textbox')).toHaveValue('')
     await userEvent.click(canvas.getByRole('button', { name: '取消' }))
+  },
+}
+
+export const ReceiptRecovery: Story = {
+  name: '关闭后核实原回执',
+  args: {
+    title: '批准只读访问 · R-21',
+    description: '测试环境 · 结算报表 · v3 · 仅本次有效',
+  },
+  render: (args) => {
+    // 演示一个固定范围的申请。真实应用按身份、项目、环境、申请、版本和尝试编号查询服务端。
+    const [open, setOpen] = useState(false)
+    const [word, setWord] = useState('')
+    const [unknown, setUnknown] = useState<string>()
+    const [interrupt, setInterrupt] = useState('after')
+    const [retry, setRetry] = useState(false)
+    const [confirmed, setConfirmed] = useState(false)
+    const cancel = useRef<HTMLButtonElement>(null)
+    const result = useRef<HTMLHeadingElement>(null)
+    const writes = useRef(new Map<string, string>())
+    const notCommitted = useRef<string | undefined>(undefined)
+    const target = 'reports/settlement'
+    useLayoutEffect(() => {
+      if (confirmed) result.current?.focus()
+    }, [confirmed])
+    function close() {
+      setWord('')
+      setOpen(false)
+    }
+    function submit() {
+      if (unknown || confirmed || word !== target || writes.current.size) return
+      // 固定载荷的重试复用同一个尝试编号。演示服务明确区分未写入和暂时查不到。
+      const attempt = 'R-21/v3/approve/1'
+      if (retry) {
+        if (notCommitted.current !== attempt) return
+        notCommitted.current = undefined
+        writes.current.set(attempt, target)
+        setConfirmed(true)
+        close()
+        return
+      }
+      if (interrupt === 'after') writes.current.set(attempt, target)
+      else notCommitted.current = attempt
+      setWord('')
+      setUnknown(attempt)
+      cancel.current?.focus()
+    }
+    function reconcile() {
+      if (!unknown) return
+      if (notCommitted.current === unknown) {
+        // 示例的身份、请求和有效期固定。业务服务应再次校验权限、版本、状态与截止时间。
+        setWord('')
+        setUnknown(undefined)
+        setRetry(true)
+        cancel.current?.focus()
+        return
+      }
+      if (writes.current.get(unknown) !== target) return
+      setConfirmed(true)
+      setUnknown(undefined)
+      close()
+    }
+    return (
+      <Flex vertical gap={12} align="start">
+        <h3 ref={result} tabIndex={-1}>
+          R-21 · {confirmed ? '已批准，待执行' : unknown ? '回执待核实' : '待审批'}
+        </h3>
+        {confirmed ? (
+          <>
+            <span>审批记录 {writes.current.size} 条 · 尚未授予访问权限</span>
+            <Button
+              onClick={() => {
+                writes.current.clear()
+                notCommitted.current = undefined
+                setRetry(false)
+                setInterrupt('after')
+                setConfirmed(false)
+                result.current?.focus()
+              }}
+            >
+              重置示例
+            </Button>
+          </>
+        ) : (
+          <>
+            {!unknown && !retry && (
+              <SegmentedControl
+                label="模拟中断时机"
+                value={interrupt}
+                onChange={setInterrupt}
+                options={[
+                  { value: 'after', label: '写入后中断' },
+                  { value: 'before', label: '写入前中断' },
+                ]}
+              />
+            )}
+            <Button aria-haspopup="dialog" onClick={() => setOpen(true)}>
+              {unknown ? '查看未决提交' : retry ? '重新确认申请' : '批准申请'}
+            </Button>
+            <Dialog
+              open={open}
+              initialFocus={cancel}
+              onClose={close}
+              dismissOnBackdrop={args.dismissOnBackdrop}
+              title={unknown ? '核实审批结果 · R-21' : args.title}
+              description={args.description}
+              footer={
+                <>
+                  <Button ref={cancel} variant="quiet" onClick={close}>
+                    {unknown ? '稍后核实' : '取消'}
+                  </Button>
+                  {unknown ? (
+                    <Button onClick={reconcile}>核实回执</Button>
+                  ) : (
+                    <Button disabled={word !== target} onClick={submit}>
+                      {retry ? '重试批准' : '确认批准'}
+                    </Button>
+                  )}
+                </>
+              }
+            >
+              {unknown ? (
+                <Notice tone="warning" live="polite" title="未收到审批回执">
+                  {target} 的提交结果未知。核实前不能重新批准或驳回。
+                </Notice>
+              ) : (
+                <>
+                  {retry ? (
+                    <Notice title="已核实，原提交未写入" live="polite">
+                      请核对原目标并重新输入确认词。
+                    </Notice>
+                  ) : (
+                    <span>本示例将模拟回执中断。关闭对话框后可继续核实。</span>
+                  )}
+                  <Field
+                    label={'输入 ' + target + ' 确认'}
+                    value={word}
+                    autoComplete="off"
+                    onChange={(e) => setWord(e.target.value)}
+                  />
+                </>
+              )}
+            </Dialog>
+          </>
+        )}
+      </Flex>
+    )
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '批准申请' }))
+    const first = within(canvas.getByRole('dialog'))
+    await userEvent.type(first.getByRole('textbox'), 'reports/settlement')
+    await userEvent.click(first.getByRole('button', { name: '确认批准' }))
+    await expect(first.getByRole('button', { name: '稍后核实' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    const reopen = canvas.getByRole('button', { name: '查看未决提交' })
+    await expect(reopen).toHaveFocus()
+    await userEvent.click(reopen)
+    const second = within(canvas.getByRole('dialog', { name: '核实审批结果 · R-21' }))
+    await expect(second.queryByRole('textbox')).toBeNull()
+    await expect(second.queryByRole('button', { name: /批准|驳回|重试/ })).toBeNull()
+    await userEvent.click(second.getByRole('button', { name: '核实回执' }))
+    await expect(canvas.getByRole('heading', { name: 'R-21 · 已批准，待执行' })).toHaveFocus()
+    await expect(canvas.getByText('审批记录 1 条 · 尚未授予访问权限')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: '重置示例' }))
+    await expect(canvas.getByRole('heading', { name: 'R-21 · 待审批' })).toHaveFocus()
+    await userEvent.click(canvas.getByRole('radio', { name: '写入前中断' }))
+    await userEvent.click(canvas.getByRole('button', { name: '批准申请' }))
+    const beforeWrite = within(canvas.getByRole('dialog'))
+    await userEvent.type(beforeWrite.getByRole('textbox'), 'reports/settlement')
+    await userEvent.click(beforeWrite.getByRole('button', { name: '确认批准' }))
+    await userEvent.click(beforeWrite.getByRole('button', { name: '核实回执' }))
+    const retryButton = beforeWrite.getByRole('button', { name: '重试批准' })
+    await expect(beforeWrite.getByRole('textbox')).toHaveValue('')
+    await expect(retryButton).toBeDisabled()
+    await userEvent.type(beforeWrite.getByRole('textbox'), 'reports/settlement')
+    await userEvent.click(retryButton)
+    await expect(canvas.getByText('审批记录 1 条 · 尚未授予访问权限')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: '重置示例' }))
   },
 }

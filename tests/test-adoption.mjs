@@ -14,6 +14,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { auditFile } from '../scripts/project-rules.mjs'
+import { skillFiles } from '../scripts/skill-files.mjs'
 import manifest from '../component-manifest.json' with { type: 'json' }
 
 const library = new Set(manifest.components.filter((row) => row.kind === 'react').map((row) => row.name))
@@ -23,23 +24,63 @@ const rules = (source, file) => inspect(source, file).issues.map((item) => item.
 
 test('浏览器复核线索记录业务组件位置，不把静态使用当成交互通过', () => {
   const input = [
-    'import { Queue as Q, Button as B, Drawer } from "@douglas-agent/kijun"',
+    'import { Queue as Q, Button as B, Drawer, Link, Dialog, Menu, CodeDiff, SplitView } from "@douglas-agent/kijun"',
     'const nav = <B aria-pressed={active}>项目</B>',
     'const list = <Q />',
     'const drawer = createElement(Drawer, {})',
     'const plain = <B>操作</B>',
     'const heading = <div aria-label="策略">...</div>',
     'const group = <div role="group" aria-label="策略">...</div>',
+    'const counted = <B aria-label="审批">审批 2</B>',
+    'const bar = createElement(Link, { "aria-labelledby": title })',
+    'const review = <Dialog />',
+    'const menu = <Menu />',
+    'const diff = <CodeDiff />',
+    'const split = <SplitView />',
   ].join('\n')
   assert.deepEqual(
     inspect(input).browser.map((x) => [x.line, x.component, x.target]),
     [
       [2, 'Button', 'selected-contrast'],
       [3, 'Queue', 'queue-status'],
+      [3, 'Queue', 'queue-identity'],
       [4, 'Drawer', 'drawer-contrast'],
       [6, 'div', 'accessible-name'],
+      [8, 'Button', 'accessible-name'],
+      [9, 'Link', 'accessible-name'],
+      [10, 'Dialog', 'dialog-focus'],
+      [10, 'Dialog', 'dialog-target'],
+      [11, 'Menu', 'expanded-navigation-name'],
+      [12, 'CodeDiff', 'panel-scroll'],
+      [13, 'SplitView', 'responsive-layout'],
+      [13, 'SplitView', 'panel-keyboard'],
     ],
   )
+})
+
+test('弹窗直接取首行回退时指出来源，不阻止正常的列表浏览和已固定目标', () => {
+  const result = inspect(
+    [
+      'import { Dialog as D } from "@douglas-agent/kijun"',
+      'const item = useMemo(() => { if (!rows.length) return null; return rows.find(match) ?? rows[0] }, [rows])',
+      'const pinned = useMemo(() => { if (open && snapshot) return snapshot; return rows.find(match) ?? rows[0] }, [snapshot, rows, open])',
+      'const list = <QueueView value={item} />',
+      'const a = <ApproveDialog request={item} />',
+      'const b = <RejectDialog request={pinned} />',
+      'const c = createElement(D, { title: rows.find(match) || rows[0] })',
+      'const d = <Dialog title={rows.find(match) ?? other[0]} />',
+    ].join('\n'),
+  )
+  assert.deepEqual(
+    result.browser
+      .filter((x) => x.target === 'dialog-selection-fallback')
+      .map((x) => [x.line, x.originLine, x.prop]),
+    [
+      [5, 2, 'request'],
+      [7, 7, 'title'],
+    ],
+  )
+  assert.deepEqual(result.issues, [])
 })
 
 test('项目规则识别条件分支、别名、不同 JSX 写法和包边界', () => {
@@ -171,19 +212,74 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
   assert.ok(cli(0, 'show', 'admin--edit').rendered.includes('Slider'))
   assert.ok(cli(0, 'token', 'queue-selected').tokens.length)
   const dir = '.agents/skills/kijun-design/'
-  assert.equal(cli(0, 'skill', '--dry-run').changes.length, 3)
+  assert.equal(cli(0, 'skill', '--dry-run').changes.length, skillFiles.length)
   assert.ok(!existsSync(join(app, dir)))
-  assert.equal(cli(0, 'skill').changes.length, 3)
-  assert.equal(
-    read(app, dir + 'references/browser.md'),
-    readFileSync('skills/kijun-design/references/browser.md', 'utf8'),
+  assert.equal(cli(0, 'skill').changes.length, skillFiles.length)
+  for (const file of skillFiles)
+    assert.equal(read(app, dir + file), readFileSync('skills/kijun-design/' + file, 'utf8'))
+  const help = cli(0, 'browser', '--help')
+  assert.ok(help.usage.includes('kijun browser'))
+  assert.equal(help.approvalRequiresCheckStory, true)
+  const checks = [...help.approvalCases, ...Object.values(help.approvalByLayout).flat()]
+  assert.equal(new Set(checks).size, checks.length)
+  const plan = cli(0, 'preflight', 'approval', '--layout', 'shell')
+  assert.equal(plan.mode, 'plan')
+  assert.equal(plan.executed, false)
+  assert.equal(plan.version, pkg.version)
+  assert.deepEqual(plan.requiredScenarios, checks)
+  for (const ref of plan.references) assert.equal(cli(0, 'show', ref).version, pkg.version)
+  assert.match(cli(2, 'preflight', 'approval', '--layout', 'other').error, /layout/)
+  assert.match(cli(2, 'preflight', 'approval', '--layout', 'shell', '--layout', 'queue').error, /layout/)
+  const beforeBuild = ['preflight', 'approval', '--layout', 'standalone', '--config']
+  // No build, Playwright or project imports. Executing either dependency would fail or create the sentinel.
+  const base = [
+    "import {writeFileSync} from 'node:fs'",
+    "writeFileSync('executed.txt','unexpected')",
+    "const checkStory = ({check}) => check(true, 'example')",
+    "const base = {profile:'approval',ready:'main',stories:['test--default'],play:['test--default'],checkStory}",
+  ].join('\n')
+  const scenarios = help.approvalCases.map(
+    (id) => 'async ' + id + "({check, audit}) { check(true, 'example'); await audit('test') }",
   )
-  assert.ok(cli(0, 'browser', '--help').usage.includes('kijun browser'))
+  write(
+    app,
+    'staged.mjs',
+    base + '\nconst cases = {' + scenarios.join(',') + '}\nexport default { ...base, scenarios: cases }',
+  )
+  const early = cli(0, ...beforeBuild, 'staged.mjs')
+  assert.equal(early.ok, true)
+  assert.equal(early.mode, 'static')
+  assert.equal(early.executed, false)
+  write(
+    app,
+    'partial.mjs',
+    base + '\nexport default {...base, scenarios: { async retryConfirmation({check}) { check(true) } }}',
+  )
+  const incomplete = cli(1, ...beforeBuild, 'partial.mjs')
+  assert.equal(incomplete.ok, false)
+  assert.ok(incomplete.issues.some((x) => x.path === 'scenarios.receiptReopen'))
+  assert.ok(
+    incomplete.issues.some((x) => x.path === 'scenarios.retryConfirmation' && x.message.includes('audit')),
+  )
+  write(app, 'dynamic.mjs', base + '\nexport default generateConfig()')
+  assert.match(cli(2, ...beforeBuild, 'dynamic.mjs').error, /无法静态确认/)
+  symlinkSync(join(app, 'staged.mjs'), join(app, 'link.mjs'))
+  for (const path of ['link.mjs', '../staged.mjs', 'absent.mjs', 'package.json'])
+    assert.ok(cli(2, ...beforeBuild, path).error)
+  assert.equal(existsSync(join(app, 'executed.txt')), false)
+  for (const path of [
+    dir + 'references/browser.md',
+    'node_modules/@douglas-agent/kijun/docs/10-agent-implementation.md',
+    'context7/workflows.md',
+  ]) {
+    const guide = path.startsWith('context7/') ? readFileSync(path, 'utf8') : read(app, path)
+    assert.ok(guide.includes('kijun preflight approval --layout shell'), path)
+    for (const check of checks) assert.ok(guide.includes(check), path + ' omits ' + check)
+  }
   assert.equal(cli(0, 'browser', '--init').created, 'kijun.browser.mjs')
   assert.equal(read(app, 'kijun.browser.mjs'), readFileSync('examples/kijun.browser.mjs', 'utf8'))
   assert.match(cli(2, 'browser', '--init').error, /已存在/)
   assert.match(cli(2, 'browser', '--engine', 'unknown').error, /engine/)
-  assert.equal(read(app, dir + 'SKILL.md'), readFileSync('skills/kijun-design/SKILL.md', 'utf8'))
   assert.deepEqual(cli(0, 'skill').changes, [])
   const draft = cli(0, 'feedback', 'kijun-dialog--draft')
   assert.equal(draft.version, pkg.version)

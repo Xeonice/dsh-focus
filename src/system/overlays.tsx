@@ -115,6 +115,8 @@ export function Popconfirm({ label, question, confirmLabel, onConfirm, disabled 
 }
 
 export type DrawerProps = {
+  /** navigation 用于窄屏主导航，默认从起点打开，宽 236px，使用不透明导航背景。 */
+  variant?: 'default' | 'navigation'
   /** 布局类名传给抽屉容器。 */
   className?: string
   /** 已在内容内提供标题和关闭操作时隐藏默认顶栏。 */
@@ -131,7 +133,7 @@ export type DrawerProps = {
   children: ReactNode
   /** 底部操作。 */
   footer?: ReactNode
-  /** 贴靠逻辑起点或末端。 */
+  /** 贴靠逻辑起点或末端。导航抽屉默认 start，详情抽屉默认 end。 */
   placement?: 'start' | 'end'
   /** 外部控制显示时不再渲染内置按钮。 */
   open?: boolean
@@ -149,7 +151,8 @@ export function Drawer({
   description,
   children,
   footer,
-  placement = 'end',
+  variant = 'default',
+  placement,
   className,
   customHeader,
   initialFocus,
@@ -171,7 +174,7 @@ export function Drawer({
         </Button>
       )}
       <Dialog
-        className={className}
+        className={variant === 'navigation' ? ['ah-nav-drawer', className].filter(Boolean).join(' ') : className}
         customHeader={customHeader}
         initialFocus={initialFocus}
         dismissOnBackdrop={dismissOnBackdrop}
@@ -179,7 +182,7 @@ export function Drawer({
         open={open ?? shown}
         title={title}
         description={description}
-        placement={placement}
+        placement={placement ?? (variant === 'navigation' ? 'start' : 'end')}
         footer={footer}
         onClose={() => change(false)}
       >

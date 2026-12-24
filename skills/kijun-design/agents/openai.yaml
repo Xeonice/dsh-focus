@@ -1,4 +1,4 @@
 interface:
   display_name: "Kijun Design"
-  short_description: "按已安装的 Kijun 版本实现与审查 React 页面，复核设计规范与浏览器验收证据"
-  default_prompt: "使用 $kijun-design 按项目安装版本实现或检查页面，核对检索依据，附 Story ID、浏览器实拍与未验收项。"
+  short_description: "按 Kijun 同版规范实现与审查 React 页面，验证审批对象、回执与浏览器交互"
+  default_prompt: "使用 $kijun-design 按项目安装版本实现或检查页面。涉及审批先按真实布局生成预检计划，验证筛选中到期和回执重开，交付检索依据、Story ID、浏览器实拍与未验收项。"

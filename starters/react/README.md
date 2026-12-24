@@ -31,6 +31,10 @@ npx --no-install kijun check src --json
 
 模板已安装 Playwright 和 axe-core。根目录的 `kijun.browser.mjs` 对应本项目的五条示例任务与四个业务故事。开发新页面时，按业务替换入口、队列、状态词和 Story ID，保留原页面的回归测试。只加载经过审查的本地配置。
 
+本模板的收件箱使用 `page`。改为可写审批时，编码前用 `npx --no-install kijun preflight approval --layout shell --json` 生成计划，按实际布局替换为 `standalone`、`queue` 或 `shell`。给项目的 `verify` 在构建前增加同一命令并加 `--config kijun.browser.mjs` 检查声明。预检不加载项目代码。
+
+如果要扩展到可写的审批页，先读[审批实现](.agents/skills/kijun-design/references/approval.md)。准备两条同名待审申请并固定时间。用 `npx --no-install kijun browser --help --json` 查清单，按范围补齐切换、筛选中到期、未知回执重开、原弹窗重新确认、驳回历史和窄屏导航。用 `checkStory` 在详情内核对原申请和实际结果。
+
 本机装有 macOS Chrome 时直接测试。其他环境先执行 `npx --no-install playwright install chromium` 安装匹配版本的浏览器。在具备浏览器及操作系统依赖的干净环境运行下列命令。
 
 ```sh

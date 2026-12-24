@@ -12,6 +12,8 @@
 4. 查询 `kijun-*` 公开组件的最新接口时执行 `npx --no-install storybook tools docs show --id kijun-queue --no-attach --json`，需要某个变体时使用 `npx --no-install storybook tools docs show-story --storyId kijun-button--loading --no-attach --json`。原生命令只用于公开组件，检查返回内容中的 `error` 字段。页面和业务模式请用 `npm run --silent design -- show <Story-ID> --json` 查真实故事路径和组合规则。查阅故事里的真实交互和源码。对生成结果与源码的差异先重新构建定位。
 5. 只将 `kind=react` 当作可导入的组件。`pattern` 组合现有组件和项目逻辑，`contract` 先按契约补齐设计和测试。不要猜包名、Props、插槽或状态值。
 
+写审批页之前，按真实布局运行 `npm run --silent design -- preflight approval --layout shell --json`。消费项目在构建前用同版 `kijun preflight approval --layout shell --config kijun.browser.mjs --json` 静态核对配置。单页和队列分别选 `standalone`、`queue`。只在明确的浏览器验收中运行项目配置。
+
 ## 对照和复用
 
 - 用[组件对照](docs/11-component-coverage.md)从 Ant 名称定位本包实现。执行 `npm run --silent design -- show Modal --json` 获取 Dialog 的公开用法。仅将 `typeOnly` 条目的 `typeImport` 用于类型导入。
@@ -28,6 +30,8 @@
 - 在 `tokens/`、`src/`、`stories/`、`.storybook/`、`component-manifest.json` 和文档源上修改。`dist/`、`preview/`、`storybook-static/`、`.storybook/generated/` 由构建产生。
 - 业务端从 `@douglas-agent/kijun` 命名导入并加载 `@douglas-agent/kijun/kijun.css`。使用公开 `--ah-*` 变量，禁止复制工作台的私有类名或覆盖主题。新增变量同步两种模式。
 - 保留页面的队列选择与返回路径。管理后台沿用相同壳层。身份或项目改变后清理不属于新范围的选择、缓存和草稿。
+- 审批与审核写入先读[审批实现](skills/kijun-design/references/approval.md)。按 `kijun-splitview--filtered-approval` 区分选择与确认快照，按 `kijun-dialog--receipt-recovery` 隔离提交尝试。筛选中到期不能换单，回执未明不得重发或作相反决定。
+- 窄屏主导航复用 `kijun-drawer--navigation`。在 951、1024px 用长证据检查面板滚动，在展开菜单与窄屏抽屉检查名称和计数。核实生成 TSX 的实际文字和焦点与故事一致。
 - 审查与执行分开，申请与生效分开。示例中仅使用虚构且脱敏的数据。完整保留拒绝、失败、只读、过期与恢复路径。
 - 公开组件对照 Storybook 的 Docs 查导入、属性、组合、事件与令牌，再到 Default 和具体变体调试。组件参数必须有类型注释，演示代码从故事生成。同步检查已复制的 TSX 与 Agent 返回的示例。
 - `Dialog` 和 `Drawer` 默认点击蒙层取消。取消路径不能执行写入或丢弃草稿。需保留输入时显式配置 `dismissOnBackdrop={false}`，提交期间用 `busy` 并禁用自定义页脚动作。检查跨边界拖选、Esc 与焦点返回。
@@ -42,6 +46,6 @@
 
 消费项目按 [浏览器验收手册](skills/kijun-design/references/browser.md)验证。静态检查的 `browserReview.targets` 用于定位，`executed: false` 表示尚未运行浏览器。维护验收逻辑时同步测试、起步模板、外部 Skill 与 Context7 资料。补充失败示例，确认错误能够拦截合并。项目配置是受信任的 Node 代码，只能在显式验收时执行。
 
-审批同时验证批准与驳回，覆盖对话框打开、首次失败、重试和等待回执时到期。核实跨范围清理与回执后的焦点。用 Chromium、Firefox、WebKit 重放高风险交互。记录未运行和待人工复核的项目，报告、截图和录屏只留本地。
+审批同时验证批准与驳回，覆盖对话框打开、筛选移出、首次失败、重试和等待回执时到期。按原编号检查关闭重开、原弹窗内核实未写入、执行回执和驳回历史。核实跨范围清理、回执后的焦点和只读用户的键盘滚动。用 Chromium、Firefox、WebKit 重放高风险交互。记录未运行和待人工复核的项目，报告、截图和录屏只留本地。
 
 运行 `npm run verify`。涉及跨页面状态或弹层时，可在构建后用 `KIJUN_RECORDINGS=/tmp/kijun-review npm run test:pages` 重放并保留录屏。双端视觉偏差按 `tests/focus-reference.json` 定位。先比较 Storybook 与产品源码，不得为通过测试自动改写评审基准。在 `npm run storybook` 中核对浅深、桌面、窄屏及键盘路径，按 [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) 记录证据。答复列出受影响的 Story ID、界面变化、测试结果、截图和未覆盖项。没有运行的检查不得写成通过。外部消费项目可采用[项目模板](examples/AGENTS.md)。

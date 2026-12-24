@@ -8,6 +8,9 @@
   line-height: 1.65;
   color: var(--ah-text-primary);
 }
+.fd-demo[data-example='kijun-splitview--filtered-approval'] {
+  padding: var(--ah-space-4);
+}
 .fd-book .fd-stack {
   display: flex;
   flex-direction: column;

@@ -214,7 +214,7 @@ export function Shell({
         <Drawer
           title="侧栏"
           open
-          placement="start"
+          variant="navigation"
           className="workspace-nav"
           customHeader
           initialFocus={first}

@@ -95,8 +95,8 @@ const controls = {
     '<Popconfirm label="清除筛选" question="要清除筛选条件吗？" confirmLabel="清除" onConfirm={act} />',
   ],
   Drawer: [
-    '<><Button onClick={() => setValue(true)}>查看详情</Button><Drawer open={value} onChange={setValue} title="详情">只读摘要</Drawer></>',
-    'Button',
+    '<><Button aria-haspopup="dialog" onClick={() => setValue(true)}>打开导航</Button><Drawer variant="navigation" open={value} onChange={setValue} title="项目导航"><Menu label="项目" items={' + links + '} onNavigate={() => setValue(false)} /></Drawer></>',
+    'Button, Menu',
     'false',
   ],
   Tour: [

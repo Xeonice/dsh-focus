@@ -10,7 +10,7 @@ import { setTimeout as wait } from 'node:timers/promises'
 export const repo = 'Xeonice/kijun-docs'
 export const library = '/' + repo.toLowerCase()
 export const allowed =
-  /^(?:context7\.json|README\.md|reference\/(?:[A-Z]\w*|release|foundations|workflows)\.md|skills\/kijun-design\/(?:SKILL\.md|agents\/openai\.yaml|references\/browser\.md)|\.github\/(?:context7\.mjs|workflows\/context7\.yml))$/
+  /^(?:context7\.json|README\.md|reference\/(?:[A-Z]\w*|release|foundations|workflows)\.md|skills\/kijun-design\/(?:SKILL\.md|agents\/openai\.yaml|references\/(?:approval|browser)\.md)|\.github\/(?:context7\.mjs|workflows\/context7\.yml))$/
 
 export function fingerprint(version, files) {
   const entries = Object.entries(files)

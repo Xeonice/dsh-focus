@@ -1,5 +1,6 @@
 // Exercise the documented npm installation without a repository checkout, cache or user credentials.
 import assert from 'node:assert/strict'
+import { skillFiles } from './skill-files.mjs'
 import { copyFileSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
@@ -85,10 +86,15 @@ try {
   for (const name of ['TaskInbox.tsx', 'task-inbox.css'])
     copyFileSync(inside(location + '/examples/' + name), inside('src/' + name))
   assert.equal(cli('init', 'src').version, pkg.version)
-  assert.equal(cli('skill').changes.length, 3)
-  assert.equal(read(inside('.agents/skills/kijun-design/references/browser.md')), read('skills/kijun-design/references/browser.md'))
+  assert.equal(cli('skill').changes.length, skillFiles.length)
+  for (const file of skillFiles)
+    assert.equal(read(inside('.agents/skills/kijun-design/' + file)), read('skills/kijun-design/' + file))
   assert.ok(cli('browser', '--help').usage.includes('kijun browser'))
-  assert.equal(read(inside('.agents/skills/kijun-design/SKILL.md')), read('skills/kijun-design/SKILL.md'))
+  const plan = cli('preflight', 'approval', '--layout', 'shell')
+  assert.equal(plan.version, pkg.version)
+  assert.equal(plan.executed, false)
+  assert.ok(plan.requiredScenarios.includes('retryConfirmation'))
+  assert.ok(plan.requiredAudits.includes('expiryFilteredReject'))
   assert.equal(cli('show', 'kijun-kijunmark--lockup').version, pkg.version)
   assert.equal(cli('show', 'kijun-dialog--draft').version, pkg.version)
   const report = cli('check')

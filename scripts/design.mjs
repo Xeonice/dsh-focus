@@ -58,6 +58,7 @@ function print(result) {
     console.log(topic.lead)
     for (const part of topic.sections) {
       console.log('\n' + part.title + '\n' + part.body)
+      if (part.figure?.startsWith('kijun-')) console.log('  交互示例  ' + part.figure)
       for (const row of part.table ?? []) console.log('  ' + row.join(' · '))
       if (part.compare) console.log('  推荐  ' + part.compare[0] + '\n  避免  ' + part.compare[1])
       for (const file of part.downloads ?? []) console.log('  ' + file.label + '  dist/' + file.file)
@@ -80,7 +81,10 @@ function print(result) {
     )
 }
 try {
-  if (command === 'browser') {
+  if (command === 'preflight') {
+    const { runPreflight } = await import('../dist/project.mjs')
+    runPreflight(words, json)
+  } else if (command === 'browser') {
     // Never load a consuming application's configuration from check, show, init or MCP.
     const { runBrowser } = await import('./browser/index.mjs')
     await runBrowser(words, json)
@@ -97,12 +101,11 @@ try {
     else print(result)
   }
 } catch (error) {
-  const reason =
-    command === 'init' || command === 'check' || command === 'browser'
-      ? error.message
-      : error.code === 'ENOENT'
-        ? '索引未生成。请在设计系统仓库运行 npm run build:storybook，或安装包含 dist 的正式包。'
-        : error.message
+  const reason = ['init', 'check', 'browser', 'preflight'].includes(command)
+    ? error.message
+    : error.code === 'ENOENT'
+      ? '索引未生成。请在设计系统仓库运行 npm run build:storybook，或安装包含 dist 的正式包。'
+      : error.message
   console.error(json ? JSON.stringify({ error: reason }) : reason)
-  process.exitCode = ['init', 'check', 'browser'].includes(command) ? 2 : 1
+  process.exitCode = ['init', 'check', 'browser', 'preflight'].includes(command) ? 2 : 1
 }

@@ -1,4 +1,49 @@
 // Each function is serialized by Playwright. Keep browser functions free of Node closures.
+// Observe the dialog at open, before an expiring row can leave the pending filter.
+// Business identifiers stay inside this browser context. Some apps display a ticket
+// instead of the Queue key. In that case the project's own checks must compare it.
+export function watchApprovalTarget(rows) {
+  const selected = () =>
+    [...document.querySelectorAll(rows)].find(
+      (row) => row.getAttribute('aria-pressed') === 'true' && row.getClientRects().length,
+    )
+  const modal = () => document.querySelector('dialog[open]')
+  const shows = (dialog, id) => dialog && dialog.innerText.split(/[\s·,，、；。()（）【】]+/).includes(id)
+  let original
+  // A scenario may prepare a draft on B, close it and explicitly open A.
+  // Re-arm on the user's next action outside the closed dialog, never just
+  // because the framework replaced a dialog node or changed the selected row.
+  const rearm = () => {
+    if (!modal()) original = undefined
+  }
+  for (const event of ['pointerdown', 'keydown', 'click']) document.addEventListener(event, rearm, true)
+  const observer = new MutationObserver(() => {
+    if (original) return
+    const dialog = modal()
+    if (!dialog) return
+    const key = selected()?.getAttribute('data-id')
+    if (!key || !shows(dialog, key)) return
+    original = key
+  })
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['open', 'aria-pressed'],
+  })
+  return () => {
+    if (!original) return { tracked: false }
+    return {
+      tracked: true,
+      originalVisible: !!shows(modal(), original),
+      rowRemoved: ![...document.querySelectorAll(rows)].some(
+        (row) => row.getAttribute('data-id') === original && row.getClientRects().length,
+      ),
+    }
+  }
+}
+
 export async function settle() {
   await document.fonts.ready
   const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
@@ -78,6 +123,27 @@ export function measure({ shell, queue, themeRoot }) {
       panel = box('panel'),
       list = box('queue')
     near(header.height, innerWidth <= 800 ? 52 : 56, 'header-height')
+    // A wrapped selector can extend above a perfectly sized header without
+    // changing the document width. Inspect the visible controls themselves.
+    const controls = document.querySelectorAll(
+      ':is(' + shell.header + ') :is(button, a[href], input, select, [role="combobox"])',
+    )
+    if (
+      [...controls].some((el) => {
+        if (el.closest('dialog, [role="menu"], [role="listbox"], [hidden], [inert]')) return false
+        if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false
+        const rect = el.getBoundingClientRect()
+        return (
+          rect.width > 1 &&
+          rect.height > 1 &&
+          (rect.top < Math.max(0, header.y) - 1 ||
+            rect.bottom > header.y + header.height + 1 ||
+            rect.left < -1 ||
+            rect.right > innerWidth + 1)
+        )
+      })
+    )
+      issues.push('shell-header-clipped')
     if (innerWidth > 800) {
       const rail = box('rail'),
         mark = box('mark')

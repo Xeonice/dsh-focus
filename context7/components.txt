@@ -6,8 +6,8 @@ Checkbox Select independent options and summarize a partial selection.
 Switch Apply a reversible, low-risk binary setting immediately.
 SegmentedControl Switch between a short set of mutually exclusive filters.
 Tabs Switch related views of the same entity without losing context.
-Queue Select a task or resource by stable ID. Keep focus and details in sync. Keep short status words intact. Clear search, filters and selection when the access scope changes.
-SplitView Place an embedded queue beside its detail panel. Connect controls to the panel ID. Stack at 890px of container width. A full home page uses the 950px viewport breakpoint instead.
+Queue Select by stable ID. Distinguish duplicate names with a short resource alias, applicant and ticket. Keep meta to one time and use statusPlacement="end" for an intact status. Clear search, filters and selection on scope changes. A changing selection must never retarget an open approval.
+SplitView Connect Queue controls to the detail panel ID. Stack at 890px of container width. Full home pages stack at 950px of viewport width. Check long code diffs for document scroll at 951 and 1024px. For filtered approval expiry see kijun-splitview--filtered-approval. For read-only keyboard access see kijun-splitview--read-only. Test Tab, PageDown and End to the last detail even without enabled actions.
 Status Pair a short status label with a visual indicator.
 Notice Explain the impact of an event near the affected content.
 EmptyState Explain why a view is empty and offer a useful next step.
@@ -30,7 +30,7 @@ Splitter Resize adjacent panels with a labelled divider.
 Anchor Navigate between sections of long content.
 Breadcrumb Show the hierarchy leading to the current page.
 Dropdown Present a list of actions from a labelled trigger.
-Menu Navigate a set of named destinations or actions.
+Menu Navigate a set of named destinations or actions. Preserve visible labels and counts in expanded accessible names. Remove icon-only name overrides when the rail expands or opens in a drawer.
 Pagination Move through pages of items.
 Steps Show progress through an ordered workflow.
 Avatar Represent a named person or account.
@@ -65,7 +65,7 @@ VirtualList Render a window of a large collection.
 Popover Show contextual information near a trigger.
 Tooltip Explain a control with supplementary text.
 Popconfirm Ask for a quick confirmation near a low-risk action.
-Drawer Inspect details without losing the underlying list. Backdrop dismissal defaults to cancellation.
+Drawer Use variant="navigation" for an opaque narrow navigation drawer. It defaults to start placement, uses --ah-bg-rail and --ah-nav-drawer-width (236px), and keeps at least 32px for the backdrop. Detail drawers retain their default size. On dismissal restore focus to the original control if it still represents the same object.
 Tour Explain parts of an existing interface in sequence.
 Message Give immediate feedback about a short action.
 Notification Describe an event that may require further attention.

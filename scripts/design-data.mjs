@@ -5,6 +5,7 @@ const lower = (value) => String(value).toLocaleLowerCase('en-US')
 const read = async (name) =>
   JSON.parse(await readFile(new URL('../dist/' + name + '.json', import.meta.url), 'utf8'))
 const usage = [
+  'kijun preflight approval --layout standalone|queue|shell [--config kijun.browser.mjs] [--json]    生成审批验收计划或静态预检场景声明',
   'kijun browser [--init] [--engine chromium|firefox|webkit|all] [--record] [--json]    本地构建的双主题、交互与 Storybook 验收',
   'kijun skill [--dry-run]    安装当前包的项目级 Kijun Design Skill，保留已有修改',
   'kijun feedback <Story ID 或规范路径>    输出反馈 JSON 草稿到标准输出',

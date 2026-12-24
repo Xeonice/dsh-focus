@@ -645,11 +645,37 @@ export type SplitViewProps = {
 }
 /** 首页将一组对象与单个对象的检查面板并置。 嵌入组件以容器 890px 为堆叠阈值。完整首页按视口 950px 调整，给收起的导航轨留 60px。 */
 export function SplitView({ queue, children, label, className, classNames, panelId }: SplitViewProps) {
+  const panel = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const node = panel.current
+    if (!node) return
+    // WebKit can skip a scroll area entirely when every action is disabled.
+    // Keep native scrolling and avoid an extra tab stop for short details.
+    const sync = () => {
+      if (node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1)
+        node.tabIndex = 0
+      else node.removeAttribute('tabindex')
+    }
+    const sizes = new ResizeObserver(sync)
+    const observe = () => {
+      sizes.disconnect()
+      sizes.observe(node)
+      for (const child of node.children) sizes.observe(child)
+      sync()
+    }
+    const content = new MutationObserver(observe)
+    content.observe(node, { childList: true })
+    observe()
+    return () => {
+      content.disconnect()
+      sizes.disconnect()
+    }
+  }, [])
   return (
     <div className={cx('ah-split', className)}>
       <div className="ah-split-inner">
         <div className={cx('ah-split-index', classNames?.queue)}>{queue}</div>
-        <section id={panelId} className={cx('ah-panel', classNames?.panel)} aria-label={label}>
+        <section ref={panel} id={panelId} className={cx('ah-panel', classNames?.panel)} aria-label={label}>
           {children}
         </section>
       </div>

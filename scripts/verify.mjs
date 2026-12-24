@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { transform } from 'esbuild'
 import { marked } from 'marked'
 import { handbook, localGuideLinks } from './guide.mjs'
+import { skillFiles } from './skill-files.mjs'
 
 const read = (file) => readFileSync(file, 'utf8')
 const json = (file) => JSON.parse(read(file))
@@ -92,9 +93,7 @@ const required = new Set([
   'dist/kijun-mark-inverse.svg',
   'dist/dark.tokens.json',
   'dist/light.tokens.json',
-  'skills/kijun-design/SKILL.md',
-  'skills/kijun-design/agents/openai.yaml',
-  'skills/kijun-design/references/browser.md',
+  ...skillFiles.map((file) => 'skills/kijun-design/' + file),
   ...globSync('scripts/browser/*.mjs'),
   'component-manifest.json',
   'preview/index.html',
@@ -224,8 +223,16 @@ for (const [i, topic] of book.entries()) {
 assert.equal(read('storybook-static/bundle/design-screens/screen.css'), embedded.workbench.css)
 for (const [key, href] of Object.entries(designLinks)) {
   route('preview/spec.html', '/' + key)
-  const [, type, id] = href.split('/')
+  const query = new URLSearchParams(href)
+  const [, type, id] = query.get('path').split('/')
   assert.equal(registry[id]?.type, type, key + ' points to ' + href)
+  const part = query.get('kijunPart')
+  if (part) {
+    const source = index.items.find((item) => item.docsId === id)
+    assert.equal(registry[part]?.type, 'story', key)
+    assert.ok(source?.storyIds.includes(part), key)
+    assert.equal(key, 'components/' + source.name + '/' + part)
+  }
   links++
 }
 for (const file of [...chapters.map((c) => c.file), 'AGENTS.md', 'examples/AGENTS.md']) {
