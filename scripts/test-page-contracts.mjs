@@ -88,9 +88,15 @@ async function verifyChangeValues(browser, url) {
     const group = page.locator('[data-kijun-region="changes"]').filter({ hasText: '否（false）' }).first()
     await group.waitFor({ timeout: 5000 })
     await page.evaluate(settle)
-    for (const width of [252, 220, 248, 249, 320, 340, 341, 196]) {
-      const result = await group.evaluate((host, width) => {
+    // System fonts differ by about a pixel here. Verdana stands in for the wider ones, such as
+    // DejaVu Sans on Linux, and only the narrowest width of each layout is tight.
+    const cases = [252, 220, 248, 249, 320, 340, 341, 196].map((width) => [width, ''])
+    for (const width of [220, 249, 341]) cases.push([width, 'Verdana, "PingFang SC", sans-serif'])
+    for (const item of cases) {
+      const [width, font] = item
+      const result = await group.evaluate((host, [width, font]) => {
         host.style.width = width + 'px'
+        if (font) host.style.setProperty('--ah-font-sans', font)
         const table = host.querySelector('table')
         const region = table.parentElement
         const wrapped = [...table.querySelectorAll('th,td')].filter((cell) => {
@@ -105,9 +111,9 @@ async function verifyChangeValues(browser, url) {
           accessible: region.tabIndex === 0 && region.getAttribute('role') === 'region',
           outside: host.scrollWidth - host.clientWidth,
         }
-      }, width)
+      }, item)
       assert.equal(result.width, width)
-      assert.deepEqual(result.wrapped, [], 'ChangeSummary at ' + width + 'px')
+      assert.deepEqual(result.wrapped, [], 'ChangeSummary at ' + width + 'px ' + font)
       assert.ok(result.outside <= 1)
       if (width < 220) {
         assert.ok(result.accessible && result.overflow > 0)
@@ -124,7 +130,10 @@ async function verifyChangeValues(browser, url) {
         )
       } else assert.ok(result.overflow <= 1)
     }
-    console.log(browser.browserType().name(), 'ChangeSummary 8 content widths, keyboard overflow below 220px')
+    console.log(
+      browser.browserType().name(),
+      'ChangeSummary 8 content widths and a wider font, keyboard overflow below 220px',
+    )
   } finally {
     await page.close()
   }

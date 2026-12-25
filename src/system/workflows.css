@@ -36,6 +36,10 @@
   }
 }
 @container ah-changes (max-width: 248px) {
+  /* Four full-width characters. Wider system fonts need the rest to keep 否（false） on one line. */
+  .ah-change-summary th:first-child {
+    width: calc(4 * var(--ah-type-meta) + 2 * var(--ah-space-4));
+  }
   .ah-change-summary .ah-table table :is(th, td) {
     padding-inline: var(--ah-space-4);
   }
