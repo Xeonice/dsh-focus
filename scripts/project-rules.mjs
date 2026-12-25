@@ -1,17 +1,13 @@
+import { inspectPlacement } from './page-structure.mjs'
+import { contracts } from './browser/contracts.mjs'
 // Consumer-only checks. Use the public manifest at the same version as the installed CLI.
 import { dirname, resolve, sep } from 'node:path'
 import postcss from 'postcss'
 import colors from 'color-name'
-import {
-  firstRowFallback,
-  hasAccessibleNameOverride,
-  inspectUI,
-  literal,
-  properties,
-  staticConfig,
-} from './ui-source.mjs'
-import { shellSelectors } from './browser/config.mjs'
+import { hasAccessibleNameOverride, inspectUI, literal, properties } from './ui-source.mjs'
 import { inspect } from './check-style.mjs'
+import { interaction } from './ui-interaction.mjs'
+import { visualGroup, visualValue } from './ui-visual.mjs'
 
 const kijun = '@douglas-agent/kijun'
 const stylesheet = kijun + '/kijun.css'
@@ -78,78 +74,25 @@ const privateClass = /(?:^|\s)ah-[\w-]+/
 const skipFile = /\.(?:s[ac]ss|styl|less|vue|svelte|mdx)$/i
 const within = (path, root) => path === root || path.startsWith(root + sep)
 const browserTargets = new Map([
-  ['Queue', ['queue-status', 'queue-identity']],
+  ['Queue', ['queue-status', 'queue-keyboard']],
   ['SplitView', ['responsive-layout', 'panel-keyboard']],
-  ['Dialog', ['dialog-focus', 'dialog-target']],
-  ['Drawer', ['drawer-contrast']],
+  ['Dialog', ['dialog-focus', 'dialog-dismiss']],
+  ['Drawer', ['drawer-contrast', 'drawer-focus']],
   ['Menu', ['expanded-navigation-name']],
   ['CodeDiff', ['panel-scroll']],
   ['Dropdown', ['menu-keyboard']],
   ['ResizeHandle', ['resize-keyboard']],
 ])
 
-// Check declarations only. The browser runner still validates the resolved values and observes assertions.
-export function checkApprovalConfig(source, { layout, requiredScenarios, requiredAudits }) {
-  const { config, fields } = staticConfig(source)
-  const issues = []
-  const flag = (path, message, node) => issues.push({ path, line: node?.loc.start.line, message })
-  const required = (obj, keys, prefix = '') => {
-    for (const key of keys) {
-      const node = obj.get(key)
-      if (
-        !node ||
-        (node.type === 'Literal' && (typeof node.value !== 'string' || !node.value.trim())) ||
-        (node.type === 'Identifier' && node.name === 'undefined') ||
-        (node.type === 'ArrayExpression' && !node.elements.length)
-      )
-        flag(prefix + key, '请补齐非空声明', node)
-    }
-  }
-  if (literal(config.get('profile')) !== 'approval')
-    flag('profile', "审批写入需明确声明 profile: 'approval'", config.get('profile'))
-  required(config, ['ready', 'stories', 'play'])
-  if (layout === 'shell' && !config.has('shell')) flag('shell', '完整首页需声明 shell 选择器')
-  if (config.has('shell')) {
-    if (layout !== 'shell') flag('shell', '当前配置包含完整首页，请用 --layout shell')
-    required(fields(config.get('shell'), 'shell'), shellSelectors, 'shell.')
-  }
-  if (config.has('queue')) {
-    if (layout === 'standalone') flag('queue', '当前配置包含队列，请用 --layout queue 或 shell')
-    required(fields(config.get('queue'), 'queue'), ['rows', 'statuses'], 'queue.')
-  }
-  const scenarios = config.has('scenarios') ? fields(config.get('scenarios'), 'scenarios') : new Map()
-  function callback(path, fn, audit = false) {
-    if (!fn) return flag(path, '缺少验收函数')
-    if (!['FunctionExpression', 'ArrowFunctionExpression', 'FunctionDeclaration'].includes(fn.type))
-      return flag(path, '需声明函数，外部引用或动态值无法静态核对', fn)
-    const body = fn.body
-    if (
-      (body.type === 'BlockStatement' &&
-        !body.body.some((s) => s.type !== 'EmptyStatement' && (s.type !== 'ReturnStatement' || s.argument))) ||
-      body.type === 'Literal' ||
-      (body.type === 'Identifier' && body.name === 'undefined')
-    )
-      return flag(path, '不能使用空函数', fn)
-    const input = fn.params[0]
-    // Helpers receiving the entire context, aliases and rest parameters are resolved at runtime.
-    if (
-      input?.type === 'ObjectPattern' &&
-      input.properties.every((p) => !p.computed && p.type !== 'RestElement')
-    ) {
-      const props = new Set(input.properties.map((p) => p.key.name ?? literal(p.key)))
-      for (const key of audit ? ['check', 'audit'] : ['check'])
-        if (!props.has(key)) flag(path, '解构参数缺少 ' + key, fn)
-    }
-  }
-  callback('checkStory', config.get('checkStory'))
-  for (const id of requiredScenarios)
-    callback('scenarios.' + id, scenarios.get(id), requiredAudits.includes(id))
-  return issues
+for (const [id, { component }] of Object.entries(contracts.rules)) {
+  browserTargets.set(component, [...(browserTargets.get(component) ?? []), id])
 }
-
-function cssValue(key, raw, node, flag, tokens) {
+const cssProp = (key) =>
+  key.startsWith('--') ? key : key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase())
+function cssValue(key, raw, node, flag, tokens, complete = true) {
   const value = String(raw) || 'unset'
-  const prop = key.startsWith('--') ? key : key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase())
+  const prop = cssProp(key)
+  if (complete) visualValue(prop, value, node, flag)
   for (const issue of inspect('x{' + prop + ':' + value + '}')) flag(node, issue.rule, issue.reason)
   // Ignore content strings, URLs, identifiers like --app-red and CSS function names.
   const simple = value.replace(
@@ -165,26 +108,37 @@ function cssValue(key, raw, node, flag, tokens) {
     if (named) flag(node, 'color', '使用语义令牌替代颜色 ' + named)
   }
 }
-function attributeStyle(value, node, flag, tokens, bindings) {
-  if (value?.type === 'Identifier') value = bindings.get(value.name)
-  properties(value, (key, v, at) => {
-    if (!key) return
-    const text = literal(v)
-    if (text != null || key.startsWith('--ah-')) cssValue(key, text ?? '', at, flag, tokens)
-    else if (v?.type === 'ConditionalExpression') {
-      for (const part of [v.consequent, v.alternate]) {
-        const str = literal(part)
-        if (str != null) cssValue(key, str, part, flag, tokens)
+function attributeStyle(value, node, flag, tokens, lookup, review, component) {
+  const group = new Map()
+  properties(
+    value,
+    (key, v, at) => {
+      if (!key) return
+      const text = literal(v)
+      if (text != null || key.startsWith('--ah-')) {
+        group.set(cssProp(key), { value: String(text), node: at })
+        cssValue(key, text ?? '', at, flag, tokens)
+      } else if (v?.type === 'ConditionalExpression') {
+        for (const part of [v.consequent, v.alternate]) {
+          const str = literal(lookup(part))
+          if (str != null) cssValue(key, str, part, flag, tokens)
+        }
+      } else if (v?.type === 'TemplateLiteral') {
+        cssValue(key, v.quasis.map((q) => q.value.cooked).join(' '), at, flag, tokens, false)
       }
-    } else if (v?.type === 'TemplateLiteral') {
-      cssValue(key, v.quasis.map((q) => q.value.cooked).join(' '), at, flag, tokens)
-    }
-  })
+    },
+    () => group.clear(),
+    lookup,
+  )
+  visualGroup(group, { flag, review, component })
 }
 
 // Files are collected only from reviewed roots. Do not execute config, imports or user transforms.
 export function auditFile(file, source, policy) {
   const { roots, approvedPackages, library } = policy
+  let placement = {}
+  const locations = new Map(),
+    duplicateGrid = new Set()
   const issues = [],
     tokens = new Set(),
     imports = new Map(),
@@ -193,7 +147,6 @@ export function auditFile(file, source, policy) {
     themes = []
   const browser = [],
     tags = [],
-    bindings = new Map(),
     inline = []
   const flag = (node, rule, message) => {
     const loc = node?.loc?.start
@@ -205,6 +158,13 @@ export function auditFile(file, source, policy) {
       message,
     })
   }
+  const review = (node, target, details) =>
+    browser.push({
+      file,
+      line: node.loc?.start.line ?? node.source?.start.line ?? 1,
+      target,
+      ...details,
+    })
   function external(node, name) {
     if (typeof name !== 'string') return
     if (name === stylesheet) {
@@ -235,6 +195,13 @@ export function auditFile(file, source, policy) {
       return
     }
     if (publicPaths.has(name)) return
+    // The official CSF test API is local to stories. It must be a declared
+    // project dependency and never becomes an approved application import.
+    if (name === 'storybook/test' && /\.stories\.[jt]sx?$/.test(file)) {
+      if (!policy.storybook)
+        flag(node, 'dependency', '请先在项目的 devDependencies 声明 storybook，再在故事中使用 storybook/test')
+      return
+    }
     const path = name.split(/[?]/)[0].replaceAll('\\', '/')
     if (path.startsWith(kijun + '/') || path.includes('/node_modules/@douglas-agent/kijun/'))
       return flag(
@@ -275,7 +242,44 @@ export function auditFile(file, source, policy) {
     if (css) {
       const sheet = postcss.parse(source, { from: file })
       sheet.walkDecls((decl) => cssValue(decl.prop, decl.value, decl, flag, tokens))
+      const indicators = new Map()
       sheet.walkRules((rule) => {
+        if (!rule.selector.includes(':focus-visible')) return
+        if (
+          !rule.nodes.some(
+            (d) =>
+              d.type === 'decl' &&
+              /^(outline|outline-style|outline-color|box-shadow|border|border-color|background|background-color)$/.test(
+                d.prop,
+              ) &&
+              !/^(?:none|hidden|transparent|0(?:px|em|rem)?|inherit|unset)$/i.test(d.value.trim()),
+          )
+        )
+          return
+        if (!indicators.has(rule.parent)) indicators.set(rule.parent, new Set())
+        indicators.get(rule.parent).add(rule.selector)
+      })
+      sheet.walkRules((rule) => {
+        const group = new Map()
+        for (const decl of rule.nodes)
+          if (decl.type === 'decl') group.set(decl.prop, { value: decl.value.trim(), node: decl })
+        visualGroup(group, {
+          flag,
+          review,
+          selector: rule.selector,
+          focusSelectors: indicators.get(rule.parent),
+        })
+        if (group.get('grid-template-columns')?.value.includes('var(--ah-queue-width)')) {
+          const className = rule.selector.trim().match(/^\.([\w-]+)$/)?.[1]
+          if (className && !rule.parent?.name) duplicateGrid.add(className)
+          else review(rule, 'nested-grid', { component: 'SplitView' })
+        }
+        if (/\[data-kijun-(?:region|logo)\b/.test(rule.selector))
+          flag(
+            rule,
+            'region-style',
+            'data-kijun-region 和 data-kijun-logo 只用于验收定位，请在自己的容器上设置布局。',
+          )
         if (/\.ah-[\w-]/.test(rule.selector))
           flag(rule, 'private-class', '请使用业务 className，不能定位组件内部 .ah-* 样式')
       })
@@ -288,25 +292,29 @@ export function auditFile(file, source, policy) {
         if (at.name === 'property' && at.params.startsWith('--ah-'))
           flag(at, 'token', '不能重定义系统令牌 ' + at.params)
       })
+      placement = { duplicateGrid: [...duplicateGrid] }
     } else {
-      inspectUI(file, source, {
+      const program = inspectUI(file, source, {
         flag,
         checkImport: external,
-        onTag(name, node, native, props, values) {
-          if (!native && name) tags.push([name, node, props, values])
+        onTag(name, node, native, props, values, meta) {
+          locations.set(node, { native, name, props, values, meta })
+          if (!native && name && !meta.local) tags.push([name, node, props, values, meta])
           if (
             native &&
-            ['div', 'span'].includes(name) &&
+            ['div', 'span', 'pre'].includes(name) &&
             !props.has('role') &&
             hasAccessibleNameOverride(props)
           )
             browser.push({ file, line: node.loc.start.line, component: name, target: 'accessible-name' })
         },
-        onAttr(key, value, node) {
+        onAttr(key, value, node, native, name, lookup) {
           const text = literal(value)
+          if (key === 'data-kijun-region' || key === 'data-kijun-logo')
+            flag(node, 'region-marker', '验收区域标识由 Kijun 组件生成，不要手写。')
           if (key === 'className' && typeof text === 'string' && privateClass.test(text))
             flag(node, 'private-class', '请使用业务自己的 className')
-          if (key === 'style') inline.push([value, node])
+          if (key === 'style') inline.push([value, node, name, lookup])
           if (
             ['fill', 'stroke', 'color', 'stopColor', 'floodColor'].includes(key) &&
             typeof text === 'string'
@@ -325,8 +333,6 @@ export function auditFile(file, source, policy) {
             cssValue(literal(key), literal(value) ?? '', node, flag, tokens)
         },
         onNode(node) {
-          if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier')
-            bindings.set(node.id.name, node.init)
           if (
             node.type === 'AssignmentExpression' &&
             node.left?.object?.property?.name === 'dataset' &&
@@ -335,37 +341,46 @@ export function auditFile(file, source, policy) {
             themes.push(file)
         },
       })
-      for (const [value, node] of inline) attributeStyle(value, node, flag, tokens, bindings)
-      for (const [name, node, props, values] of tags) {
+      for (const item of locations.values())
+        if (!item.native && !item.meta.local) item.key = imports.get(item.name)
+      placement = inspectPlacement(program, locations, flag, review)
+      for (const [value, node, name, lookup] of inline)
+        attributeStyle(value, node, flag, tokens, lookup, review, imports.get(name))
+      for (const [name, node, props, values, meta] of tags) {
         const key = imports.get(name)
-        if (key === 'Dialog' || /(?:Dialog|Modal)$/.test(name)) {
-          for (const [prop, value] of values) {
-            const originLine = firstRowFallback(value, bindings)
-            if (originLine)
-              browser.push({
-                file,
-                line: node.loc.start.line,
-                component: name,
-                target: 'dialog-selection-fallback',
-                prop,
-                originLine,
-              })
-          }
-        }
         if (!key) continue
         used.add(key)
         const button = key === 'Button' || key === 'IconButton'
         const targets = [...(browserTargets.get(key) ?? [])]
+        const api = policy.apis?.get(key) ?? []
+        if (meta.definite.has('gap')) {
+          // Read the installed numeric union so new spacing steps work without a parallel allowlist.
+          const type = api.find((prop) => prop.name === 'gap')?.type
+          const gap = values.get('gap')
+          const value = gap === null ? true : literal(gap)
+          if (value !== undefined && type && /^\d+(?:\s*\|\s*\d+)+$/.test(type)) {
+            const steps = type.split('|').map(Number)
+            if (!steps.includes(value))
+              flag(gap ?? node, 'spacing', key + ' 的 gap 应为数字 ' + steps.join('、') + ' 之一')
+          }
+        }
+        interaction({
+          key,
+          node,
+          props,
+          values,
+          meta,
+          imports,
+          api,
+          flag,
+          targets,
+        })
         if (button && props.has('aria-pressed')) targets.push('selected-contrast')
         if ((key === 'Button' || key === 'Link') && hasAccessibleNameOverride(props))
           targets.push('accessible-name')
-        for (const target of targets)
+        for (const target of new Set(targets))
           browser.push({ file, line: node.loc.start.line, component: key, target })
-        if (
-          key === 'Theme' ||
-          (key === 'ConfigProvider' && node.attributes?.some((a) => a.name?.name === 'mode'))
-        )
-          themes.push(file)
+        if (key === 'Theme' || (key === 'ConfigProvider' && props.has('mode'))) themes.push(file)
       }
     }
   } catch (error) {
@@ -381,6 +396,7 @@ export function auditFile(file, source, policy) {
   return {
     file,
     kind: css ? 'css' : 'source',
+    placement,
     browser: browser.sort((a, b) => a.line - b.line),
     issues,
     components: [...used].sort(),

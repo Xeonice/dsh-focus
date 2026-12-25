@@ -91,6 +91,60 @@ export async function verifyPages(browser, origin, output = '') {
     }
   }
 
+  for (const width of [951, 1024]) {
+    await scenario(
+      'panel-scroll-' + width,
+      async ({ page, app, story }) => {
+        for (const open of [() => app('admin'), () => story('admin--admin')]) {
+          await open()
+          const panel = page.locator('#inspector')
+          await panel.waitFor()
+          await page.evaluate(() => document.fonts.ready)
+          const geometry = () =>
+            page.evaluate(() => [
+              document.scrollingElement.scrollTop,
+              document.querySelector('.top').getBoundingClientRect().top,
+              document.querySelector('.queue-search input').getBoundingClientRect().top,
+            ])
+          const project = page.locator('.top .ah-project-name')
+          assert.ok(
+            await project.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+            '默认项目名不应被截断',
+          )
+          const start = await geometry()
+          assert.ok(await panel.evaluate((el) => el.scrollHeight > el.clientHeight + 1))
+          // Smooth keyboard scrolling can still consume the next key at the
+          // first near-end reading. Confirm a stable edge on successive paints.
+          const atEdge = (bottom) =>
+            page.waitForFunction(async (end) => {
+              const el = document.querySelector('#inspector')
+              const edge = () => end ? el.scrollHeight - el.clientHeight - el.scrollTop : el.scrollTop
+              const initial = el.scrollTop
+              if (edge() > 1 || (end && initial <= 0)) return false
+              for (let i = 0; i < 3; i++) {
+                await new Promise((resolve) => requestAnimationFrame(resolve))
+                if (el.scrollTop !== initial || edge() > 1) return false
+              }
+              return true
+            }, bottom)
+          await panel.focus()
+          await focused(panel)
+          await page.keyboard.press('End')
+          await atEdge(true)
+          assert.deepEqual(await geometry(), start, '滚动面板时顶栏和搜索应留在原位')
+          await page.keyboard.press('Home')
+          await atEdge(false)
+          await panel.hover({ position: { x: 44, y: 153 } })
+          await page.mouse.wheel(0, 540)
+          await atEdge(true)
+          assert.deepEqual(await geometry(), start, '滚轮应由面板承接')
+        }
+      },
+      width,
+      720,
+    )
+  }
+
   await scenario('directory-history', async ({ page, main, app, observe }) => {
     for (const [path, query, label, detail] of [
       ['tasks', 'payments', '同步账单对账结果', '查看执行详情'],
@@ -191,6 +245,9 @@ export async function verifyPages(browser, origin, output = '') {
 
   await scenario('publish-and-audit', async ({ page, main, story, dialog, observe }) => {
     await story('admin--edit', 'dark')
+    const environment = main.getByText('PROD', {exact:true}).first()
+    await environment.waitFor()
+    assert.ok(await environment.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), '表单中的环境标记必须完整可见')
     const weight = role(main, 'spinbutton', '主集群权重')
     const submit = button(main, '提交审核')
     await weight.fill('75')
@@ -456,6 +513,19 @@ export async function verifyPages(browser, origin, output = '') {
     await button(main, '提交审核').click()
     await button(dialog, '提交申请').click()
     await button(main, '撤回申请').waitFor()
+    const settings = button(main, '查看设置')
+    const message = main.getByText('你是申请人。', { exact: false })
+    const text = await message.boundingBox()
+    const action = await settings.boundingBox()
+    assert.ok(text && action)
+    assert.ok(
+      Math.max(action.x - text.x - text.width, action.y - text.y - text.height) >= 8,
+      'The notice must separate its settings action from the explanation',
+    )
+    await settings.press('Enter')
+    await role(dialog, 'heading', '工作区设置').waitFor()
+    await page.keyboard.press('Escape')
+    await focused(settings)
     const first = page.url()
     await actor(page, 'Min')
     await button(main, '拒绝').click()

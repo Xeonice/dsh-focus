@@ -61,12 +61,12 @@ npm run storybook
 3. 初始化只创建 `kijun.json` 并向 `AGENTS.md` 追加独立的 Kijun 规则段。不会更改业务入口、现有脚本、MCP 或远端仓库。重复运行不会追加第二份。已有不同的规则段时会停止写入，先由维护者比较内容。
 
 ```sh
-npm install --save-exact @douglas-agent/kijun@3.2.0
+npm install --save-exact @douglas-agent/kijun@3.4.0
 npx --no-install kijun init src --dry-run
 npx --no-install kijun init src
 ```
 
-提交依赖声明、锁文件、`AGENTS.md` 和 `kijun.json`。如需离线安装，可从静态 Storybook「快速开始」下载组件包，将第一条命令替换为 `npm install ./vendor/kijun-3.2.0.tgz`。这种方式下，CI 在执行 `npm ci` 前须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
+提交依赖声明、锁文件、`AGENTS.md` 和 `kijun.json`。如需离线安装，可从静态 Storybook「快速开始」下载组件包，将第一条命令替换为 `npm install ./vendor/kijun-3.4.0.tgz`。这种方式下，CI 在执行 `npm ci` 前须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
 
 入口一次性导入样式。下面的代码会将当前选择传给检查流程。会修改环境的动作须在核实权限和目标之后单独提交。
 
@@ -92,7 +92,7 @@ export function ReviewAction({ mode, onInspect }: {
 
 | 导入路径 | 内容 | 使用条件 |
 | --- | --- | --- |
-| `@douglas-agent/kijun` | 84 个组件、`statusText` 和类型声明 | 使用命名导入，Props 以类型和 Storybook 实例为准 |
+| `@douglas-agent/kijun` | 95 个组件、`statusText` 和类型声明 | 使用命名导入，Props 以类型和 Storybook 实例为准 |
 | `@douglas-agent/kijun/kijun.css` | 公共样式、主题和等宽字体 | React 项目只需引入一次 |
 | `@douglas-agent/kijun/tokens.css` | 主题变量 | 仅使用变量的适配项目。不要与完整样式重复引入 |
 | `@douglas-agent/kijun/tokens/light`、`@douglas-agent/kijun/tokens/dark` | 两套已合并的 DTCG 格式 JSON | 工具链读入，保留层名与别名 |
@@ -101,13 +101,13 @@ export function ReviewAction({ mode, onInspect }: {
 
 ### 检查与合并
 
-有审批写入时，将 `kijun preflight approval --layout shell --config kijun.browser.mjs --json` 放在消费项目的构建前，布局按实选择。新功能在写代码前先去掉 `--config kijun.browser.mjs` 获取计划。预检无法证明实际权限、写入次数或焦点行为。不能用计划代替静态配置检查，也不能用预检替代浏览器验收。
+界面开发前按布局使用 `kijun preflight ui --layout shell --json` 查计划。单页或嵌入队列选 `standalone` 或 `queue`。把 `kijun preflight ui --layout shell --project --config kijun.browser.mjs --json` 放在构建前。只需静态源码检查时用 `kijun check`。预检不执行配置，不能据此判定浏览器验收通过。
 
-从 3.1 起，消费项目应在源码检查之后构建应用与 Storybook，并按[浏览器验收手册](10-agent-implementation.md)运行 `npx --no-install kijun browser`。有决策写入的页面使用 `approval`，合并前用 `--engine all --record`。将场景、断言、入口选择器和必要的 play 清单一并评审。对照同一配置的失败证据和修复记录。
+构建应用与 Storybook，再按[浏览器验收手册](10-agent-implementation.md)运行 `npx --no-install kijun browser`。焦点、跨断点和弹层改动可用 `--engine all --record`。设计团队审查视觉与基本操作。领域状态、授权、数据和服务端行为由项目单独验收。
 
 升级时核对 `kijun.json` 的版本、锁文件和本地规则。用 `kijun init src --dry-run`、`kijun skill --dry-run` 预检。遇到已有修改，手动对照同版包内的 `examples/AGENTS.md` 和 `skills/kijun-design/`，保留项目规则并同步两份参考手册。旧版不支持 browser 时明确记录缺项，不能将静态结果标为浏览器通过。模板的 `npm run verify` 已包含浏览器验收。报告保留在本地的 `test-results/`，不进入交付包。
 
-3.2 收紧审批验收。原有 11 个场景继续运行，另需 `checkStory`、回执重开、同一弹窗核实后重新确认和成功驳回。待审队列增加两种筛选中到期，完整首页再测深色窄屏导航。用 `kijun browser --help --json` 核对当前清单。缺项会返回配置错误，不能改成只读档或移除队列和壳层绕过检查。普通页面保持原配置。
+从 3.2 升级到 3.3 时，把原 `approval` 参数改成 `preflight ui` 和 `profile: 'page'`。旧写法会显示迁移提示。原场景名、`checkStory` 和测试时钟可保留。若项目曾依赖领域清单、弹窗编号跟踪或 `queue.count`，把这些断言迁到项目测试。合并 Skill 时用 `references/preflight.md` 替代旧审批手册，先保留本地业务约定。仅检查源码的项目也应处理新增的视觉与交互错误。
 
 入口和首个组件到位后，在项目根目录执行。下面最后一条命令供 CI 保存报告。如果使用重定向，应保留检查本身的退出码。
 
@@ -143,6 +143,16 @@ npx --no-install kijun check src --json
 | 页面 | 交付桌面、窄屏和无法执行时的示例，标注筛选、返回及数据范围 | 项目、环境、对象、权限和状态前后一致。高风险动作单独走查 |
 
 以上为 Figma 等设计工具的映射方法。当前交付包含可复用的源文件和 Storybook，未创建远端设计库。存在不一致时先核对当前版本的规范、令牌、类型与故事，修正共同来源后再发布。
+
+## 公共组件准入与迁移
+
+先查同版组件和现有变体。多页复用同一结构，或账户入口等基础交互需要严格一致时，先用真实产品和独立消费工程验证，再决定提取。只在一个项目成立的流程保留组合故事。能力尚未实现时登记为 contract。
+
+1. 在 `src/system` 实现有类型的输入、事件与命名区域。只开放必要内容，固定导航、账户与网格的内部位置。沿用双主题令牌与现有控件。
+2. 为公开导出登记组件清单、API、状态、用法与错误示例。将稳定规则关联到 `pageContracts.rules`，包含期望、修复、适用 Story。静态检查只拦截可证的错误。动态布局、滚动和焦点由浏览器确认。
+3. 让正式页面复用该组件，移除平行的私有实现。保留原场景、深链和业务回归。Storybook 编写可交互的 CSF 与 play，核对阅读站、复制代码、CLI、Skill 和 Context7。
+4. 在干净工程安装候选包，编译示例并重放两种主题、窄屏和键盘路径。新规则先跑已知反例与合法路径，确认三引擎稳定后纳入合入检查。运行 `npm run test:contracts -- --all`，结果保留在本地。
+5. 项目维护者登记页面。分路由升级，已有选择器不能用来屏蔽公共检查。例外在项目评审记录中列出页面、原因、负责人、替代验收和复查日期。已知问题先补反例，再决定加强默认实现、类型、检查或指引。
 
 ## 变更进入系统的条件
 

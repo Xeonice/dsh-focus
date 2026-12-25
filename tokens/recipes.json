@@ -76,8 +76,8 @@
   },
   "detail-p": {
     "description": "详情面板内边距",
-    "light": "clamp(18px, 1.8vw, 29px)",
-    "dark": "clamp(18px, 1.8vw, 29px)"
+    "light": "clamp(18px, 1.8cqi, 29px)",
+    "dark": "clamp(18px, 1.8cqi, 29px)"
   },
   "queue-selected-shadow": {
     "description": "当前队列项轮廓",

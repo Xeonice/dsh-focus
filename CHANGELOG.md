@@ -1,5 +1,30 @@
 # Kijun 版本记录
 
+## 3.4.0 · 2026-12-25
+
+- 本版同时包含下方 3.3.0 的全部改动。3.3.0 未单独发布到 npm。
+- 工作台和管理后台从同一个 `AppShell` 装配导航与 `AccountMenu`，首页改用 `QueuePage`。收起时项目显示自定义标志或名称首字。旧的 `flow--app-shell` 继续展示工作台场景。`AppShell` 查公开组件，原模式改名为 `AppShellExample`。
+- 修复 951px 及以上长详情撑高整页、返回队列时搜索滚出视口、纵向 Radio 的说明项目高度沿用横向宽度的问题。修复同一详情容器从短记录切到长记录后立即按 Tab 跳过面板的问题。桌面队列的长日志跟随详情纵向滚动，避免按 PageDown 到底后末行仍在内层。
+- 新增 `PageHeader`、`RecordBrowser`、`QueryTable`、`EvidenceBlock`、`ChangeSummary`、`DetailLayout`、`FormPreviewLayout` 与 `ReviewLayout`。合计 95 个 React 组件。`ProTable` 和 `compose--query-table` 继续指向 `QueryTableExample`，`QueryTable` 直接查 API。
+- 增加按 `frame` 和 `content` 独立选型、`kijun.json.pages` 登记及 `--page` 路由检查。沿用旧的三种布局。预检核对入口、组件、事件和可达性，浏览器按场景测量实际位置、键盘选择、滚动和焦点。
+- 更新外部接入示例、Skill、图文规范与 Context7 源。修正固定定位菜单在独立应用中误占整屏、长菜单抢走外层滚动和布局示例在独立画布中宽度不足的问题。下拉菜单使用默认内容时会把可见选项加入可访问名称。
+- 队列首页与记录列表在键盘返回时完整显示原先只露出一部分的行。首页两行标题优先均衡换行。修复 WebKit 用地址跳转离开队列时内容区偶尔收窄的问题。补充 Flex 的可选间距和纵向对齐示例。静态检查按同版属性类型校验 Flex、Grid、Masonry 和 Space 的 gap，输出行号和可选值。
+- 查询表格为自动列保留最低阅读宽度，显式列宽沿用项目配置。数据表与查询表在窄屏横向滚动时保留表名。用 Tab 移到最后一个排序列时，表名与按钮焦点框都保持可见。
+- 查询表格在异步请求替换控件时保留键盘位置。排序后回到列头、翻页后回到当前页、重试成功后回到表格。等待中移走焦点后不抢回。
+- 变更摘要按容器宽度分配字段和前后值的空间。320px 视口内嵌套审阅卡片时，布尔值的括号跟随原文。小于 220px 的容器保留表格内键盘横滚。补充跨页焦点与同页刷新、故事和浏览器查询差异的接入说明。
+- 审阅布局统一正文和决定区间距。选中项失效时隐藏旧证据和操作，保留其余待办。弹窗入口使用 `aria-haspopup="dialog"`，表单确认步骤可传 `submitOpensDialog`。
+- 修正窄屏顶栏中「生产环境」和 `STAGING` 尾部裁字。新增环境标记的字形边界回归，补充手动主题优先级与系统切换的验收步骤。
+- 查询失败的重试和审核页申请人提示的设置入口使用 `Notice.action`，保留与说明文字的间距。补测窄屏换行、重试还焦与设置弹层返回。
+- `Flex` 与 `Space` 竖排默认保持单列，修正等宽卡片底部多出空白的问题。横排仍默认换行。竖排需要换列时，给容器限定高度并在 `Flex` 上传 `wrap`。见 `kijun-flex--cards`。
+
+## 3.3.0 · 2026-12-24
+
+- 新增 `kijun preflight ui`。在单页、队列或完整首页动工前查看视觉与交互清单。构建前可用 `--project` 和 `--config` 分别或一起静态检查源码与验收声明。React 起步模板已将这一步放在构建前。
+- `kijun check` 同步核对令牌用途、排版、间距、圆角、阴影、时长、浅深色直接配色、控件名称、焦点与受控交互。浏览器增加隐藏焦点、弹层焦点和正数 Tab 顺序检查。
+- 修复 `Dialog` 与 `Drawer` 在聚焦控件被禁用、隐藏或移除时丢失焦点的问题。有效焦点保留，丢失时回到弹层标题。见 `kijun-dialog--busy`。
+- 移出审批场景清单、弹窗首行回退推测、工单追踪和队列数据条数要求。旧 `approval` 参数按通用页面运行并提示迁移。`queue.count` 不再判定，原有项目场景和 `checkStory` 仍会执行。业务验收由项目独立维护。
+- 升级时合并包内 `examples/AGENTS.md` 和 `skills/kijun-design` 的差异。`references/preflight.md` 替代旧审批清单，保留项目自定义的业务测试。详见[实现手册](docs/10-agent-implementation.md)。
+
 ## 3.2.0 · 2026-12-24
 
 - 审批规范和项目 Skill 新增筛选中到期、原申请确认、回执中断重开、驳回历史与生效时限。图文规范、Storybook 和本地检索共用可操作示例。
@@ -152,7 +177,7 @@ Storybook 的入口改为「快速开始」，新增组件索引、项目示例�
 - [页面示例](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/home) 收录工作台与后台各 8 个页面。可切换视口、查看标注、打开可交互原型。
 - [基础规范](docs/02-foundations-and-tokens.md) 收录设计令牌的源文件、浅深映射、尺寸及可读性约束。`dist/tokens.css` 是生成结果。
 - [组件库](https://kijun.douglasdong.com/bundle/preview/spec.html#/components/Button) 提供 19 个 React 导出组件，配套类型、样式和[组件清单](component-manifest.json)。
-- [业务模式](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/AppShell) 区分 11 个产品实例与 4 项扩展约定。业务事件为本地模拟，审批、审核和审计不连接外部系统。
+- [业务模式](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/AppShellExample) 区分 11 个产品实例与 4 项扩展约定。业务事件为本地模拟，审批、审核和审计不连接外部系统。
 - [设计手册](https://kijun.douglasdong.com/bundle/preview/spec.html#/docs/intro) 将人读规范、Agent 快速规则、项目接入和验收清单放入同一入口。
 
 ## 迁移说明

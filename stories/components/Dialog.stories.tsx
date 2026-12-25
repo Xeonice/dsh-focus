@@ -196,7 +196,7 @@ export const Busy: Story = {
               <Button onClick={() => set(false)} disabled={busy}>
                 取消
               </Button>
-              <Button variant="primary" loading={busy} onClick={() => wait(true)}>
+              <Button variant="primary" disabled={busy} loading={busy} onClick={() => wait(true)}>
                 提交申请
               </Button>
             </>
@@ -204,6 +204,21 @@ export const Busy: Story = {
         />
       </div>
     )
+  },
+  play: async ({ canvasElement, userEvent }) => {
+    const canvas = within(canvasElement)
+    const opener = canvas.getByRole('button', { name: '提交审核' })
+    await userEvent.click(opener)
+    const dialog = await canvas.findByRole('dialog')
+    const submit = within(dialog).getByRole('button', { name: '提交申请' })
+    submit.focus()
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(submit).toBeDisabled())
+    await waitFor(() => expect(within(dialog).getByRole('heading')).toHaveFocus())
+    await userEvent.keyboard('{Escape}')
+    await expect(dialog).toHaveAttribute('aria-busy', 'true')
+    await waitFor(() => expect(opener).toHaveFocus(), { timeout: 4000 })
+    await expect(canvas.queryByRole('dialog')).toBeNull()
   },
 }
 

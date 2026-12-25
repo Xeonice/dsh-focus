@@ -125,7 +125,8 @@ for (const item of manifest.components) {
   const route = (kind === 'react' ? 'components/' : 'patterns/') + name
   const reference = routes.get(route)
   assert.ok(reference, route)
-  const data = { ...item, examplePage: page.id, offline: 'preview/spec.html#/' + route }
+  const checks=Object.fromEntries(Object.entries(manifest.pageContracts.rules).filter(([,rule])=>rule.component===name))
+  const data = { ...item, ...(Object.keys(checks).length?{checks}:{}), examplePage: page.id, offline: 'preview/spec.html#/' + route }
   if (kind === 'react') {
     const id = 'kijun-' + name.toLowerCase()
     const nativeComponent = native.components[id]
@@ -234,7 +235,12 @@ const design = topics.map((topic) => {
     destinations: Object.fromEntries(Array.from(links, (target) => [target, destinations[target]])),
   }
 })
+for(const [id,rule] of Object.entries(manifest.pageContracts.rules)){
+ assert.ok(library.includes(rule.component),id)
+ for(const story of rule.stories)assert.ok(snippets[story]&&story.startsWith('kijun-'+rule.component.toLowerCase()+'--'),id+' '+story)
+}
 const result = {
+  pageContracts:manifest.pageContracts,
   coverage: manifest.coverage,
   schema: 1,
   name: pkg.name,

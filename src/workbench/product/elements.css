@@ -31,24 +31,12 @@ main:focus {
   color: var(--muted);
   font-weight: 400;
 }
-.app-shell .app-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 26px;
-  margin: -6px 0 13px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.app-shell .app-back:hover,
 .app-text:hover,
 .app-review-top p a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
   color: var(--fg);
 }
-.app-title,
-.app-desc,
 .app-pair,
 .app-inline,
 .app-project,
@@ -56,15 +44,12 @@ main:focus {
 .app-bottom,
 .app-note-block,
 :is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head),
-.app-code > div,
 .app-text {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
-.app-title,
-.app-desc,
 .app-tools,
 .app-bottom {
   flex-wrap: wrap;
@@ -75,34 +60,9 @@ main:focus {
   display: inline-flex;
   gap: 8px;
 }
-.app-heading {
-  min-width: 0;
-}
-.app-title {
-  gap: 15px;
-}
-.app-head {
-  gap: 15px;
-}
-.app-head h1 {
-  overflow-wrap: anywhere;
-}
-.app-described {
-  align-items: flex-start;
-}
-.app-head .page-actions {
-  flex-shrink: 0;
-}
 .app-title .status,
 .app-title .app-dot {
   font-size: 14px;
-}
-.app-desc {
-  font-size: 13.5px;
-  gap: 9px 18px;
-  color: var(--muted);
-  margin-top: 8px;
-  overflow-wrap: anywhere;
 }
 .app-desc .app-project {
   color: var(--fg2);
@@ -119,8 +79,7 @@ main:focus {
 .app-pair,
 .app-bottom.app-between,
 .app-tools,
-:is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head),
-.app-code > div {
+:is(.app-section .ah-card-top, .app-artifacts .ah-tabs-head) {
   justify-content: space-between;
 }
 .app-flow,
@@ -150,8 +109,7 @@ main:focus {
   grid-template-columns: minmax(286px, 31%) minmax(0, 1fr);
   gap: 24px;
 }
-.app-section,
-.app-review-body {
+.app-section {
   min-width: 0;
 }
 .app-section.ah-card {
@@ -276,10 +234,6 @@ main:focus {
   min-height: 26px;
   padding-inline: 10px;
 }
-.ah-form.app-feature-form {
-  gap: 0;
-}
-.app-feature-form > .ah-actions,
 .app-bottom {
   display: flex;
   gap: 10px;
@@ -307,33 +261,6 @@ main:focus {
 .app-validation {
   color: var(--red);
   font-size: 13px;
-}
-.app-code {
-  border: 1px solid var(--edge);
-  border-radius: 8px;
-  overflow: hidden;
-  font-size: 13px;
-  min-width: 0;
-  background: var(--paper);
-}
-.app-code > div {
-  padding: 5px 8px 5px 15px;
-  background: var(--canvas);
-  border-bottom: 1px solid var(--line);
-  font: 12px/1.5 var(--mono);
-  color: var(--fg2);
-  overflow-wrap: anywhere;
-}
-.app-code .icon-btn {
-  width: 27px;
-  height: 27px;
-}
-.app-code pre {
-  font-size: 12.5px;
-  line-height: 1.76;
-  white-space: pre-wrap;
-  padding: 13px 15px;
-  overflow-wrap: anywhere;
 }
 .app-confirm {
   line-height: 1.7;

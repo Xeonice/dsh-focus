@@ -603,6 +603,7 @@
 .g-do.no > div {
   color: var(--ah-error);
 }
+.g-do[data-rule] > div,
 .g-do.keyboard > div {
   color: var(--ah-accent-fg);
 }

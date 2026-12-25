@@ -77,11 +77,13 @@ export const ReadOnly: Story = {
           queue={<Queue controls={panel} label="访问记录" items={items} value={id} onChange={select} />}
         >
           <h3>{id} · 只读审计记录</h3>
-          {Array.from({ length: id === 'A-32' ? 12 : 1 }, (_, i) => (
-            <span key={i}>
-              09:{String(10 + i).padStart(2, '0')} · 已查阅第 {i + 1} 页
-            </span>
-          ))}
+          <div>
+            {Array.from({ length: id === 'A-32' ? 12 : 1 }, (_, i) => (
+              <div key={i}>
+                09:{String(10 + i).padStart(2, '0')} · 已查阅第 {i + 1} 页
+              </div>
+            ))}
+          </div>
         </SplitView>
       </div>
     )
@@ -104,6 +106,12 @@ export const ReadOnly: Story = {
     await userEvent.keyboard('{ArrowDown}')
     await expect(panel).toHaveTextContent('已查阅第 12 页')
     await expect(last).toHaveFocus()
+    if (panel.scrollHeight > panel.clientHeight + 1) {
+      await userEvent.tab()
+      await expect(panel).toHaveFocus()
+      await userEvent.tab({ shift: true })
+      await expect(last).toHaveFocus()
+    }
   },
 }
 
@@ -180,7 +188,7 @@ export const FilteredApproval: Story = {
         label={args.label}
         panelId={panel}
         queue={
-          <Flex vertical gap={12} align="stretch" wrap={false}>
+          <Flex vertical gap={12} align="stretch">
             <Flex align="center" justify="space-between" wrap>
               <strong>待审批 · {pending.length}</strong>
               <Button

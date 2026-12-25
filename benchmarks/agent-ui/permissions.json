@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "command(node_modules/.bin/kijun *)",
+      "command(./node_modules/.bin/kijun *)",
+      "command(npm run preflight)",
+      "command(npm run check:focus)",
+      "command(npm run typecheck)",
+      "command(npm run build)",
+      "command(npm run build:storybook)",
+      "command(npm run test:browser)",
+      "command(npm ls @douglas-agent/kijun --depth=0)",
+      "command(npx --no-install kijun *)",
+      "command(ls *)",
+      "command(cat *)",
+      "command(head *)",
+      "command(tail *)",
+      "command(rg *)",
+      "command(grep *)",
+      "command(wc *)",
+      "command(sed -n *)",
+      "command(pwd)"
+    ]
+  }
+}

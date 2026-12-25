@@ -1,5 +1,14 @@
-import { Icon, Tag, Button, Link, DataTable } from '@douglas-agent/kijun'
-import { ProjectMark, Status, Picker } from '../ui'
+import {
+  PageHeader,
+  Icon,
+  Tag,
+  Button,
+  Link,
+  ChangeSummary,
+  ReviewLayout,
+  type ReviewLayoutProps,
+} from '@douglas-agent/kijun'
+import { ProjectMark, Status } from '../ui'
 import { agents, taskLabel, taskTone } from '../data'
 import {
   authTarget,
@@ -23,10 +32,8 @@ import {
   Jump,
   Missing,
   Notice,
-  PageHead,
   ProjectName,
   Properties,
-  Section,
   FilterGroup,
   ago,
   stamp,
@@ -40,7 +47,7 @@ function Result({ item }: { item: Ticket | Change }) {
   const followup = outcome ? db.events.find((e) => e.ref === item.id && e.time === outcome) : undefined
   const applied = 'after' in item && item.version
   return (
-    <div className="app-verdict" tabIndex={-1} role="region" aria-label="处理结果">
+    <div className="app-verdict">
       <div className="app-pair">
         <Dot tone={item.state === 'approved' ? 'success' : item.state === 'rejected' ? 'error' : 'quiet'}>
           {applied ? '已批准 · v' + applied + ' 已生效' : verdicts[item.state]}
@@ -71,7 +78,8 @@ function Result({ item }: { item: Ticket | Change }) {
     </div>
   )
 }
-function ToolReview({ item: t }: { item: Ticket }) {
+type Desk = Pick<ReviewLayoutProps, 'items' | 'label' | 'value' | 'description' | 'onChange'>
+function ToolReview({ item: t, desk }: { item: Ticket; desk: Desk }) {
   const { db, link, write, commit, confirm, go } = useWorkspace()
   const r = db.runs.find((r) => r.id === t.run)!
   const op = t.operation,
@@ -110,7 +118,43 @@ function ToolReview({ item: t }: { item: Ticket }) {
     })
   }
   return (
-    <section className="surface app-review-body">
+    <ReviewLayout
+      {...desk}
+      result={t.state !== 'pending' ? <Result item={t} /> : undefined}
+      actions={
+        t.state === 'pending' ? (
+          <div className="app-review-actions">
+            <span>授权仅对本次请求有效</span>
+            <div className="app-inline">
+              <Button className="btn" disabled={!write} aria-haspopup="dialog" onClick={() => decide(false)}>
+                <Icon name="X" size={15} />
+                拒绝
+              </Button>
+              <Button
+                variant="primary"
+                className="btn"
+                disabled={!write}
+                aria-haspopup="dialog"
+                onClick={() => decide(true)}
+              >
+                <Icon name="ShieldCheck" size={16} />
+                批准一次
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="app-review-actions">
+              <Status status={taskTone(r)} label={taskLabel(r)} />
+              <ButtonLink to={link('run', r.id)} primary small>
+                打开任务
+                <Icon name="ArrowRight" size={14} />
+              </ButtonLink>
+            </div>
+          </>
+        )
+      }
+    >
       <div className="app-review-top">
         <div className="app-pair">
           <span className="app-inline">
@@ -168,33 +212,7 @@ function ToolReview({ item: t }: { item: Ticket }) {
           )}
         </div>
       </div>
-      {t.state === 'pending' ? (
-        <div className="app-bottom app-between">
-          <span>授权仅对本次请求有效</span>
-          <div className="app-inline">
-            <Button className="btn" disabled={!write} onClick={() => decide(false)}>
-              <Icon name="X" size={15} />
-              拒绝
-            </Button>
-            <Button variant="primary" className="btn" disabled={!write} onClick={() => decide(true)}>
-              <Icon name="ShieldCheck" size={16} />
-              批准一次
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <>
-          <Result item={t} />
-          <div className="app-bottom app-between">
-            <Status status={taskTone(r)} label={taskLabel(r)} />
-            <ButtonLink to={link('run', r.id)} primary small>
-              打开任务
-              <Icon name="ArrowRight" size={14} />
-            </ButtonLink>
-          </div>
-        </>
-      )}
-    </section>
+    </ReviewLayout>
   )
 }
 export function ChangesTable({
@@ -207,23 +225,9 @@ export function ChangesTable({
   caption?: string
 }) {
   const rows = diffFor(before, after)
-  return (
-    <DataTable
-      caption={caption}
-      hideCaption
-      className="app-change-table"
-      rows={rows}
-      rowKey={(r) => r.label}
-      empty="配置未改变"
-      columns={[
-        { key: 'field', label: '配置项', rowHeader: true, cell: (row) => row.label },
-        { key: 'from', label: '变更前', cell: (row) => row.from },
-        { key: 'to', label: '变更后', cell: (row) => row.to },
-      ]}
-    />
-  )
+  return <ChangeSummary caption={caption} hideCaption fieldLabel="配置项" rows={rows} empty="配置未改变" />
 }
-function ChangeReview({ item: c }: { item: Change }) {
+function ChangeReview({ item: c, desk }: { item: Change; desk: Desk }) {
   const { db, link, write, commit, confirm, go, settings } = useWorkspace()
   const { before, after } = c
   const owner = c.author === db.actor
@@ -278,7 +282,61 @@ function ChangeReview({ item: c }: { item: Change }) {
     })
   }
   return (
-    <section className="surface app-review-body">
+    <ReviewLayout
+      {...desk}
+      result={c.state !== 'pending' ? <Result item={c} /> : undefined}
+      actions={
+        c.state !== 'pending' ? (
+          <>
+            {c.state !== 'approved' && !current && !before && owner && write && (
+              <ButtonLink to={link('add', undefined, { retry: c.id }, c.project)}>
+                重新申请新增路由
+              </ButtonLink>
+            )}
+            {c.state !== 'approved' && current && write && (
+              <ButtonLink to={link('edit', current.id, undefined, current.project)}>
+                基于 v{current.version} 重新编辑
+              </ButtonLink>
+            )}
+          </>
+        ) : (
+          <div className="app-review-actions">
+            <span>申请人与审核人须为不同成员</span>
+            {owner ? (
+              <Button
+                className="btn"
+                disabled={!write}
+                aria-haspopup="dialog"
+                onClick={() => decide('revoked')}
+              >
+                撤回申请
+              </Button>
+            ) : (
+              <div className="app-inline">
+                <Button
+                  className="btn"
+                  disabled={!write}
+                  aria-haspopup="dialog"
+                  onClick={() => decide('rejected')}
+                >
+                  拒绝
+                </Button>
+                <Button
+                  variant="primary"
+                  className="btn"
+                  disabled={!write || stale}
+                  aria-haspopup="dialog"
+                  onClick={() => decide('approved')}
+                >
+                  <Icon name="Check" size={16} />
+                  批准并发布
+                </Button>
+              </div>
+            )}
+          </div>
+        )
+      }
+    >
       <div className="app-review-top">
         <div className="app-pair">
           <div className="app-inline">
@@ -335,14 +393,18 @@ function ChangeReview({ item: c }: { item: Change }) {
             </Notice>
           )}
           {c.state === 'pending' && !stale && (
-            <Notice tone={owner ? 'warning' : 'quiet'}>
-              {owner ? (
-                <>
-                  你是申请人。请由另一位管理员审核，可通过账户菜单切换演示身份。
-                  <Button size="sm" variant="quiet" className="app-text" onClick={settings}>
+            <Notice
+              tone={owner ? 'warning' : 'quiet'}
+              action={
+                owner && (
+                  <Button size="sm" variant="quiet" aria-haspopup="dialog" onClick={settings}>
                     查看设置
                   </Button>
-                </>
+                )
+              }
+            >
+              {owner ? (
+                '你是申请人。请由另一位管理员审核，可通过账户菜单切换演示身份。'
               ) : current ? (
                 '当前仍使用 v' +
                 current.version +
@@ -358,50 +420,7 @@ function ChangeReview({ item: c }: { item: Change }) {
           )}
         </div>
       </div>
-      {c.state !== 'pending' ? (
-        <>
-          <Result item={c} />
-          {c.state !== 'approved' && !current && !before && owner && write && (
-            <div className="app-bottom">
-              <ButtonLink to={link('add', undefined, { retry: c.id }, c.project)}>
-                重新申请新增路由
-              </ButtonLink>
-            </div>
-          )}
-          {c.state !== 'approved' && current && write && (
-            <div className="app-bottom">
-              <ButtonLink to={link('edit', current.id, undefined, current.project)}>
-                基于 v{current.version} 重新编辑
-              </ButtonLink>
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="app-bottom app-between">
-          <span>申请人与审核人须为不同成员</span>
-          {owner ? (
-            <Button className="btn" disabled={!write} onClick={() => decide('revoked')}>
-              撤回申请
-            </Button>
-          ) : (
-            <div className="app-inline">
-              <Button className="btn" disabled={!write} onClick={() => decide('rejected')}>
-                拒绝
-              </Button>
-              <Button
-                variant="primary"
-                className="btn"
-                disabled={!write || stale}
-                onClick={() => decide('approved')}
-              >
-                <Icon name="Check" size={16} />
-                批准并发布
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
-    </section>
+    </ReviewLayout>
   )
 }
 export function ReviewDesk() {
@@ -418,9 +437,41 @@ export function ReviewDesk() {
     .filter((x) => (x.state === 'pending') === open)
     .sort((a, b) => (b.decided || b.at) - (a.decided || a.at))
   const selected = focused || choices[0]
+  const desk: Desk = {
+    label: admin ? '路由申请' : '生产操作',
+    value: selected?.id,
+    onChange: (v) => go(page, v),
+    items: choices.map((item) => ({
+      id: item.id,
+      title: 'after' in item ? item.after.id : item.operation.title,
+      href: link(page, item.id),
+      icon: <ProjectMark project={item.project} size={18} />,
+      summary:
+        'after' in item
+          ? item.before
+            ? diffFor(item.before, item.after)
+                .slice(0, 1)
+                .map((row) => row.label + ' ' + row.from + ' → ' + row.to)
+                .join('')
+            : '新增模型路由'
+          : db.runs.find((r) => r.id === item.run)?.title,
+      meta: open ? item.project : verdicts[item.state],
+      stamp: ago(item.decided || item.at, db),
+    })),
+    description: (
+      <div className="app-inset">
+        <h3>{admin ? '生产变更' : '审批范围'}</h3>
+        <p>
+          {admin
+            ? '审核完成前，生产环境继续使用原配置。已发布的版本可通过新的变更申请回退。'
+            : '每次审批只针对一个任务和一份完整请求。目标或参数改变时，需要重新授权。'}
+        </p>
+      </div>
+    ),
+  }
   return (
     <>
-      <PageHead
+      <PageHeader
         title={admin ? '变更审核' : '审批中心'}
         tools={
           <FilterGroup
@@ -435,85 +486,31 @@ export function ReviewDesk() {
         }
       />
       {!selected ? (
-        <section className="surface">
-          <EmptyState
-            title={open ? '当前范围内没有待处理的请求' : '暂无已处理记录'}
-            action={
-              open && items.length ? (
-                <ButtonLink to={link(page, undefined, { tab: 'done' })}>查看已处理</ButtonLink>
-              ) : (
-                <ButtonLink to={link(admin ? 'routes' : 'tasks')}>查看{admin ? '路由' : '任务'}</ButtonLink>
-              )
-            }
-          />
-        </section>
-      ) : (
-        <div className="app-master">
-          <div className="app-flow">
-            <div className="app-small-menu">
-              <Picker
-                label={'选择记录，' + ('after' in selected ? selected.after.id : selected.operation.title)}
-                value={selected.id}
-                width={275}
-                onSelect={(v) => go(page, v)}
-                options={choices.map((t) => ({
-                  label: 'after' in t ? t.after.id : t.operation.title,
-                  value: t.id,
-                  hint: t.id,
-                }))}
+        <ReviewLayout
+          {...desk}
+          empty={
+            <section className="surface">
+              <EmptyState
+                title={open ? '当前范围内没有待处理的请求' : '暂无已处理记录'}
+                action={
+                  open && items.length ? (
+                    <ButtonLink to={link(page, undefined, { tab: 'done' })}>查看已处理</ButtonLink>
+                  ) : (
+                    <ButtonLink to={link(admin ? 'routes' : 'tasks')}>
+                      查看{admin ? '路由' : '任务'}
+                    </ButtonLink>
+                  )
+                }
               />
-            </div>
-            <Section
-              title={admin ? '路由申请' : '生产操作'}
-              tools={<small>{choices.length} 项</small>}
-              extra="app-queue"
-            >
-              {choices.map((item) => {
-                const isRoute = 'after' in item
-                const title = isRoute ? item.after.id : item.operation.title
-                const detail = isRoute
-                  ? item.before
-                    ? diffFor(item.before, item.after)
-                        .slice(0, 1)
-                        .map((row) => row.label + ' ' + row.from + ' → ' + row.to)
-                        .join('')
-                    : '新增模型路由'
-                  : db.runs.find((r) => r.id === item.run)?.title
-                return (
-                  <Link
-                    variant="block"
-                    key={item.id}
-                    aria-current={selected === item ? 'page' : undefined}
-                    href={link(page, item.id)}
-                    className="app-queue-row"
-                  >
-                    <div className="app-pair">
-                      <span className="app-inline">
-                        <ProjectMark project={item.project} size={18} />
-                        <strong>{title}</strong>
-                      </span>
-                      <Icon name="ChevronRight" size={15} />
-                    </div>
-                    <p className="app-queue-summary">{detail}</p>
-                    <div className="app-pair">
-                      <small>{open ? item.project : verdicts[item.state]}</small>
-                      <small>{ago(item.decided || item.at, db)}</small>
-                    </div>
-                  </Link>
-                )
-              })}
-            </Section>
-            <div className="app-inset">
-              <h3>{admin ? '生产变更' : '审批范围'}</h3>
-              <p>
-                {admin
-                  ? '审核完成前，生产环境继续使用原配置。已发布的版本可通过新的变更申请回退。'
-                  : '每次审批只针对一个任务和一份完整请求。目标或参数改变时，需要重新授权。'}
-              </p>
-            </div>
-          </div>
-          {'after' in selected ? <ChangeReview item={selected} /> : <ToolReview item={selected} />}
-        </div>
+            </section>
+          }
+        >
+          {null}
+        </ReviewLayout>
+      ) : 'after' in selected ? (
+        <ChangeReview item={selected} desk={desk} />
+      ) : (
+        <ToolReview item={selected} desk={desk} />
       )}
     </>
   )

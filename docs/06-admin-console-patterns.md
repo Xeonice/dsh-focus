@@ -1,6 +1,12 @@
 # 06 后台与审计
 
+本章以管理后台示例说明布局、操作与反馈。角色权限、数据范围、审批与审计由项目自行定义和验证。
+
 管理后台复用工作台的导航、顶栏、分栏、令牌和操作语义。后台独有的信息是生产环境、角色、配置版本、影响范围和审核记录。进入[后台首页](https://kijun.douglasdong.com/bundle/preview/spec.html#/pages/admin)后，先确定当前项目与路由，再判断是否需要调整。
+
+## 管理页面如何组合
+
+`AppShell` 的 admin 标识和 environment 描述环境，账户从 account 进入。管理首页使用 `QueuePage`。模型路由和审计列表用 `RecordBrowser`，对象与事件详情用 `DetailLayout`。新增与编辑使用 `FormPreviewLayout`。审核变更时在 `ReviewLayout` 中提供 `ChangeSummary`，配置差异用 `EvidenceBlock`。多列查询对比才使用 `QueryTable`，普通明细保留 `DataTable`。这些组件不授予权限，也不提交真实变更。
 
 ## 前后台一致的边界
 

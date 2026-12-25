@@ -1,5 +1,5 @@
-import { Icon, Queue, SplitView, Status, Descriptions, Link } from '@douglas-agent/kijun'
-import { useRef, useLayoutEffect } from 'react'
+import { Icon, RecordBrowser, Status, Descriptions, Link } from '@douglas-agent/kijun'
+import type { ReactNode } from 'react'
 import { agents, elapsed, fmt, taskLabel } from '../data'
 import { ProjectMark } from '../ui'
 import { Code, time, useWorkspace } from '../product/common'
@@ -76,35 +76,16 @@ function useRows({ rows }: Records) {
   })
 }
 type Row = ReturnType<typeof useRows>[number]
-type Props = { kind: Records['kind']; rows: Row[] }
+type Options = {tools: ReactNode; empty:ReactNode}
 const state = (r: Row) => <Status tone={r.tone} label={r.state} />
 const destination = (r: Row) => (r.run ? '查看执行详情' : r.route ? '查看路由详情' : '查看审计详情')
-function Inspector({ rows }: Props) {
+export function RecordView(props: Records & Options) {
+  const rows=useRows(props)
   const { directory, remember } = useWorkspace()
   const r = rows.find((row) => row.id === directory.selected) ?? rows[0]
-  const list = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const nav = list.current
-    const active = nav?.querySelector<HTMLElement>('[aria-pressed=true]')
-    if (!nav || !active) return
-    const bounds = nav.getBoundingClientRect()
-    const box = active.getBoundingClientRect()
-    if (box.top < bounds.top) nav.scrollTop += box.top - bounds.top
-    else if (box.bottom > bounds.bottom) nav.scrollTop += box.bottom - bounds.bottom
-  }, [r.id, directory.query])
-  return (
-    <SplitView
-      className="ws-directory"
-      label="记录摘要"
-      panelId="record-preview"
-      queue={
-        <nav ref={list} aria-label="选择记录">
-          <Queue
-            label="记录列表"
-            controls="record-preview"
-            statusPlacement="end"
-            value={r.id}
-            onChange={(selected) => remember({ selected })}
+  return <RecordBrowser label="记录列表" panelLabel="记录摘要" panelId="record-preview"
+   value={r?.id} onChange={selected=>remember({selected})} restoreFocus={!!directory.selected}
+   tools={props.tools} empty={props.empty}
             items={rows.map((row) => ({
               id: row.id,
               title: row.title,
@@ -117,11 +98,8 @@ function Inspector({ rows }: Props) {
                 (row.event?.ref ? ' · ' + row.event.ref : ''),
               icon: <ProjectMark project={row.project} size={24} />,
             }))}
-          />
-        </nav>
-      }
-    >
-      <div className="app-pair">
+ >
+ {r&&<>      <div className="app-pair">
         <ProjectMark project={r.project} size={37} />
         {state(r)}
       </div>
@@ -165,11 +143,6 @@ function Inspector({ rows }: Props) {
         {destination(r)}
         <Icon name="ArrowRight" size={17} />
       </Link>
-    </SplitView>
-  )
-}
-
-export function RecordView(props: Records) {
-  const rows = useRows(props)
-  return rows.length ? <Inspector rows={rows} kind={props.kind} /> : null
+</>}
+ </RecordBrowser>
 }

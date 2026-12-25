@@ -1,18 +1,10 @@
 /* Two-stage native inspector, record queue remains available while reading. */
-[data-kijun] .work main:has(.ws-body) {
-  max-width: 1500px;
-  padding: 24px 30px;
-}
 [data-kijun] .work main:has(.ws-split) {
   max-width: none;
   padding: 0;
 }
-.ws-split {
-  display: grid;
-  grid-template-columns: var(--ah-context-width) minmax(0, 1fr);
-  --pad: 19px;
-  min-height: calc(100dvh - 59px - var(--review-height, 0px));
-}
+.ws-split { --pad:19px }
+.ws-split .ah-detail-grid { min-height: calc(100dvh - 59px - var(--review-height, 0px)); }
 .ws-focus {
   position: sticky;
   top: 0;
@@ -92,8 +84,7 @@
   padding: 12px;
   border-radius: var(--ah-radius-item);
 }
-.ws-focus nav a:hover,
-.ws-directory nav button:hover {
+.ws-focus nav a:hover {
   background: var(--ah-bg-hover);
 }
 .ws-focus nav a:focus-visible {
@@ -123,14 +114,12 @@
   justify-content: space-between;
   margin-left: 27px;
 }
-.ws-focus nav a[aria-current],
-.ws-directory nav button[aria-pressed='true'] {
+.ws-focus nav a[aria-current] {
   position: relative;
   background: var(--ah-detail-fill);
   color: var(--ah-detail-text);
 }
-.ws-focus nav a[aria-current] :is(small, time, i),
-.ws-directory nav button[aria-pressed='true'] :is(small, .ah-queue-meta) {
+.ws-focus nav a[aria-current] :is(small, time, i) :is(small, .ah-queue-meta) {
   color: var(--ah-detail-text);
 }
 .ws-focus > a {
@@ -139,21 +128,6 @@
   border-top: var(--ws-hair);
   min-height: 34px;
   color: var(--blue);
-}
-.ws-split .ws-page {
-  background: var(--paper);
-  padding: var(--ah-detail-p);
-  padding-top: 17px;
-  border-radius: var(--ah-radius-detail);
-  border: var(--ws-hair);
-  margin: 14px 14px 14px 0;
-  box-shadow: var(--ah-detail-shadow);
-}
-[data-kijun] .ws-page .app-title h1 {
-  font-size: var(--ah-type-detail);
-}
-[data-kijun] .ws-page .app-head {
-  margin-bottom: 19px;
 }
 [data-kijun] .app-run-strip {
   background: var(--canvas);
@@ -168,20 +142,8 @@
 [data-kijun] .app-timeline li:not(:last-child) {
   padding-bottom: 20px;
 }
-[data-kijun] .app-code {
-  background: var(--paper);
-}
 [data-kijun] .app-bottom {
   padding-block: 12px;
-}
-[data-kijun] .app-queue-row[aria-current] {
-  background: var(--ah-bg-tint);
-}
-[data-kijun] .app-queue-row[aria-current]:before {
-  background: var(--ah-accent-mark);
-}
-[data-kijun] .app-review-body {
-  border-radius: var(--ah-radius-detail);
 }
 [data-kijun] .app-review-top {
   background: var(--ah-bg-subtle);
@@ -202,53 +164,6 @@
 }
 [data-kijun] .app-bars i {
   background: var(--ah-chart);
-}
-.ws-directory .ah-split-index {
-  padding: 0;
-  max-height: none;
-  overflow: visible;
-}
-.ws-directory > .ah-split-inner {
-  height: auto;
-  display: grid;
-  grid-template-columns: minmax(310px, 37%) minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-}
-.ws-directory nav {
-  display: grid;
-  gap: 4px;
-  max-height: clamp(370px, calc(100dvh - 255px), 760px);
-  overflow: auto;
-  scrollbar-width: thin;
-  padding-right: 3px;
-}
-.ws-directory nav button {
-  display: flex;
-  overflow-wrap: anywhere;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  width: 100%;
-  padding: 8px 15px;
-  min-height: 60px;
-  border-radius: var(--ah-radius-item);
-}
-.ws-directory .ah-panel {
-  margin: 0;
-  background: var(--paper);
-  border: var(--ws-hair);
-  border-radius: var(--ah-radius-detail);
-  padding: 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.ws-directory h2 {
-  font-size: 21px;
-  font-weight: 610;
-  margin-bottom: -9px;
-  overflow-wrap: anywhere;
 }
 .ws-directory section > span {
   color: var(--muted);
@@ -306,41 +221,7 @@
 .ws-reading .ws-ring {
   color: var(--blue);
 }
-@container (max-width:1050px) {
-  .ws-split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ws-focus {
-    display: none;
-  }
-  .ws-split .ws-page {
-    margin: 14px;
-  }
-}
-@container (max-width:800px) {
-  .ws-directory > .ah-split-inner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ws-directory nav {
-    max-height: 192px;
-  }
-  .ws-directory section {
-    padding: 17px;
-  }
-}
 @media (max-width: 680px) {
-  [data-kijun] .work main:has(.ws-body) {
-    padding: 18px 14px;
-  }
-  [data-kijun] .work main:has(.ws-split) {
-    padding: 0;
-  }
-  .ws-split .ws-page {
-    margin: 0;
-    border: 0;
-    padding: 18px 14px;
-    border-radius: 0;
-  }
   .ws-directory nav button {
     padding: 9px;
     gap: 8px;

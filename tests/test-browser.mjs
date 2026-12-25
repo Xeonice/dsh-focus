@@ -3,19 +3,12 @@ import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, existsSync } from 'node:fs'
-import {
-  approvalCases,
-  requiredApprovalCases,
-  local,
-  options,
-  serve,
-  validate,
-} from '../scripts/browser/config.mjs'
-import { approvalEvidence, storyIssues } from '../scripts/browser/run.mjs'
-import { approvalPlan } from '../scripts/preflight.mjs'
-import { checkApprovalConfig } from '../scripts/project-rules.mjs'
-import { measure, watchApprovalTarget } from '../scripts/browser/inspect.mjs'
+import { local, options, serve, validate, shellSelectors } from '../scripts/browser/config.mjs'
+import { storyIssues } from '../scripts/browser/run.mjs'
+import { uiPlan, checkUIConfig } from '../scripts/preflight.mjs'
+import { measure, focusIssues } from '../scripts/browser/inspect.mjs'
 import { chromium } from 'playwright'
+import { build } from 'esbuild'
 import starter from '../examples/kijun.browser.mjs'
 
 const createFolder = (t) => {
@@ -24,68 +17,81 @@ const createFolder = (t) => {
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   return dir
 }
-test('审批计划与真实验收共用场景、布局和中间证据要求', () => {
-  for (const [layout, config, count] of [
-    ['standalone', {}, 14],
-    ['queue', { queue: {} }, 16],
-    ['shell', { shell: {} }, 17],
-  ]) {
-    const plan = approvalPlan(layout)
+test('各布局的计划只关心基础视觉与交互，所需选择器和实际静态检查一致', () => {
+  for (const layout of ['standalone', 'queue', 'shell']) {
+    const plan = uiPlan(layout)
     assert.equal(plan.executed, false)
-    assert.equal(plan.scenarios.length, count)
-    assert.deepEqual(plan.requiredScenarios, requiredApprovalCases(config))
-    assert.deepEqual(
-      plan.requiredAudits,
-      plan.requiredScenarios.filter((id) => approvalEvidence(id, [])),
+    assert.equal(plan.scope, 'ui')
+    assert.ok(plan.visual.length && plan.interaction.length)
+    assert.equal(plan.selectors.includes('queue.rows'), layout === 'queue')
+    assert.equal(plan.references.includes('kijun-drawer--navigation'), layout === 'shell')
+    assert.doesNotMatch(
+      JSON.stringify(plan),
+      /approval|审批|回执|工单|expiry|selfApproval|requiredScenarios/i,
     )
-    for (const item of plan.scenarios) {
-      assert.ok(item.expect)
-      assert.equal(Boolean(item.auditAt), plan.requiredAudits.includes(item.id))
-    }
+    const shell = Object.fromEntries(shellSelectors.map((key) => [key, '.' + key]))
+    const selectors =
+      layout === 'queue' ? { queue: { rows: 'main li' } } : layout === 'shell' ? { shell } : {}
+    const source = `const cases = {async navigate({page,check}) { check(await page.locator('main').isVisible()) }}
+      const ids = {'sample--one':1, 'sample--two':2}
+      const base = {profile:'page', ready:'main', stories:Object.keys(ids), play:['sample--one']}
+      export default {...base,...${JSON.stringify(selectors)},scenarios: {...cases}}`
+    assert.deepEqual(checkUIConfig(source, layout), { issues: [], warnings: [] })
+    const old = checkUIConfig(source.replace("'page'", "'approval'"), layout)
+    assert.deepEqual(old.issues, [])
+    assert.match(old.warnings.join(), /通用 UI/)
   }
+  assert.throws(() => uiPlan('invented'))
 })
 
-test('审批静态预检拒绝错配布局、空实现和循环展开，保留缺项位置', () => {
-  const plan = approvalPlan('shell')
-  const src = `const keys = {async draft({ check }) { check(true) }}
-    const config = {profile: 'page', ready:'main', stories:[], play:[], queue: {}, shell:{rail:'aside'},
-      scenarios: {...keys, async retry() {}, async receiptReopen({audit}) { await audit('test') } }}
+test('静态预检拒绝空实现、错配布局、未知声明和无效故事，不执行动态配置', () => {
+  const src = `const base = {profile:'page', ready:'main',stories:['a--story','a--story'],play:['other--case']}
+    const config = {...base, queue: {}, shell:{rail:'aside'}, checkStory: null, typo: true,
+      scenarios: { async blank() {}, async skip({audit}) { await audit('test') } }}
     export default config`
-  const issues = checkApprovalConfig(src, plan)
+  const { issues } = checkUIConfig(src, 'shell')
   const paths = issues.map((x) => x.path)
   for (const field of [
-    'profile',
+    'typo',
     'stories',
     'play',
     'queue.rows',
     'shell.drawer',
     'checkStory',
-    'scenarios.retry',
-    'scenarios.receiptReopen',
-    'scenarios.darkDrawerAndMenu',
+    'scenarios.blank',
+    'scenarios.skip',
   ])
     assert.ok(paths.includes(field), field)
-  assert.ok(!paths.includes('scenarios.draft'))
-  assert.equal(issues.find((x) => x.path === 'scenarios.retry').line, 3)
+  assert.equal(issues.find((x) => x.path === 'scenarios.blank').line, 3)
   for (const field of ['shell', 'queue'])
-    assert.ok(checkApprovalConfig(src, approvalPlan('standalone')).some((x) => x.path === field))
-  assert.throws(() => checkApprovalConfig('const a={...a}; export default a', plan), /无法静态确认/)
-  assert.throws(() => checkApprovalConfig('export default {get scenarios(){throw Error()}}', plan), /静态/)
+    assert.ok(checkUIConfig(src, 'standalone').issues.some((x) => x.path === field))
+  for (const source of [
+    'const a={...a};export default a',
+    'export default {get scenarios(){throw Error()}}',
+    'const a=[...a];export default {stories:a}',
+    'export default {stories:build()}',
+  ])
+    assert.throws(() => checkUIConfig(source, 'standalone'), /静态/)
+  const scenario = (body) =>
+    checkUIConfig(
+      `export default {profile:'page',ready:'main',stories:['sample--one'],play:['sample--one'],scenarios:{ async focus({page,check:assert}){ ${body} }}}`,
+      'standalone',
+    ).issues
+  for (const code of ['await page.title()', 'assert(true)', 'assert(false, "失败")', 'assert()'])
+    assert.equal(scenario(code)[0].path, 'scenarios.focus')
+  for (const code of ['await inspect(page, assert)', 'assert(await page.isVisible("main"))'])
+    assert.deepEqual(scenario(code), [])
+  const starterSource = readFileSync('examples/kijun.browser.mjs', 'utf8')
+  assert.deepEqual(checkUIConfig(starterSource, 'queue'), { issues: [], warnings: [] })
+  const withoutRows = starterSource.replace(/queue: [^\n]+/, '')
+  assert.ok(checkUIConfig(withoutRows, 'queue').issues.some((i) => i.path === 'queue.rows'))
 })
 
-test('验收必须包含业务操作、完整 Story ID 和必要的 play，审批逐项检查', () => {
+test('浏览器配置保留项目的自定义断言，不预设场景或必选 checkStory', () => {
   validate(starter)
-  const approval = {
-    ...starter,
-    profile: 'approval',
-    scenarios: Object.fromEntries(requiredApprovalCases(starter).map((key) => [key, () => {}])),
-  }
-  validate(approval)
-  for (const key of requiredApprovalCases(starter)) {
-    const scenarios = { ...approval.scenarios }
-    delete scenarios[key]
-    assert.throws(() => validate({ ...approval, scenarios }), new RegExp(key))
-  }
+  const { checkStory, ...plain } = starter
+  validate({ ...plain, profile: 'approval', scenarios: { anyName: () => {} } })
+  validate({ ...plain, queue: { rows: '.item' } })
   for (const change of [
     { profile: 'skip' },
     { stories: [] },
@@ -119,64 +125,6 @@ test('验收必须包含业务操作、完整 Story ID 和必要的 play，审�
     assert.throws(() => options(args))
 })
 
-test('审批配置按实际队列和壳层检查，旧配置一次列出全部待补场景', () => {
-  const shell = Object.fromEntries(
-    'rail header queue panel mark expand wordmark openNav drawer'.split(' ').map((k) => [k, '#' + k]),
-  )
-  const { queue, ...base } = starter
-  const cases = (keys) => Object.fromEntries(keys.map((key) => [key, () => {}]))
-  const approval = { ...base, profile: 'approval', scenarios: cases(approvalCases) }
-  validate(approval)
-  const { checkStory, ...noCheck } = approval
-  assert.throws(() => validate(noCheck), /checkStory/)
-  const added = [
-    'receiptReopen',
-    'retryConfirmation',
-    'rejectReceipt',
-    'expiryFilteredApprove',
-    'expiryFilteredReject',
-    'darkDrawerAndMenu',
-  ]
-  const legacy = cases(approvalCases.filter((k) => !added.includes(k)))
-  assert.equal(Object.keys(legacy).length, 11)
-  assert.throws(
-    () => validate({ ...approval, shell, scenarios: legacy }),
-    (error) => added.every((key) => error.message.includes(key)),
-  )
-  const queued = { ...approval, queue, scenarios: cases(requiredApprovalCases({ queue })) }
-  validate(queued)
-  assert.throws(() => validate({ ...queued, shell }), /darkDrawerAndMenu/)
-  const full = { ...queued, shell, scenarios: cases(requiredApprovalCases({ shell })) }
-  validate(full)
-  assert.equal(Object.keys(full.scenarios).length, 17)
-  validate({ ...starter, shell })
-})
-
-test('审批中间态不能由终态截图、错误主题或尚未移出队列的截图替代', () => {
-  const final = { name: 'result' }
-  const state = { dark: true, width: 390, dialog: true, menu: true }
-  for (const id of ['expiryFilteredApprove', 'expiryFilteredReject']) {
-    assert.equal(approvalEvidence(id, [final]), 'missing-expired-dialog-audit')
-    const target = { tracked: true, originalVisible: true, rowRemoved: false }
-    assert.equal(approvalEvidence(id, [{ state, target }]), 'missing-filtered-expiry')
-    target.rowRemoved = true
-    assert.equal(approvalEvidence(id, [{ state, target }]), undefined)
-    target.originalVisible = false
-    assert.equal(approvalEvidence(id, [{ state, target }]), 'approval-target-changed')
-  }
-  assert.equal(approvalEvidence('receiptReopen', [final]), 'missing-receipt-audit')
-  assert.equal(approvalEvidence('retryConfirmation', [final]), 'missing-confirmation-audit')
-  assert.equal(approvalEvidence('retryConfirmation', [{ state }]), undefined)
-  assert.equal(approvalEvidence('receiptReopen', [{ state }]), undefined)
-  for (const s of [
-    { ...state, dark: false },
-    { ...state, width: 801 },
-    { ...state, menu: false },
-  ])
-    assert.equal(approvalEvidence('darkDrawerAndMenu', [{ state: s }]), 'missing-dark-navigation-audit')
-  assert.equal(approvalEvidence('darkDrawerAndMenu', [{ state }]), undefined)
-})
-
 async function browserPage(t) {
   const chrome =
     process.platform === 'darwin' &&
@@ -200,86 +148,96 @@ test('320px 顶栏即使没有页面横向溢出，也要识别移出屏幕的�
   }
 })
 
-test('同名行到期后即便两个确认键都已禁用，也能从真实弹窗发现换单', async (t) => {
+test('浏览器只核对标签排版，不按队列编号或数据数量判定', async (t) => {
   const page = await browserPage(t)
-  for (const action of ['批准', '驳回']) {
-    for (const retarget of [true, false]) {
-      await page.setContent(`<main>
-        <button data-id="R-2" aria-pressed="true">只读访问 · R-2</button>
-        <button data-id="R-21" aria-pressed="false">只读访问 · R-21</button>
-        <button onclick="document.querySelector('dialog').showModal()">审查</button>
-        <dialog>
-          <h2>只读访问 · R-2</h2><button>确认${action}</button>
-          <button onclick="
-            document.querySelector('[data-id]').remove()
-            document.querySelector('[data-id]').setAttribute('aria-pressed','true')
-            this.previousElementSibling.disabled=true
-            ${retarget ? "document.querySelector('h2').textContent='只读访问 · R-21'" : ''}
-          ">模拟到期</button>
-        </dialog></main>`)
-      const read = await page.evaluateHandle(watchApprovalTarget, 'button[data-id]')
-      await page.getByRole('button', { name: '审查' }).click()
-      await page.getByRole('button', { name: '模拟到期' }).click()
-      assert.ok(await page.getByRole('button', { name: '确认' + action }).isDisabled())
-      const target = await read.evaluate((get) => get())
-      assert.deepEqual(target, { tracked: true, originalVisible: !retarget, rowRemoved: true })
-      const id = action === '批准' ? 'expiryFilteredApprove' : 'expiryFilteredReject'
+  await page.setContent('<main><button>北区</button><button>南区</button></main>')
+  const queue = { rows: 'main button', count: 42 }
+  const inspect = () => page.evaluate(measure, { queue, themeRoot: 'html' })
+  assert.deepEqual((await inspect()).issues, [])
+  queue.statuses = ['华北']
+  assert.deepEqual((await inspect()).issues, [])
+  assert.equal((await inspect()).queue.labels, 0)
+  queue.statuses = ['北区', '南区']
+  assert.deepEqual((await inspect()).issues, [])
+  assert.equal((await inspect()).queue.labels, 2)
+  await page.addStyleTag({ content: 'button{width:16px;overflow:hidden}' })
+  assert.deepEqual((await inspect()).issues, ['queue-status'])
+})
+
+test('运行时检测焦点落在隐藏区、弹层外和正数 tabIndex，不采集内容', async (t) => {
+  const page = await browserPage(t)
+  await page.setContent(`<button id="opener" tabindex="3">外部</button>
+    <div role="dialog" aria-modal="true"><button>内部</button></div>`)
+  await page.locator('#opener').focus()
+  assert.deepEqual(await page.evaluate(focusIssues), ['modal-focus', 'tab-order'])
+  await page.locator('#opener').evaluate((el) => (el.tabIndex = 0))
+  await page.locator('div button').focus()
+  assert.deepEqual(await page.evaluate(focusIssues), [])
+  await page.locator('div').evaluate((el) => el.setAttribute('aria-hidden', 'true'))
+  assert.deepEqual(await page.evaluate(focusIssues), ['hidden-focus'])
+})
+
+test('Dialog 与 Drawer 在子树更新后保留有效焦点，控件失效时回到标题，关闭后还焦', async (t) => {
+  const page = await browserPage(t)
+  const { outputFiles } = await build({
+    stdin: {
+      resolveDir: process.cwd(),
+      loader: 'tsx',
+      contents: `import { useState } from 'react'
+        import { createRoot } from 'react-dom/client'
+        import { Button, Dialog, Drawer } from './dist/index.mjs'
+        function Content() {
+          const [state, change] = useState('')
+          window.update = change
+          return <div data-state={state}>
+            <div hidden={state==='hide'} aria-hidden={state==='aria' || undefined} inert={state==='inert'}>
+              {state!=='remove' && <Button id="target" disabled={state==='disable'} loading={state==='loading'}>操作</Button>}
+            </div>
+            <Button id="other">另一项</Button>
+          </div>
+        }
+        function Sample({ type }) {
+          const [open, set] = useState(false)
+          return <><Button aria-haspopup="dialog" onClick={()=>set(true)}>{type}</Button>
+            {type==='Dialog' ? <Dialog title={type} open={open} onClose={()=>set(false)}><Content/></Dialog>
+              : <Drawer title={type} open={open} onChange={set}><Content/></Drawer>}
+          </>
+        }
+        createRoot(document.getElementById('root')).render(<><Sample type="Dialog"/><Sample type="Drawer"/></>)`,
+    },
+    jsx: 'automatic',
+    bundle: true,
+    write: false,
+    define: { 'process.env.NODE_ENV': '"production"' },
+  })
+  page.setDefaultTimeout(5000)
+  await page.setContent('<div id="root"></div>')
+  await page.addStyleTag({ path: 'dist/kijun.css' })
+  await page.addScriptTag({ content: outputFiles[0].text })
+  for (const type of ['Dialog', 'Drawer']) {
+    for (const state of ['disable', 'hide', 'remove', 'inert', 'aria', 'loading', 'moved']) {
+      const opener = page.getByRole('button', { name: type })
+      await opener.press('Enter')
+      await page.locator('#target').focus()
+      if (state === 'moved') await page.locator('#other').focus()
+      await page.evaluate((state) => window.update(state), state)
+      await page.locator('[data-state="' + state + '"]').waitFor()
+      const expected = state === 'loading' ? '#target' : state === 'moved' ? '#other' : 'dialog h2'
       assert.equal(
-        approvalEvidence(id, [{ state: { dialog: true }, target }]),
-        retarget ? 'approval-target-changed' : undefined,
+        await page.locator(expected).evaluate((n) => n === document.activeElement),
+        true,
+        type + ' ' + state,
       )
-      await read.dispose()
+      assert.deepEqual(await page.evaluate(focusIssues), [])
+      await page.keyboard.press('Escape')
+      await page.getByRole('dialog').waitFor({ state: 'hidden' })
+      assert.equal(await opener.evaluate((n) => n === document.activeElement), true)
     }
   }
 })
 
-test('在另一单预留草稿后，跟踪本次打开的申请，自动替换弹窗节点不能重新选单', async (t) => {
-  const page = await browserPage(t)
-  await page.setContent(`<main>
-    <button data-id="A" aria-pressed="false">A</button>
-    <button data-id="B" aria-pressed="true">B</button>
-    <button onclick="const d=document.querySelector('dialog');d.querySelector('span').textContent=document.querySelector('[aria-pressed=true]').dataset.id;d.showModal()">驳回</button>
-    <dialog><span>B</span><textarea></textarea></dialog>
-    <script>
-      for (const row of document.querySelectorAll('[data-id]')) row.onclick=()=>{
-        document.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false')
-        row.setAttribute('aria-pressed','true')
-      }
-    </script>
-  </main>`)
-  const read = await page.evaluateHandle(watchApprovalTarget, 'button[data-id]')
-  const open = page.getByRole('button', { name: '驳回' })
-  await open.click()
-  await page.getByRole('textbox').fill('仅用于 B')
-  await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'A' }).click()
-  await open.press('Enter')
-  await page.evaluate(() => {
-    document.querySelector('[data-id="A"]').remove()
-    document.querySelector('[data-id="B"]').setAttribute('aria-pressed', 'true')
-  })
-  assert.deepEqual(await read.evaluate((get) => get()), {
-    tracked: true,
-    originalVisible: true,
-    rowRemoved: true,
-  })
-  await page.evaluate(() => document.querySelector('dialog').remove())
-  await page.evaluate(() => {
-    const d = document.createElement('dialog')
-    d.textContent = 'B'
-    document.body.append(d)
-    d.showModal()
-  })
-  assert.deepEqual(await read.evaluate((get) => get()), {
-    tracked: true,
-    originalVisible: false,
-    rowRemoved: true,
-  })
-  await read.dispose()
-})
-
 test('成功事件不能覆盖交互异常，缺失、错配和未完成的 play 均拒绝通过', () => {
-  const id = 'approval--default'
+  const id = 'demo--default'
   const success = { event: 'storyFinished', id, status: 'success' }
   const base = { matches: true, hasPlay: true, phase: 'finished', events: [success] }
   const check = (extra) => storyIssues({ ...base, ...extra }, id, true)
@@ -357,7 +315,7 @@ test('浏览器实测拒绝同色文字、无语义名称、缺断言、跨域�
   write(
     'kijun.browser.mjs',
     `
-    export default {profile:'page',ready:'h1',
+    export default {profile:'approval',ready:'h1',
       stories:['sample--broken','sample--static','sample--missing'],play:['sample--broken','sample--static'],
       scenarios:{
         async reveal({audit,check}){await audit('drawer','button');check(true)},
@@ -385,6 +343,10 @@ test('浏览器实测拒绝同色文字、无语义名称、缺断言、跨域�
   assert.equal(result.status, 1, result.stderr || result.error?.message || result.stdout.slice(0, 500))
   const report = JSON.parse(result.stdout)
   assert.equal(report.ok, false)
+  assert.equal(report.scope, 'ui')
+  assert.equal(report.profile, 'page')
+  assert.match(report.warnings.join(), /通用 UI/)
+  assert.ok(!('untrackedTargets' in report || 'requiredScenarios' in report))
   const row = (id) => report.checks.find((r) => r.id === id)
   const issue = (id, code) =>
     assert.ok(row(id).issues.includes(code), id + ' ' + JSON.stringify(row(id).issues))

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { sampleStack } from '../fixtures'
 import { Dropdown, Message, Field } from '../../src/system'
 import { guidance } from '../guidance'
-import { expect } from 'storybook/test'
+import { expect, waitFor } from 'storybook/test'
 
 /** 收纳一组低频且上下文明确的操作。 */
 const meta = {
@@ -71,3 +71,31 @@ export const Default: Story = {
   },
 }
 export const Alternative: Story = { name: '无可用操作', args: { disabled: true } }
+
+export const LongMenu: Story = {
+  name: '长菜单内定位',
+  args: {
+    fixed: true,
+    value: '31',
+    items: Array.from({ length: 32 }, (_, i) => ({ value: String(i), label: '项目 ' + i })),
+  },
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button')
+    await expect(trigger).toHaveAccessibleName('项目 31，更多操作')
+    const start = trigger.getBoundingClientRect().top
+    await userEvent.click(trigger)
+    const last = canvas.getByRole('menuitemradio', { name: '项目 31' })
+    const menu = canvas.getByRole('menu')
+    await waitFor(() => {
+      expect(last).toHaveFocus()
+      expect(menu.scrollTop).toBeGreaterThan(0)
+      expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(menu.getBoundingClientRect().bottom + 1)
+    })
+    await userEvent.keyboard('{Home}')
+    await expect(canvas.getByRole('menuitemradio', { name: '项目 0' })).toHaveFocus()
+    await expect(menu.scrollTop).toBeLessThanOrEqual(6)
+    await userEvent.keyboard('{Escape}')
+    await expect(trigger).toHaveFocus()
+    await expect(Math.abs(trigger.getBoundingClientRect().top - start)).toBeLessThan(1)
+  },
+}

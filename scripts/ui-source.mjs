@@ -51,9 +51,27 @@ export function literal(node) {
   node = unwrap(node)
   if (node?.type === 'Literal') return node.value
   if (node?.type === 'TemplateLiteral' && !node.expressions.length) return node.quasis[0].value.cooked
-  if (node?.type === 'UnaryExpression' && node.operator === '-') return -Number(literal(node.argument))
+  if (node?.type === 'UnaryExpression' && node.operator === '-') {
+    const n = literal(node.argument)
+    if (typeof n === 'number') return -n
+  }
 }
 const keyOf = (node) => node?.name ?? literal(node)
+export const emptyHandler = (node) => {
+  if (!['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(node?.type))
+    return false
+  const empty = (n) =>
+    n == null || n.type === 'Literal' || (n.type === 'Identifier' && n.name === 'undefined')
+  const { body } = node
+  return (
+    empty(body) ||
+    (body.type === 'BlockStatement' &&
+      body.body.every(
+        (s) => s.type === 'EmptyStatement' || (s.type === 'ReturnStatement' && empty(s.argument)),
+      ))
+  )
+}
+
 // Resolve only declarations in this file. Never import a project module or call a factory.
 export function staticConfig(source) {
   const { body } = parse(source, { sourceType: 'module', plugins: ['estree'], attachComment: false }).program
@@ -94,66 +112,107 @@ export function staticConfig(source) {
     parents.delete(value)
     return out
   }
-  return { config: fields(root, 'export default'), fields }
+  return { config: fields(root, 'export default'), fields, resolve }
 }
 // JSX and createElement can both override visible labels, including counts.
 // Only the browser sees the final text after a menu expands.
 export const hasAccessibleNameOverride = (props) => props.has('aria-label') || props.has('aria-labelledby')
-// A browsing fallback is legal. Surface the narrow case where the same expression
-// supplies a dialog directly, so the reviewer can test the original row disappearing.
-export function firstRowFallback(value, bindings) {
-  let node = unwrap(value)
-  if (node?.type === 'Identifier') node = unwrap(bindings.get(node.name))
-  if (node?.type === 'CallExpression' && (node.callee.name ?? keyOf(node.callee.property)) === 'useMemo') {
-    node = node.arguments[0]?.body
-    if (node?.type === 'BlockStatement') {
-      // Don't infer the target when a prior branch can return a pinned object.
-      const statements = node.body
-      if (
-        statements
-          .slice(0, -1)
-          .some(
-            (s) =>
-              s.type !== 'IfStatement' ||
-              s.alternate ||
-              s.consequent.type !== 'ReturnStatement' ||
-              (s.consequent.argument && literal(s.consequent.argument) !== null),
-          )
-      )
-        return
-      if (statements.at(-1)?.type !== 'ReturnStatement') return
-      node = unwrap(statements.at(-1).argument)
-    }
+export function properties(node, each, unknown, resolve = unwrap, parents = new Set()) {
+  const obj = resolve(node)
+  if (obj?.type !== 'ObjectExpression' || parents.has(obj)) {
+    if (obj && literal(obj) !== null) unknown?.()
+    return
   }
-  if (node?.type !== 'LogicalExpression' || !['||', '??'].includes(node.operator)) return
-  const { left, right } = node
-  if (
-    left.type === 'CallExpression' &&
-    left.callee.property?.name === 'find' &&
-    right.type === 'MemberExpression' &&
-    right.computed &&
-    literal(right.property) === 0 &&
-    right.object.type === 'Identifier' &&
-    left.callee.object?.name === right.object.name
-  )
-    return node.loc.start.line
-}
-export function properties(node, each) {
-  const obj = unwrap(node)
-  if (obj?.type !== 'ObjectExpression') return
+  parents.add(obj)
   for (const attr of obj.properties) {
-    if (attr.type === 'SpreadElement') properties(attr.argument, each)
-    else each(attr.computed ? literal(attr.key) : keyOf(attr.key), unwrap(attr.value), attr)
+    if (attr.type === 'SpreadElement') properties(attr.argument, each, unknown, resolve, parents)
+    else if (attr.kind === 'init')
+      each(attr.computed ? literal(resolve(attr.key)) : keyOf(attr.key), resolve(attr.value), attr)
+    else unknown?.()
   }
+  parents.delete(obj)
 }
-function visit(node, cb) {
+export function visit(node, cb, parent) {
   if (!node?.type || typeof node.type !== 'string') return
-  cb(node)
+  const leave = cb(node, parent)
   for (const [key, child] of Object.entries(node)) {
     if (key === 'loc' || key.endsWith('Comments')) continue
-    if (Array.isArray(child)) for (const item of child) visit(item, cb)
-    else if (child && typeof child === 'object') visit(child, cb)
+    if (Array.isArray(child)) for (const item of child) visit(item, cb, node)
+    else if (child && typeof child === 'object') visit(child, cb, node)
   }
+  leave?.()
+}
+
+// Resolve constants in their declaring scope. Bindings such as a function
+// parameter shadow a same-named outer style. Do not run initializers or getters.
+function localValues(root, localBindings) {
+  const refs = new WeakMap()
+  const scopes = [new Map()]
+  function bind(pattern, value) {
+    if (!pattern) return
+    if (pattern.type === 'Identifier') scopes.at(-1).set(pattern.name, value)
+    if (pattern.type === 'RestElement') bind(pattern.argument)
+    if (pattern.type === 'AssignmentPattern') bind(pattern.left)
+    if (pattern.type === 'ObjectPattern')
+      for (const item of pattern.properties) bind(item.type === 'RestElement' ? item.argument : item.value)
+    if (pattern.type === 'ArrayPattern') for (const item of pattern.elements) bind(item)
+  }
+  visit(root, (node) => {
+    if (node.type === 'Identifier' || node.type === 'JSXIdentifier') {
+      for (let i = scopes.length - 1; i >= 0; i--) {
+        if (!scopes[i].has(node.name)) continue
+        localBindings.add(node)
+        const value = scopes[i].get(node.name)
+        if (value) refs.set(node, value)
+        break
+      }
+    }
+    if (node.type === 'VariableDeclaration')
+      for (const decl of node.declarations) bind(decl.id, node.kind === 'const' ? decl.init : undefined)
+    if (node.type === 'FunctionDeclaration') bind(node.id)
+    if (
+      node.type === 'BlockStatement' ||
+      node.type === 'CatchClause' ||
+      /^For(?:In|Of)?Statement$/.test(node.type) ||
+      Array.isArray(node.params)
+    ) {
+      scopes.push(new Map())
+      bind(node.param)
+      for (const param of node.params ?? []) bind(param)
+      return () => scopes.pop()
+    }
+  })
+  return (node) => {
+    const seen = new Set()
+    let value = unwrap(node)
+    while (refs.has(value) && !seen.has(value)) {
+      seen.add(value)
+      value = unwrap(refs.get(value))
+    }
+    return value
+  }
+}
+
+// Passive wrappers may handle Escape bubbling from a child, without
+// turning the wrapper into a custom button or a keyboard stop.
+function escapeOnly(fn) {
+  const param = fn?.params?.[0]
+  const body = fn?.body?.body
+  if (param?.type !== 'Identifier' || body?.length !== 1) return false
+  const statement = body[0]
+  if (statement.type !== 'IfStatement' || statement.alternate) return false
+  const escape = (test) => {
+    if (test.type === 'LogicalExpression' && test.operator === '&&')
+      return escape(test.left) || escape(test.right)
+    return (
+      test.operator === '===' &&
+      test.left?.object?.name === param.name &&
+      !test.left.computed &&
+      test.left.property?.name === 'key' &&
+      literal(test.right) === 'Escape'
+    )
+  }
+  return escape(statement.test)
 }
 
 export function inspectUI(file, source, { flag, checkImport, strict = true, onTag, onAttr, onCall, onNode }) {
@@ -167,33 +226,87 @@ export function inspectUI(file, source, { flag, checkImport, strict = true, onTa
     createImportExpressions: true,
     attachComment: false,
   }).program
+  const localBindings = new WeakSet()
+  const resolve = localValues(root, localBindings)
   const factories = new Set(tagFactories)
   for (const imp of root.body) {
     if (imp.type === 'ImportDeclaration' && /^react(?:\/jsx.*runtime)?$/.test(literal(imp.source)))
       for (const part of imp.specifiers)
         if (tagFactories.has(part.imported?.name)) factories.add(part.local.name)
   }
-  function element(name, node, attrs, native) {
+  function element(name, node, attrs, native, children) {
     if (native && Object.hasOwn(controls, name))
       flag(node, 'native-control', '请用 @douglas-agent/kijun 的 ' + controls[name] + ' 替换 <' + name + '>')
     // Track prop names across JSX and element factories without evaluating application code.
     const props = new Set()
     const values = new Map()
+    const nativeActions = new Map()
+    // Only explicit assignments after the last unknown spread have a known final value.
+    let definite = props
+    const unknown = () => {
+      definite = new Set()
+    }
     attrs((key, value, attr) => {
-      if (typeof key !== 'string') return
+      if (typeof key !== 'string') return unknown()
+      value = resolve(value)
       props.add(key)
+      if (definite !== props) definite.add(key)
       values.set(key, value)
       const val = literal(value)
-      onAttr?.(key, value, attr, native)
+      onAttr?.(key, value, attr, native, name, resolve)
       if (!native) return
       if (key === 'role' && interactive.has(val))
         flag(attr, 'interactive-role', '请复用交互控件，检查 role=' + val)
       if (strict && (actions.has(key.replace(/Capture$/, '')) || (key === 'tabIndex' && Number(val) >= 0)))
-        flag(attr, 'native-action', '请将 <' + name + '> 上的 ' + key + ' 移到公开组件')
-    })
-    onTag?.(name, node, native, props, values)
+        nativeActions.set(key, attr)
+    }, unknown)
+    const spread = definite !== props
+    for (const [key, attr] of nativeActions) {
+      if (!spread && nativeActions.size === 1) {
+        const role = literal(values.get('role'))
+        const labelled = ['aria-label', 'aria-labelledby'].some(
+          (id) => props.has(id) && (literal(values.get(id)) ?? '').toString().trim(),
+        )
+        if (
+          key === 'tabIndex' &&
+          Number(literal(values.get(key))) === 0 &&
+          labelled &&
+          (role === 'region' || (name === 'section' && !props.has('role')))
+        )
+          continue
+        if (
+          key === 'onKeyDown' &&
+          ['div', 'section'].includes(name) &&
+          !props.has('role') &&
+          !props.has('tabIndex') &&
+          children.some((child) => child.type === 'JSXElement') &&
+          escapeOnly(values.get(key))
+        )
+          continue
+      }
+      flag(attr, 'native-action', '请将 <' + name + '> 上的 ' + key + ' 移到公开组件')
+    }
+    const role = literal(values.get('role'))
+    if (
+      native &&
+      ['div', 'span', 'pre'].includes(name) &&
+      !spread &&
+      (!props.has('role') || role === 'generic') &&
+      ['aria-label', 'aria-labelledby'].some((key) => {
+        const text = literal(values.get(key))
+        return typeof text === 'string' && text.trim()
+      }) &&
+      !props.has('contentEditable')
+    )
+      flag(
+        node,
+        'generic-name',
+        '普通 ' + name + ' 不提供命名语义。用带标题的 section、figure 或 EvidenceBlock，移除多余的名称。',
+      )
+    const local = localBindings.has(node.type === 'JSXOpeningElement' ? node.name : node.arguments?.[0])
+    onTag?.(name, node, native, props, values, { spread, children, resolve, definite, local })
   }
-  visit(root, (node) => {
+  visit(root, (node, parent) => {
     switch (node.type) {
       case 'ImportDeclaration':
       case 'ExportNamedDeclaration':
@@ -211,8 +324,9 @@ export function inspectUI(file, source, { flag, checkImport, strict = true, onTa
           element(
             typeof tag === 'string' ? tag : first?.name,
             node,
-            (each) => properties(props, each),
+            (each, unknown) => properties(props, each, unknown, resolve),
             typeof tag === 'string',
+            node.arguments.slice(2),
           )
         }
         onCall?.(node, part)
@@ -223,17 +337,19 @@ export function inspectUI(file, source, { flag, checkImport, strict = true, onTa
         element(
           name,
           node,
-          (each) => {
+          (each, unknown) => {
             for (const attr of node.attributes) {
-              if (attr.type === 'JSXSpreadAttribute') properties(attr.argument, each)
+              if (attr.type === 'JSXSpreadAttribute') properties(attr.argument, each, unknown, resolve)
               else each(attr.name.name, unwrap(attr.value), attr)
             }
           },
           typeof name === 'string' && /^[a-z]/.test(name),
+          parent.children ?? [],
         )
         break
       }
     }
     onNode?.(node)
   })
+  return root
 }

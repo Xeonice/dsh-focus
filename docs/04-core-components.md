@@ -1,6 +1,30 @@
 # 04 组件规范
 
-Storybook 的「组件 / 组件总览」与[组件阅读页](https://kijun.douglasdong.com/bundle/preview/spec.html#/components)共用文档和示例。两边按相同分类查阅，正式验收在 Storybook 完成。`Docs` 将导入方式、适用场景、可调整的实例和参数表放在同一页。`Default` 和其他命名故事用于独立调试。业务示例在[模式库](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/AppShell)。工程查阅[组件清单](../component-manifest.json)和[类型声明](https://kijun.douglasdong.com/bundle/dist/index.d.ts)，再决定是否需要新增部件。
+Storybook 的「组件 / 组件总览」与[组件阅读页](https://kijun.douglasdong.com/bundle/preview/spec.html#/components)共用文档和示例。两边按相同分类查阅，正式验收在 Storybook 完成。`Docs` 将导入方式、适用场景、可调整的实例和参数表放在同一页。`Default` 和其他命名故事用于独立调试。业务示例在[模式库](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/AppShellExample)。工程查阅[组件清单](../component-manifest.json)和[类型声明](https://kijun.douglasdong.com/bundle/dist/index.d.ts)，再决定是否需要新增部件。
+
+## 选择页面组件
+
+从真实任务开始。完整应用先查 `kijun-appshell--default`，把 `selected.storyExample` 中的示例数据替换为项目数据。已有宿主只接入所需内容。表中的组件均可从 `@douglas-agent/kijun` 命名导入。
+
+| 组件与示例 | 项目提供 | 组件保障 | 常见偏差 |
+| --- | --- | --- | --- |
+| `AppShell` · `kijun-appshell--expanded` | 工作区、导航、项目、环境、能力回调 | 桌面导航、调宽、窄屏抽屉和焦点交接 | 把展开按钮排在标志下，再套一层侧栏 |
+| `AccountMenu` · `kijun-accountmenu--opened` | 姓名、角色、头像、可用项和选择回调 | 头像作为入口，菜单展示身份并支持键盘 | 在头像旁固定姓名，或在 account 以外再挂一次 |
+| `QueuePage` · `kijun-queuepage--evidence` | 范围键、行、选中 ID、查询与详情 | 19px 主标题、搜索固定、键盘聚焦行完整可见、面板回顶与恢复 | 在外层再套 Grid 或 SplitView，面板没有滚动空间 |
+| `PageHeader` · `kijun-pageheader--default` | 标题、返回地址、状态、说明和工具 | 23px 主标题，窄屏操作可换行 | 用额外的 h1 重复标题 |
+| `RecordBrowser` · `kijun-recordbrowser--return-to-list` | 筛选、有效 ID、摘要、详情入口 | 选择与摘要对应，无结果或未选中时移除旧摘要 | 把上一条的详情留在空列表旁 |
+| `QueryTable` · `kijun-querytable--remote` | 列、行键、查询状态、服务端总数和回调 | 查询、排序、分页、重试，还焦到原操作或结果 | 对服务端返回的当前页再次切片 |
+| `EvidenceBlock` · `kijun-evidenceblock--long-log` | 标题、脱敏文本或差异行 | 桌面队列跟随详情纵向滚动，长行局部横滚，保留复制反馈和 CodeDiff | 让长日志撑宽整页，或把密钥放入复制内容 |
+| `ChangeSummary` · `kijun-changesummary--values` | 已计算、已脱敏的字段与前后值 | 保持配对，区分缺值、空串、0 和 false。容器最窄 220px 时保持示例值可读，更窄时在表内键盘横滚 | 用布尔判断替代空值判断 |
+| `DetailLayout` · `kijun-detaillayout--narrow` | 返回、标题、分区、可选上下文 | 正文优先，窄屏收起上下文 | 把唯一的返回操作放在辅助列 |
+| `FormPreviewLayout` · `kijun-formpreviewlayout--server-error` | 字段、只读预览、错误字段、提交和取消 | 预览次序、错误定位、忙碌保护 | 预览含第二套输入，取消触发提交 |
+| `ReviewLayout` · `kijun-reviewlayout--read-only` | 待办、证据、可执行动作与结果 | 待办导航、只读阅读、触发器消失后的焦点 | 无操作资格时连同证据一起隐藏 |
+
+当审阅项失效时，`ReviewLayout` 隐藏旧证据、回执与操作，保留其余待办。核对 `kijun-reviewlayout--unselected` 和 `kijun-reviewlayout--empty`。正文、结果与决定区由组件留出内边距。用 `kijun-dropdown--long-menu` 复验长菜单在内部滚动，按 Esc 还焦。自定义触发器时，可访问名称应包含按钮上可见的文字。
+
+`AppShellExample` 和 `QueryTableExample` 分别保留在 `flow--app-shell` 与 `compose--query-table`。旧的模式链接继续定位场景。204px 的 ConsoleLayout 只演示基础布局组合。查询或写入策略、返回后选中哪个对象、授权、草稿隔离与回执持久化由项目决定。
+
+按钮打开确认对话框时标记 `aria-haspopup="dialog"`。`Form` 与 `FormPreviewLayout` 通过 `submitOpensDialog` 标明提交后先打开确认框，验证鼠标、键盘和 WebKit 的取消还焦。参考 `kijun-formpreviewlayout--confirm`。
 
 ## 如何查阅一个组件
 
@@ -17,7 +41,7 @@ Storybook 的「组件 / 组件总览」与[组件阅读页](https://kijun.dougl
 
 - 录入时，多选用 Checkbox，互斥用 Radio 或 SelectField。需要查找节点时用 TreeSelect，逐级缩小范围时用 Cascader。
 - 查看时，单一对象用 Descriptions，跨对象比较用 DataTable。长列表按行高和交互需求选择 RecordList 或 VirtualList。
-- 反馈时，轻量回执用 Message，持续异常用 Notice。需要保留列表上下文时用 Drawer，完整确认用 Dialog。Popconfirm 仅处理后果有限且可撤回的选择。
+- 反馈时，轻量回执用 Message，持续异常用 Notice。原因和影响写在正文，按钮传给 `Notice.action`，让组件负责间距与换行。查询失败时用 `QueryTable` 的 `error` 和 `onRetry`，验证 `kijun-querytable--retry` 中的键盘重试与还焦。需要保留列表上下文时用 Drawer，完整确认用 Dialog。Popconfirm 仅处理后果有限且可撤回的选择。
 - 状态未知的短暂等待使用 Spin，已知总量用 Progress。长时间运行要展示实际状态、日志和暂停或取消入口。
 
 | 需求 | 组件 | 边界 |
@@ -66,6 +90,8 @@ Storybook 的「组件 / 组件总览」与[组件阅读页](https://kijun.dougl
 
 ## 按钮与命令
 
+`Flex` 的 `gap` 取 0、4、8、12、16、20、24、32。交叉轴默认居中。标题与说明纵排时用 `<Flex vertical align="start" gap={4}>`，表单字段需要等宽时用 `align="stretch"`。横排在空间不足时默认换行，竖排默认保持单列。竖排确需换列时，给容器限定高度并传 `wrap`。纵排卡片参考 `kijun-flex--cards`。
+
 打开模态层的 `Button` 或 `IconButton` 声明 `aria-haspopup="dialog"`。点击时先聚焦当前入口，确保 WebKit 下弹层也能记录返回位置。普通按钮不设置此属性。标签内需要水平排列时用 `<Flex as="span">` 包裹文本与图标，禁止内嵌第二个操作。用 `kijun-flex--selected-label` 复核最内层文字的实际字色。
 
 - 结构为前置图标、动词与对象、可选方向图标。常规按钮最小高度 36px，左右 14px，图文间隔 7px。小按钮 30px，左右 11px。按钮的状态切换不改变相邻控件位置。
@@ -105,7 +131,7 @@ Storybook 的「组件 / 组件总览」与[组件阅读页](https://kijun.dougl
 
 ## 数据表、图形与代码
 
-数据表需要表名、列名、行标识和稳定的行键。字符串左对齐，数值与金额右对齐，单位放列头。排序指示出现在当前列并设置 aria-sort。比较时间按真实时间戳排序。使用受控 DataTable 时调用方同时更新排序状态与返回的行序。
+数据表需要表名、列名、行标识和稳定的行键。聚焦最右侧排序列时，横向滚动只发生在表格内，表名、排序按钮及其焦点框都保留在可视区。查询表格的自动列最小宽度为 80px，标记 `rowHeader` 的自动列为 100px。表格可用宽度不超过 540px 时，单元格左右内边距各为 8px。显式 `Column.width` 优先，超长编号由项目根据内容确定列宽，防止短标签逐字换行。区块已有同义标题时可用 `hideCaption` 保留读屏名称。字符串左对齐，数值与金额右对齐，单位放列头。排序指示出现在当前列并设置 aria-sort。比较时间按真实时间戳排序。使用受控 DataTable 时调用方同时更新排序状态与返回的行序。
 
 - 搜索、筛选、排序、分页组成同一查询。条件变化后进入第一有效页。大集合显示范围和总计，未知总数说明「继续加载」。表体可滚动时键盘可进入，固定列不遮挡焦点。
 - 图表标题明确指标和时间范围，正文给出当前值，图例标注单位及对象。阈值、告警和当前数据用线型、文字或图形共同区分。提供等价的可读数值，见[图表规则](07-content-a11y-and-performance.md)。
@@ -124,7 +150,7 @@ Storybook 的「组件 / 组件总览」与[组件阅读页](https://kijun.dougl
 | 需要一个不可逆决定 | 模态对话框 | 确认成功或明确取消。需要输入时显示必须匹配的目标 |
 | 多证据审批或长表单 | 独立页面 | 具备稳定深链和回到队列的入口 |
 
-模态对话框必须命名，初始焦点给标题或安全操作。Tab 在模态范围内循环，Esc 可取消，关闭后归还触发器。若触发器已删除，聚焦下一条或列表标题。请求进行中要避免并发提交，也要有超时出口。无法确认是否已写入时，先查询状态。
+模态对话框必须命名，初始焦点给标题或安全操作。弹层内聚焦的控件被禁用、隐藏或移除时，Dialog 与 Drawer 将焦点移至标题，不自动选中另一项操作。焦点已移到可用控件时保持原位。见 `kijun-dialog--busy`。Tab 在模态范围内循环，Esc 可取消，关闭后归还触发器。若触发器已删除，聚焦下一条或列表标题。请求进行中要避免并发提交，也要有超时出口。无法确认是否已写入时，先查询状态。
 
 `Dialog` 与 `Drawer` 默认允许点击蒙层取消。按下和松开都在外侧才请求关闭。从正文拖到外侧、反向拖入、滚动和点击内部留白都不关闭。`dismissOnBackdrop={false}` 只禁用蒙层关闭，保留 Esc、关闭和取消。`busy` 期间锁定蒙层、关闭按钮和 Esc。调用方同时禁用自定义页脚中的取消与提交，提供明确的等待、失败与超时处理。对未保存的输入在 `onClose` 或 `onChange` 处理离开确认。蒙层永远不能触发批准、发布或丢弃草稿。
 

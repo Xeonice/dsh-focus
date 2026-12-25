@@ -100,7 +100,7 @@ const required = new Set([
   'preview/spec.html',
   'src/system/status.ts',
   ...Object.values(pkg.bin),
-  ...globSync(['*.md', 'docs/*.md', 'examples/*', 'tokens/*.json']),
+  ...globSync(['*.md', 'docs/*.md', 'examples/**/*', 'tokens/*.json']).filter(isFile),
 ])
 const [pack] = JSON.parse(
   execFileSync('npm', ['pack', '--ignore-scripts', '--dry-run', '--json'], { encoding: 'utf8' }),

@@ -105,6 +105,18 @@ export type DropdownProps = {
   /** 禁止展开菜单。 */
   disabled?: boolean
 }
+// Keep the focused choice visible without scrolling an embedding document.
+// A fixed menu may still be waiting for its asynchronous viewport placement.
+function focusChoice(item: HTMLButtonElement) {
+  item.focus({ preventScroll: true })
+  const menu = item.parentElement
+  if (!menu) return
+  const row = item.getBoundingClientRect()
+  const frame = menu.getBoundingClientRect()
+  if (row.top < frame.top) menu.scrollTop += row.top - frame.top - menu.clientTop
+  else if (row.bottom > frame.bottom) menu.scrollTop += row.bottom - frame.bottom + menu.clientTop
+}
+
 /** 收纳一组低频且上下文明确的操作。 触发器说明对象，危险动作选中后另行确认。 */
 export function Dropdown({
   label,
@@ -124,6 +136,8 @@ export function Dropdown({
   const { root, trigger, open, dismiss, setOpen } = usePopup(align, fixed),
     id = useId(),
     last = useRef(false)
+  const choice = items.find((item) => item.value === value)?.label
+  const name = children == null && choice && !label.includes(choice) ? choice + '，' + label : label
   const enabled = () =>
     Array.from(root.current?.querySelectorAll<HTMLButtonElement>('[role=menu] > button:enabled') ?? [])
   useLayoutEffect(() => {
@@ -131,8 +145,7 @@ export function Dropdown({
       const choices = enabled()
       const selected = choices.find((button) => button.getAttribute('aria-checked') === 'true')
       const chosen = last.current ? choices.at(-1) : (selected ?? choices[0])
-      chosen?.focus({ preventScroll: true })
-      chosen?.scrollIntoView({ block: 'nearest' })
+      if (chosen) focusChoice(chosen)
     }
   }, [open])
   return (
@@ -142,7 +155,7 @@ export function Dropdown({
         className={className}
         variant={variant}
         title={label}
-        aria-label={nameFromContent ? undefined : label}
+        aria-label={nameFromContent ? undefined : name}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -161,7 +174,7 @@ export function Dropdown({
       >
         {children ?? (
           <>
-            {items.find((item) => item.value === value)?.label ?? label}
+            {choice ?? label}
             <ChevronDown size={15} aria-hidden="true" />
           </>
         )}
@@ -170,6 +183,7 @@ export function Dropdown({
         <div
           id={id}
           className="ah-layer ah-dropdown"
+          data-fixed={fixed || undefined}
           style={{ width, position: fixed ? 'fixed' : undefined }}
           aria-label={label}
           role="menu"
@@ -188,7 +202,7 @@ export function Dropdown({
                       : -1
             if (next >= 0) {
               e.preventDefault()
-              all[next].focus()
+              focusChoice(all[next])
             }
           }}
         >
@@ -305,7 +319,7 @@ export function Menu({
                         : event.key === 'Home'
                           ? link.parentElement?.firstElementChild
                           : link.parentElement?.lastElementChild
-                  if (target instanceof HTMLAnchorElement) target.focus()
+                  if (target instanceof link.ownerDocument.defaultView!.HTMLAnchorElement) target.focus()
                 }
               : undefined
           }

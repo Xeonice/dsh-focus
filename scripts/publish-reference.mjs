@@ -105,7 +105,12 @@ export function publish({ files, version }, local, useDeployKey = false) {
         const previousSkill =
           main === '78a5defe276c524b6a1820bb8fc97408fec51a85' &&
           ['skills/dsh-focus/SKILL.md', 'skills/dsh-focus/agents/openai.yaml'].includes(path)
-        if (!meta.startsWith('100644 blob ') || (!allowed.test(path) && !previousSkill))
+        // v3.2.0 was the last export with a domain checklist. Permit removal
+        // only from that published tree. It is not an allowed output path.
+        const retiredReference =
+          main === 'c90dd6818f3aef6bb9eee7d3fa111bc4da52aa5e' &&
+          path === 'skills/kijun-design/references/approval.md'
+        if (!meta.startsWith('100644 blob ') || (!allowed.test(path) && !previousSkill && !retiredReference))
           throw Error('远端存在手工文件，停止覆盖。')
       }
       const previous = [...current]

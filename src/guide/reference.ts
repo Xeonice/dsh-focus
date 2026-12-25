@@ -23,7 +23,7 @@ for (const item of references) {
   }
 }
 export function referenceFor(path: string) {
-  const raw = path.replace(/^#\//, '')
+  const raw = path.replace(/^#\//, '').replace(/^patterns\/(AppShell|QueryTable)$/, 'patterns/$1Example')
   const [kind, name] = raw.split('/')
   const route =
     kind === 'tokens'
@@ -31,7 +31,7 @@ export function referenceFor(path: string) {
       : raw === 'pages'
         ? 'pages/home'
         : raw === 'patterns'
-          ? 'patterns/AppShell'
+          ? 'patterns/AppShellExample'
           : raw === 'design'
             ? 'design/introduce'
             : [kind, name].filter(Boolean).join('/')

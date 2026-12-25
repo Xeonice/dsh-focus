@@ -4,7 +4,7 @@
 
 ## 覆盖范围
 
-对照 [Ant Design 6.7.4 组件总览](https://ant.design/components/overview-cn/)的 73 个基础条目和 6 个高级组合。按主要用途归类，已有 12 个对应组件，本次增加 59 个常用组件、1 个列表迁移组件和 1 组 TypeScript 工具。再加上 12 个 Kijun 专用组件，包内共有 84 个 React 导出。高级组合在项目中装配，单独计入业务模式。
+对照 [Ant Design 6.7.4 组件总览](https://ant.design/components/overview-cn/)的 73 个基础条目和 6 个高级组合。按主要用途归类，已有 12 个对应组件，本次增加 59 个常用组件、1 个列表迁移组件和 1 组 TypeScript 工具。再加上 23 个 Kijun 专用组件，包内共有 95 个 React 导出。高级组合在项目中装配，单独计入业务模式。
 
 ### 1.2 到 1.3 的变化
 
@@ -22,7 +22,7 @@
 ### 选型边界
 
 - **如何判断覆盖。** 一项对应一个主要场景，有可导入的实现、属性声明、交互示例和使用规则。此处只比较用途。数据类型、属性、插槽、国际化和扩展选项均以 Kijun 的导出为准，不能直接把 Ant 参数传过来。
-- **如何找到同义组件。** `npm run --silent design -- show Modal --json` 会返回 `Dialog` 的导入、属性和真实 Story ID。查 `ProTable` 会返回 `QueryTable` 的组合规则，不会生成虚构的导入。
+- **如何找到同义组件。** `npm run --silent design -- show Modal --json` 会返回 `Dialog` 的导入、属性和真实 Story ID。查 `ProTable` 会返回 `QueryTableExample` 的组合场景。查 `QueryTable` 可直接查看公开组件 API。
 - **如何处理旧列表。** 上游总览将 List 标为已废弃。少量可变高记录用 RecordList，横向比较用 DataTable，定高只读长列表用 VirtualList。参见 [Listy 文档](https://ant.design/components/listy-cn/)。
 - **范围明确后再接入。** DatePicker 和 TimePicker 复用系统的单值选择器。Upload 校验本地附件并返回文件列表，传输和重试由业务端处理。VirtualList 适合定高只读记录。ConfigProvider 管理局部主题、语言标记、方向与禁用范围，翻译由应用提供。
 - **两端保持一致。** 查询条件、表单、分页、抽屉和错误反馈使用同一组公开组件。后台入口只切换身份和数据范围。高风险审批仍执行[审批规范](05-agent-harness-patterns.md)。
@@ -167,7 +167,7 @@ type ButtonStyle = GetProp<typeof Button, 'variant'>
 | --- | --- | --- | --- |
 | ProLayout | [后台布局](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/ConsoleLayout) | Layout、SegmentedControl、Descriptions、Statistic、Grid、Tag | 切换分区只改变当前任务区，保留全局环境。 |
 | ProForm | [策略表单](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/PolicyForm) | Form、Field、InputNumber、Progress、Notice | 使用明确的单位，保留用户草稿并区分校验与发布。 |
-| ProTable | [查询表格](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/QueryTable) | Field、DataTable、Pagination、EmptyState、Status | 先筛选和排序，再对结果分页。更改查询后回到第一页。 |
+| ProTable | [查询表格](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/QueryTableExample) | QueryTable、Status | 先筛选和排序，再对结果分页。更改查询后回到第一页。 |
 | ProDescriptions | [资源详情](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/ResourceDetails) | Card、Descriptions、Status、Collapse、Timeline | 分开标识实时状态和历史快照，证据按时间顺序展示。 |
 | ProList | [产物清单](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/ArtifactList) | SegmentedControl、RecordList、Drawer、Button、Descriptions | 资源摘要提供稳定标识，查看详情后返回同一范围。 |
 | EditableProTable | [行内编辑](https://kijun.douglasdong.com/bundle/preview/spec.html#/patterns/EditableTable) | DataTable、InputNumber、Button、Space、Message | 每次只编辑一行，提交前提示上限，取消后清理未保存的输入。 |

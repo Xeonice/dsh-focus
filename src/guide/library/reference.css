@@ -202,7 +202,8 @@
   max-width: 100%;
   min-width: 0;
 }
-.rf-reference .fc-live [data-surface='example'] {
+.rf-reference .fc-live [data-surface='example'],
+.g-preview-body [data-surface='example'] {
   display: block;
   place-items: normal;
   min-width: 0;
@@ -336,4 +337,42 @@
   .g-top .g-product {
     display: none;
   }
+}
+
+/* Layout components need the real content width. Fit-content can otherwise
+   resolve to zero for CSS containers or leave only a single glyph per line. */
+.rf-reference
+  .fc-details
+  .ds-stage:is(
+    .ex-AppShell,
+    .ex-QueuePage,
+    .ex-PageHeader,
+    .ex-RecordBrowser,
+    .ex-QueryTable,
+    .ex-EvidenceBlock,
+    .ex-ChangeSummary,
+    .ex-DetailLayout,
+    .ex-FormPreviewLayout,
+    .ex-ReviewLayout
+  )
+  > .fc-live {
+  width: 100%;
+  max-width: 100%;
+}
+.rf-reference .fc-details .ds-stage:is(.ex-AppShell, .ex-QueuePage) {
+  padding: 0;
+}
+.rf-reference .fc-live > .g-page-viewport {
+  width: 100%;
+  position: relative;
+  overflow: clip;
+  border-radius: var(--ah-radius-detail);
+}
+.g-page-viewport > iframe {
+  display: block;
+  border: 0;
+  position: absolute;
+  inset: 0 auto auto 0;
+  max-width: none;
+  transform-origin: top left;
 }

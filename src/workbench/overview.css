@@ -115,33 +115,8 @@
     --ws-gutter: 22px;
     --ws-shell-h: var(--ah-shell-mobile);
   }
-  .shell {
-    display: block;
-  }
-  .side {
-    display: none;
-  }
-  .nav-open .side {
-    display: flex;
-  }
-  body:has(.nav-open) {
-    overflow: hidden;
-  }
-  .open-nav,
-  .quick-search {
-    display: inline-flex;
-  }
-  .top {
-    padding-inline: 14px 20px;
-  }
-  .breadcrumb {
-    gap: 9px;
-  }
   main {
     padding-block: 24px;
-  }
-  .user-tools {
-    gap: 5px;
   }
   .metric {
     padding-inline: 12px;
@@ -169,24 +144,6 @@
   :root {
     --ws-gutter: 16px;
     --ws-h: 34px;
-  }
-  .top {
-    padding: 0 14px 0 9px;
-  }
-  .workspace,
-  .breadcrumb .slash {
-    display: none;
-  }
-  .breadcrumb {
-    gap: 4px;
-  }
-  .project-picker {
-    padding-inline: 4px;
-    gap: 3px;
-    font-size: 13px;
-  }
-  .user-tools {
-    gap: 2px;
   }
   .page-head {
     margin-bottom: 18px;
@@ -230,12 +187,6 @@
   }
   .metric {
     padding-inline: 10px;
-  }
-  .quick-search {
-    display: none;
-  }
-  .project-picker .project-mark {
-    display: none;
   }
   .page-head h1 {
     font-size: 20px;

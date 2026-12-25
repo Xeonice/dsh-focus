@@ -9,6 +9,19 @@ import { ChapterLinks } from '../../.storybook/DocParts'
 
 <ChapterLinks />
 
+## 按页面接入
+
+完整应用先在根布局装配 `AppShell`。传入 account 后，顶栏只显示头像，按 Enter 打开 `AccountMenu`。完整首页直接放 `QueuePage`。嵌入已有宿主的队列使用 `SplitView`。页面组件的使用规则列出检查目标和修复建议。
+
+```sh
+npx --no-install kijun preflight ui --frame app --content queue --json
+npx --no-install kijun show kijun-appshell--default --json
+npx --no-install kijun show kijun-appshell--expanded --json
+npx --no-install kijun show kijun-accountmenu--opened --json
+```
+
+在 `kijun.json` 的 pages 中登记入口后，执行 `kijun preflight ui --page home --project --json`。构建后执行 `kijun browser --page home --engine all --record`。各页独立声明外框、内容与能力。只有完整首页需要验证两条可选记录、长详情和滚动返回。其他内容按需使用 `PageHeader`、`RecordBrowser`、`QueryTable`、`EvidenceBlock`、`ChangeSummary`、`DetailLayout`、`FormPreviewLayout` 和 `ReviewLayout`。
+
 ## 先安装项目规则
 
 按[快速开始](?path=/docs/快速开始--使用规范)安装本地包。在业务项目根目录执行 `npx --no-install kijun init src`。它把[消费方规则](./bundle/examples/AGENTS.md)追加到 `AGENTS.md`，将版本与检查范围写入 `kijun.json`。已有项目可以先加 `--dry-run`。如果 Agent 使用其他规则入口，在该入口引用同一份文件。
@@ -26,14 +39,22 @@ npx --no-install kijun skill
 
 示例操作栏的「反馈此示例」会把版本、主题和 Story ID 带到反馈弹窗。下载后先脱敏，通过内部渠道交给维护者。可对照[审批原因草稿](?path=/story/kijun-dialog--draft)和[一次性确认词](?path=/story/kijun-dialog--typed)了解如何复现与回填。
 
-## 在写审批页前准备反例
+## 预检视觉与交互
 
-先按布局生成验收计划。无队列用 `standalone`，队列页用 `queue`，带导航的完整首页用 `shell`。先验证两条同名工单不会换单，再验证在原弹窗查明未写入后需要重新确认。配置写好后执行第二条命令检查缺项。两步都不执行项目代码。
+单页选 `standalone`，嵌入队列选 `queue`，带完整导航的分栏首页选 `shell`。第一条在动工前查看令牌、布局和交互参照。第二条在构建前检查源码与配置。两者都不会执行项目配置。
 
 ```sh
-npx --no-install kijun preflight approval --layout shell --json
-npx --no-install kijun preflight approval --layout shell --config kijun.browser.mjs --json
+npx --no-install kijun preflight ui --layout queue --json
+npx --no-install kijun preflight ui --layout queue --project --config kijun.browser.mjs --json
 ```
+
+| 预检位置 | 实际检查 |
+| --- | --- |
+| 视觉 | 令牌用途、固定字号与间距、圆角、阴影、时长和可解析的浅深色文字对比度 |
+| 交互 | 控件名称、正数 tabIndex、焦点样式、受控输入与弹层的回调 |
+| 声明 | 选择器、Story ID、play 子集、自定义场景和空实现 |
+
+`--project` 可单用，与 `kijun check` 共用源码检查。只传 `--config` 时检查验收声明。`executed: false` 表示未运行浏览器。业务规则由项目自定并独立验证。
 
 ## 合并前的检查
 
@@ -89,12 +110,12 @@ npx --no-install kijun token queue-selected
 
 在公开组件或[高级组合](?path=/docs/recipe-query-table--使用规范)的示例下点击「复制 Story ID」，就能把同一个示例交给 Agent。用 `get_reference` 查询这个 ID，读取 `selected.storyExample` 中的初始 TSX。`docsHref` 相对于同一版本的 Storybook 根目录。也可以把阅读页或 Storybook 的完整地址交给 `get_reference`。查询公开组件时，`selected.docsHref` 和 `selected.offline` 指向同一示例。需要保留自行修改的参数时，另附当前的「复制代码」结果。
 
-可用 Ant 组件名称查询对应的 Kijun 能力。[组件对照](?path=/docs/手册-11-组件对照--使用规范)说明了三种结果。`Modal` 对应可导入的 `Dialog`，`ProTable` 对应需要组合的 `QueryTable`，`GetProp` 只用作类型。
+可用 Ant 组件名称查询对应的 Kijun 能力。[组件对照](?path=/docs/手册-11-组件对照--使用规范)说明了三种结果。`Modal` 对应可导入的 `Dialog`，`ProTable` 对应 `QueryTableExample` 组合，`QueryTable` 可直接导入，`GetProp` 只用作类型。
 
 以新增待审批队列为例。先找到 [Queue 文档](?path=/docs/kijun-queue--使用规范)，核对 `items`、`value` 和 `onChange`。按 [SplitView 示例](?path=/story/kijun-splitview--default)联动详情。用[任务收件箱](?path=/story/integration--task-inbox-example)检查项目切换，补充键盘、权限不足和列表为空的故事。
 
-有审批写入时，分别操作[筛选中到期](?path=/story/kijun-splitview--filtered-approval)和[回执中断后核实](?path=/story/kijun-dialog--receipt-recovery)。既要测试关闭重开，也要在同一弹窗内直接核实未写入。按原申请编号核对结果。完整首页还要验证[窄屏主导航](?path=/story/kijun-drawer--navigation)的计数和关闭焦点，并用[键盘读到只读详情末行](?path=/story/kijun-splitview--read-only)。业务故事和浏览器都应在当前详情或弹窗内核对对象，避免全局同名文字误命中。
+完整首页验证[窄屏主导航](?path=/story/kijun-drawer--navigation)的展开名称和关闭焦点，并用[键盘读到只读详情末行](?path=/story/kijun-splitview--read-only)。用项目自己的交互场景和 `play` 核实控件在实际页面上的反馈。
 
-在消费项目先用 `npx --no-install kijun check --json` 找到需复核的业务组件。先按项目 Skill 的浏览器手册配置 `kijun.browser.mjs`，再构建真实页面与业务故事。运行 `npx --no-install kijun browser --json` 检查自动结果，在本地 report.html 查看截图和待复核项。审批、权限、弹层和焦点改动加上 `--engine all --record`。
+在消费项目用 `npx --no-install kijun check --json` 查看需复核的组件。按项目 Skill 的浏览器手册配置 `kijun.browser.mjs`，再构建应用和项目故事。运行 `npx --no-install kijun browser --json`，在本地报告查看截图和待复核项。弹层、焦点和跨断点改动可加 `--engine all --record`。
 
 维护此设计系统时运行 `npm run verify`。详见 [Agent 实现手册](?path=/docs/手册-10-agent-实现--使用规范)和[仓库规则](./bundle/AGENTS.md)。

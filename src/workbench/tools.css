@@ -60,12 +60,6 @@
   .page-head {
     margin-bottom: 16px;
   }
-  .side-scroll {
-    padding-top: 6px;
-  }
-  .nav {
-    gap: 1px;
-  }
 }
 @media (max-width: 540px) {
   .layer-head {

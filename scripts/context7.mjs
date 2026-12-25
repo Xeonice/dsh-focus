@@ -101,7 +101,7 @@ function foundations(catalog) {
     '',
     '## Review a change',
     '',
-    'Keep the selected object visible while reviewing its evidence. Show the affected scope and recovery options. Separate approval from execution. Cancel without submitting. Preserve drafts if dismissal would discard edits. Check mouse, keyboard, both themes, narrow screens, errors and disabled states.',
+    'Check visual tokens, accessible names, focus and controlled inputs before building. Verify pointer and keyboard interaction, dismissal, both themes, narrow screens, errors and disabled states in the browser. Each application defines and tests its own business rules.',
     '',
     '## Semantic tokens',
     '',
@@ -198,7 +198,7 @@ export async function publicSource(
     '',
     fence(
       'sh',
-      'npx --no-install kijun skill --dry-run\nnpx --no-install kijun skill\nnpx --no-install kijun check --json',
+      'npx --no-install kijun skill --dry-run\nnpx --no-install kijun skill\nnpx --no-install kijun preflight ui --layout standalone --json\nnpx --no-install kijun check --json',
     ),
     '',
     'The Context7 library ID for this repository is ' +

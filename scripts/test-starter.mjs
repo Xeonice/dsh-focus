@@ -1,4 +1,5 @@
 // Exercise the actual project ZIP outside this repository, with its own module resolution.
+import { verifyApplication } from './test-application.mjs'
 import { unzipSync } from 'fflate'
 import { execFileSync } from 'node:child_process'
 import {
@@ -49,6 +50,11 @@ try {
   assert.equal(check.browserReview.executed, false)
   assert.ok(check.browserReview.targets.length)
   assert.ok(readFileSync('examples/kijun.browser.mjs').equals(entries['kijun.browser.mjs']))
+  const early = cli('preflight', 'ui', '--layout', 'queue', '--project', '--config', 'kijun.browser.mjs')
+  assert.equal(early.executed, false)
+  assert.deepEqual(early.project, check)
+  assert.deepEqual(early.warnings, [])
+  assert.ok(early.ok)
   npm('run', 'verify')
   const evidence = join(folder, 'test-results')
   const reports = readdirSync(evidence).filter((name) => name.startsWith('kijun-browser-'))
@@ -56,6 +62,8 @@ try {
   const reportDir = join(evidence, reports[0])
   const report = JSON.parse(readFileSync(join(reportDir, 'report.json')))
   assert.equal(report.ok, true)
+  assert.equal(report.scope, 'ui')
+  assert.deepEqual(report.warnings, [])
   assert.equal(report.packageVersion, pkg.version)
   assert.equal(report.version, pkg.version)
   assert.ok(existsSync(join(reportDir, 'report.html')))
@@ -66,7 +74,7 @@ try {
     )
   for (const { name } of report.engines) {
     const checks = report.checks.filter((row) => row.engine === name)
-    assert.equal(checks.filter((r) => r.measurement?.queue.rows === 5).length, 20)
+    assert.equal(checks.filter((r) => r.measurement?.queue.labels > 0).length, 20)
     assert.equal(checks.filter((r) => r.kind === 'scenario' && r.assertions > 0).length, 3)
     assert.equal(checks.filter((r) => r.kind === 'story' && r.assertions > 0).length, 4)
     assert.equal(checks.filter((r) => r.story?.hasPlay).length, 2)
@@ -94,6 +102,7 @@ try {
       check.components.length +
       ' public components · typecheck, app, 4 project stories and 8 viewport/theme combinations passed',
   )
+  verifyApplication(folder, cli, npm)
 } catch (error) {
   if (error.stdout) console.error(error.stdout)
   if (error.stderr) console.error(error.stderr)

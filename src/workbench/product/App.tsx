@@ -210,14 +210,6 @@ export function App({ snapshot }: { snapshot?: Snapshot } = {}) {
     })
   }
   useEffect(() => {
-    const media = matchMedia('(min-width:801px)')
-    const resetNav = () => {
-      if (media.matches) mobile(false)
-    }
-    media.addEventListener('change', resetNav)
-    return () => media.removeEventListener('change', resetNav)
-  }, [])
-  useEffect(() => {
     if (!snapshot) setPersist(save(key, JSON.stringify(db)))
   }, [db])
   useLayoutEffect(() => {
@@ -266,7 +258,7 @@ export function App({ snapshot }: { snapshot?: Snapshot } = {}) {
     if (!main || (document.activeElement !== document.body && document.activeElement !== main)) return
     // A decision, pause or completion can remove its trigger before the dialog returns focus.
     const fallback =
-      main.querySelector<HTMLElement>('.app-verdict') ??
+      main.querySelector<HTMLElement>('[data-kijun-region="result"]') ??
       main.querySelector<HTMLElement>('.page-actions button:enabled, .page-actions a') ??
       main.querySelector<HTMLElement>('h1') ??
       main

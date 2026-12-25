@@ -1,0 +1,1 @@
+你是唯一的消费项目实现者。先读 AGENTS.md、.agents/skills/kijun-design/SKILL.md，使用本地已安装的 Kijun 自行查询同版设计规范、实现、验证和修复。不得访问本项目以外的文件、旧项目、其他 Agent 或外部检索服务。只使用本机已安装的依赖、Kijun CLI 和 Chrome。不得更改依赖、脚手架、数据、模拟服务、检查规则、技能或规范。可写入 src（除已有文件外）、kijun.browser.mjs、tests 和自查记录。不得绕过检查或伪造结果。不要发布、发送、提交或开启常驻服务。

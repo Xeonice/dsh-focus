@@ -1,6 +1,6 @@
 {
   "name": "@douglas-agent/kijun",
-  "version": "3.2.0",
+  "version": "3.4.0",
   "themeAttribute": "data-theme",
   "themes": [
     "light",
@@ -676,7 +676,7 @@
         [
           "action",
           "ReactNode",
-          "一个相关动作"
+          "用 action 放置与提示相关的独立操作，正文只写说明，窄屏允许操作换行"
         ],
         [
           "live",
@@ -811,7 +811,7 @@
         "失败",
         "关闭并归还焦点"
       ],
-      "keyboard": "原生模态对话框。默认焦点给标题，可指定初始焦点。Esc 退出，关闭归还触发器。提交中暂时禁止关闭且必须有超时恢复。",
+      "keyboard": "原生模态对话框。默认焦点给标题，可指定初始焦点。聚焦控件失效时回到标题。Esc 退出，关闭归还触发器。提交中暂时禁止关闭且必须有超时恢复。",
       "guidance": "标题包含动词和对象。将环境、影响及不可撤销性留在最终操作附近。按下与松开都在蒙层才请求取消。关闭按钮与取消都调用 onClose，不提交。提交中锁定退出。取消时还焦到入口，原入口消失时由页面聚焦详情或队列。 审批锁定打开时的范围、申请、版本与目标。列表变化不替换快照。回执未明时关闭后再打开仍须核实原尝试。",
       "avoid": "不能默认聚焦高危提交，不能用 Enter 绕过二次确认。复杂审批放在独立页面。",
       "props": [
@@ -885,7 +885,7 @@
         "空数据",
         "横向滚动"
       ],
-      "keyboard": "表格保留原生行列关系。可排序列使用按钮并在表头设置 aria-sort。可滚动区域可聚焦。",
+      "keyboard": "表格保留原生行列关系。可排序列使用按钮并在表头设置 aria-sort。可滚动区域可聚焦。横向滚动时保留可见表名，键盘聚焦时将排序按钮和焦点框移入可视区。",
       "guidance": "数值右对齐并写单位。用业务 ID 做 rowKey。onSort 只通知排序方向，调用方必须传回已排序的数据与 sort。",
       "avoid": "不要将整个表格伪装成栅格控件。禁止用数组下标作可变列表的键。",
       "props": [
@@ -1341,7 +1341,7 @@
         [
           "gap",
           "Gap",
-          "使用 4px 间距级别。"
+          "可选间距为 0、4、8、12、16、20、24、32px。"
         ],
         [
           "vertical",
@@ -1351,12 +1351,12 @@
         [
           "wrap",
           "boolean",
-          "空间不足时允许内容换行。"
+          "空间不足时换行。横排默认开启，竖排默认保持单列。"
         ],
         [
           "align",
           "'center'|'start'|'end'|'stretch'|'baseline'",
-          "交叉轴对齐方式。"
+          "交叉轴默认居中。纵向标题与说明用 start，等宽字段用 stretch。"
         ],
         [
           "justify",
@@ -1417,7 +1417,7 @@
         [
           "gap",
           "Gap",
-          "使用 4px 间距级别。"
+          "可选间距为 0、4、8、12、16、20、24、32px。"
         ]
       ],
       "tokens": [
@@ -1528,7 +1528,7 @@
         [
           "gap",
           "Gap",
-          "使用 4px 间距级别。"
+          "可选间距为 0、4、8、12、16、20、24、32px。"
         ]
       ],
       "tokens": [
@@ -1569,7 +1569,7 @@
         [
           "gap",
           "Gap",
-          "使用 4px 间距级别。"
+          "可选间距为 0、4、8、12、16、20、24、32px。"
         ],
         [
           "vertical",
@@ -3135,6 +3135,11 @@
           "包含字段名与校验规则的控件。"
         ],
         [
+          "submitOpensDialog",
+          "boolean",
+          "提交需打开确认框时启用，取消时保留提交按钮的焦点返回路径。"
+        ],
+        [
           "submitLabel",
           "ReactNode",
           "提交动作，应说明操作对象。"
@@ -4195,7 +4200,7 @@
         "焦点受限",
         "返回"
       ],
-      "keyboard": "打开后焦点进入抽屉。Tab 在抽屉中移动，Esc 关闭并还原焦点。",
+      "keyboard": "打开后焦点进入抽屉。聚焦控件失效时回到标题。Tab 在抽屉中移动，Esc 关闭并还原焦点。",
       "guidance": "保留列表与滚动位置。默认点击蒙层关闭，受控编辑关闭前检查未保存字段。窄屏主导航用 variant=\"navigation\"，从起点展开，宽度受视口限制。选择项目、按 Esc 或跨入桌面时关闭，恢复有效焦点。",
       "avoid": "不能用透明背景让底层表格穿过正文。",
       "props": [
@@ -5153,7 +5158,715 @@
     },
     {
       "name": "AppShell",
-      "title": "应用壳层",
+      "title": "应用外框",
+      "category": "Kijun 专用",
+      "kind": "react",
+      "scene": "home",
+      "purpose": "在完整应用的根布局使用一次，工作台和后台共享导航、顶栏和账户。",
+      "anatomy": [
+        "导航轨",
+        "侧栏调宽",
+        "顶栏",
+        "工作区",
+        "项目",
+        "账户",
+        "正文"
+      ],
+      "states": [
+        "收起",
+        "展开",
+        "调宽",
+        "窄屏抽屉",
+        "匿名"
+      ],
+      "keyboard": "Tab 从跳至主内容开始。回车展开，焦点随开关移动。分隔柄支持方向键与 Enter。抽屉 Esc 还焦。",
+      "guidance": "桌面导航默认收起为 60px，展开按钮在 56px 顶栏首位，收起按钮与字标同行。默认展开 228px。800px 及以下复用不透明抽屉。项目默认显示首字，同首字可分配不同的项目标志。传入 account 只显示头像入口，队列首页把 QueuePage 作为直接内容。",
+      "avoid": "已有宿主时不要嵌套外框。不要另画展开按钮、常驻身份行和第二层分栏。",
+      "props": [
+        [
+          "workspace / navigation",
+          "string / readonly item[]",
+          "工作区及主导航的地址、名称与图标"
+        ],
+        [
+          "account / project",
+          "AccountMenuProps / string 或项目配置",
+          "已登录用户传账户数据，项目首项表示全部范围"
+        ],
+        [
+          "admin / environment",
+          "boolean / string",
+          "管理后台标记与简短环境名，如生产、预发、PROD 或 STAGING。窄屏也应能看全标记。"
+        ],
+        [
+          "onNavigate / onHome / onSwitch / onSettings / onSearch",
+          "回调",
+          "由应用处理导航和快捷操作"
+        ],
+        [
+          "theme / onToggleTheme / notifications",
+          "主题、回调、通知配置",
+          "应用切换主题，通知说明名称及数量"
+        ],
+        [
+          "labels / defaultCollapsed",
+          "名称配置 / boolean",
+          "允许改操作名，不改变开关位置"
+        ],
+        [
+          "drawerOpen / onDrawerChange / dismissOnBackdrop",
+          "boolean / 回调 / boolean",
+          "可受控的窄屏抽屉"
+        ],
+        [
+          "feedback / children",
+          "ReactNode",
+          "全局反馈和页面内容"
+        ]
+      ],
+      "tokens": [
+        "--ah-rail-width",
+        "--ah-sidebar",
+        "--ah-shell-h",
+        "--ah-shell-mobile",
+        "--ah-nav-drawer-width",
+        "--ah-bg-rail",
+        "--ah-mask"
+      ],
+      "aliases": [
+        "导航轨",
+        "侧边栏",
+        "管理后台",
+        "工作台",
+        "顶栏",
+        "应用壳层",
+        "页面布局"
+      ],
+      "composeWith": [
+        "KijunMark",
+        "AccountMenu",
+        "Drawer",
+        "ResizeHandle",
+        "Menu",
+        "IconButton"
+      ]
+    },
+    {
+      "name": "AccountMenu",
+      "title": "账户菜单",
+      "category": "Kijun 专用",
+      "kind": "react",
+      "scene": "home",
+      "purpose": "统一已登录应用的账户入口。默认只显示头像，打开后查看姓名、角色和操作。",
+      "anatomy": [
+        "头像",
+        "姓名与角色",
+        "当前身份",
+        "操作"
+      ],
+      "states": [
+        "默认",
+        "打开",
+        "切换",
+        "只读",
+        "图片失败"
+      ],
+      "keyboard": "Enter 或向下键打开，方向键移动，Esc 关闭并返回头像。点击外部不抢焦点。",
+      "guidance": "向 AppShell 传 account 即可。只有外框已由宿主提供时才单独挂载。允许隐藏照片，使用姓名缩写作为后备。",
+      "avoid": "不在头像旁常驻姓名或角色。身份切换和授权由业务方确认。",
+      "props": [
+        [
+          "name / role / initials / src",
+          "string",
+          "姓名、角色、头像缩写与图片"
+        ],
+        [
+          "tone",
+          "1 / 2 / 3",
+          "使用主题内的头像底色"
+        ],
+        [
+          "actionLabel / description",
+          "string",
+          "入口名称和菜单说明"
+        ],
+        [
+          "items / value / onSelect",
+          "DropdownProps['items'] / string / 回调",
+          "菜单结构、身份选中值和操作事件"
+        ]
+      ],
+      "tokens": [
+        "--ah-avatar-1",
+        "--ah-avatar-1-ink",
+        "--ah-avatar-shadow",
+        "--ah-popup",
+        "--ah-focus-ring"
+      ],
+      "aliases": [
+        "用户头像",
+        "身份菜单",
+        "个人中心"
+      ],
+      "composeWith": [
+        "Avatar",
+        "Dropdown"
+      ]
+    },
+    {
+      "name": "QueuePage",
+      "title": "队列首页",
+      "category": "Kijun 专用",
+      "kind": "react",
+      "scene": "home",
+      "purpose": "完整首页按视口并排队列和检查面板，搜索、标题保持可见，详情独立滚动。",
+      "anatomy": [
+        "队列标题",
+        "搜索与筛选",
+        "可滚动列表",
+        "详情面板"
+      ],
+      "states": [
+        "选中",
+        "无匹配",
+        "刷新",
+        "换对象",
+        "长证据",
+        "上下排列"
+      ],
+      "keyboard": "上下键或 Home、End 在队列切换。聚焦面板后可阅读到末尾，Shift+Tab 返回队列。",
+      "guidance": "只放一层 QueuePage。传入稳定的 scopeKey 与 value，同对象刷新保持阅读位置，切换范围或对象回到起点。950px 及以下上下排列，嵌入式场景使用 SplitView。",
+      "avoid": "不要另套三列网格或把搜索框放在滚动列表内。筛选和无效选择的业务策略由项目决定。",
+      "props": [
+        [
+          "title / label / count",
+          "string / string / number",
+          "列表标题、名称与总数"
+        ],
+        [
+          "scopeKey / value / onChange",
+          "string / string / 回调",
+          "作用域、有效对象和选择事件"
+        ],
+        [
+          "items / groups / statusPlacement / shortcuts",
+          "QueueItemData[] / 分组 / 位置 / boolean",
+          "已过滤的数据与队列显示选项"
+        ],
+        [
+          "query / onQueryChange / searchLabel / onClear",
+          "string / 回调 / string / 回调",
+          "搜索与清空恢复"
+        ],
+        [
+          "panelId / panelLabel / position",
+          "string / string / 定位配置",
+          "详情命名与可选的历史位置"
+        ],
+        [
+          "action / filters / footer / children",
+          "ReactNode",
+          "创建、筛选、底部提示和详情"
+        ],
+        [
+          "emptyTitle / emptyDetail",
+          "string",
+          "无匹配与未选中提示"
+        ]
+      ],
+      "tokens": [
+        "--ah-queue-width",
+        "--ah-queue-search-h",
+        "--ah-type-list",
+        "--ah-panel-bg",
+        "--ah-panel-radius",
+        "--ah-panel-inset",
+        "--ah-queue-selected-bg"
+      ],
+      "aliases": [
+        "队列首页",
+        "详情面板",
+        "检查面板",
+        "主从分栏"
+      ],
+      "composeWith": [
+        "Queue",
+        "SplitView",
+        "Field",
+        "EmptyState"
+      ]
+    },
+    {
+      "name": "PageHeader",
+      "title": "页面标题",
+      "category": "Kijun 专用",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "组织页面返回路径、标题、状态、说明和局部操作。",
+      "anatomy": [
+        "返回",
+        "主标题",
+        "说明",
+        "操作"
+      ],
+      "states": [
+        "常规",
+        "详情",
+        "多操作"
+      ],
+      "keyboard": "Tab 按照返回链接、标题后的操作顺序移动。",
+      "guidance": "普通页面用 23px 主标题，队列首页使用 QueuePage 内置的标题。",
+      "avoid": "不要在顶栏放重复的页面标题。",
+      "props": [
+        [
+          "title / tag / desc / tools",
+          "ReactNode",
+          "主标题、状态、说明和操作"
+        ],
+        [
+          "back",
+          "readonly [string, string]",
+          "返回链接的名称和地址"
+        ]
+      ],
+      "tokens": [
+        "--ah-type-detail",
+        "--ah-space-10",
+        "--ah-text-primary"
+      ],
+      "aliases": [
+        "页头",
+        "详情标题"
+      ],
+      "composeWith": [
+        "Link",
+        "Icon"
+      ]
+    },
+    {
+      "name": "RecordBrowser",
+      "title": "记录浏览",
+      "category": "Kijun 专用",
+      "kind": "react",
+      "scene": "tasks",
+      "purpose": "逐条选择对象并查看摘要，保留返回位置。",
+      "anatomy": [
+        "筛选",
+        "列表",
+        "摘要"
+      ],
+      "states": [
+        "选中",
+        "空结果",
+        "未选中",
+        "返回"
+      ],
+      "keyboard": "方向键切换，Home 和 End 到首尾，详情返回后聚焦原对象。",
+      "guidance": "传入筛选后的记录与有效的选中 ID。摘要中提供进入完整详情的链接。",
+      "avoid": "不要在过滤后继续展示已移出结果集的摘要。",
+      "props": [
+        [
+          "label / panelLabel / panelId",
+          "string",
+          "列表、摘要名称与可选锚点"
+        ],
+        [
+          "items / value / onChange",
+          "QueueItemData[] / string / 回调",
+          "受控数据、当前对象及选择事件"
+        ],
+        [
+          "tools / empty / children",
+          "ReactNode",
+          "筛选工具、空态和当前摘要"
+        ],
+        [
+          "restoreFocus",
+          "boolean",
+          "重新挂载时还焦到选中行"
+        ]
+      ],
+      "tokens": [
+        "--ah-space-16",
+        "--ah-bg-surface",
+        "--ah-border-default"
+      ],
+      "aliases": [
+        "列表摘要",
+        "记录概览"
+      ],
+      "composeWith": [
+        "Queue",
+        "SplitView",
+        "EmptyState"
+      ]
+    },
+    {
+      "name": "QueryTable",
+      "title": "查询表格",
+      "category": "Kijun 专用",
+      "kind": "react",
+      "scene": "routes",
+      "purpose": "查询、排序并分页查看多列数据。",
+      "anatomy": [
+        "查询",
+        "数据表",
+        "分页"
+      ],
+      "states": [
+        "本地",
+        "服务端",
+        "加载中",
+        "失败",
+        "无匹配"
+      ],
+      "keyboard": "Tab 访问表头排序与分页。窄屏排序时表名保持可见。异步加载后回到排序列或当前页，重试成功后回到表格。清空查询回到搜索框。用户主动移开焦点时保持原位。",
+      "guidance": "仅在本地模式传入全量记录和匹配算法。远程模式传入当前页与总数，由项目处理请求与错误。自动行标题列至少 100px，其余自动列至少 80px。为长编号按需设置列宽。",
+      "avoid": "不要将已经分页的记录再次切片。",
+      "props": [
+        [
+          "caption / searchLabel / placeholder",
+          "string",
+          "表名、搜索名称和输入提示"
+        ],
+        [
+          "rows / columns / rowKey",
+          "T[] / Column<T>[] / 回调",
+          "数据、列和稳定行键"
+        ],
+        [
+          "value / defaultValue / onChange",
+          "QueryState / QueryState / 回调",
+          "受控查询、初值及完整查询事件"
+        ],
+        [
+          "pageSize / remote",
+          "number / { total: number }",
+          "分页大小与可选的服务端总数"
+        ],
+        [
+          "matches / compare",
+          "回调",
+          "本地搜索与比较，默认搜索行键"
+        ],
+        [
+          "loading / error / onRetry / emptyTitle",
+          "boolean / string / 回调 / string",
+          "加载、错误、重试和空结果文案"
+        ],
+        [
+          "tools",
+          "ReactNode",
+          "附加操作"
+        ]
+      ],
+      "tokens": [
+        "--ah-space-16",
+        "--ah-text-primary",
+        "--ah-focus-ring"
+      ],
+      "aliases": [
+        "分页查询",
+        "远程分页"
+      ],
+      "composeWith": [
+        "Field",
+        "Button",
+        "DataTable",
+        "EmptyState",
+        "Pagination",
+        "Notice"
+      ]
+    },
+    {
+      "name": "EvidenceBlock",
+      "title": "证据区",
+      "category": "Kijun 专用",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "展示可核对的脱敏文本、静态日志或代码差异。",
+      "anatomy": [
+        "标题",
+        "内容",
+        "复制反馈"
+      ],
+      "states": [
+        "文本",
+        "日志",
+        "差异",
+        "复制失败"
+      ],
+      "keyboard": "有溢出时 Tab 进入证据区，可用方向键和 End 读到末尾。",
+      "guidance": "先由业务脱敏。日志保留长行，差异复用 CodeDiff。桌面 QueuePage 详情统一纵向滚动，日志只在本地横滚。",
+      "avoid": "不要把复制成功当成写入成功，也不要给普通 pre 强加名称。",
+      "props": [
+        [
+          "title / text",
+          "string / string 或 DiffLine[]",
+          "名称与脱敏后的原文或差异行"
+        ],
+        [
+          "format / lineNumbers",
+          "text、log、diff / boolean",
+          "展示格式和差异行号"
+        ],
+        [
+          "copyable / onCopy",
+          "boolean / 回调",
+          "复制开关和异步复制实现"
+        ]
+      ],
+      "tokens": [
+        "--ah-font-mono",
+        "--ah-text-secondary",
+        "--ah-bg-surface"
+      ],
+      "aliases": [
+        "代码块",
+        "日志证据"
+      ],
+      "composeWith": [
+        "CodeDiff",
+        "IconButton",
+        "Icon"
+      ]
+    },
+    {
+      "name": "ChangeSummary",
+      "title": "变更摘要",
+      "category": "Kijun 专用",
+      "kind": "react",
+      "scene": "changes",
+      "purpose": "按字段对齐已计算和脱敏的变更前后值。",
+      "anatomy": [
+        "字段名",
+        "原值",
+        "新值"
+      ],
+      "states": [
+        "变更",
+        "空值",
+        "无变更"
+      ],
+      "keyboard": "保留原生表头与行头，字段和值可按阅读顺序逐行核对。",
+      "guidance": "提供稳定字段键，区分未设置、空串、0 和 false。",
+      "avoid": "不要根据颜色推断变更的风险。源码比较使用 EvidenceBlock。",
+      "props": [
+        [
+          "caption / fieldLabel / hideCaption",
+          "string / string / boolean",
+          "表格名称、字段列标题和是否隐藏可见表名"
+        ],
+        [
+          "rows",
+          "ChangeRow[]",
+          "稳定字段、原值与新值"
+        ],
+        [
+          "empty",
+          "ReactNode",
+          "没有变化时的说明"
+        ]
+      ],
+      "tokens": [
+        "--ah-bg-error",
+        "--ah-bg-positive",
+        "--ah-text-primary"
+      ],
+      "aliases": [
+        "字段对比",
+        "变化摘要"
+      ],
+      "composeWith": [
+        "DataTable"
+      ]
+    },
+    {
+      "name": "DetailLayout",
+      "title": "详情布局",
+      "category": "Kijun 专用",
+      "kind": "react",
+      "scene": "run",
+      "purpose": "将对象导航、返回入口与正文按容器宽度组织。",
+      "anatomy": [
+        "上下文",
+        "返回",
+        "标题",
+        "正文"
+      ],
+      "states": [
+        "宽屏",
+        "窄屏",
+        "无上下文"
+      ],
+      "keyboard": "Tab 到返回入口和正文操作，在隐藏上下文列时仍须有返回路径。",
+      "guidance": "正文用 header 传入 PageHeader 参数，或让路由子页负责渲染同一个 PageHeader。",
+      "avoid": "不要把必需操作仅放在辅助列，不在已有详情内重复套分栏。",
+      "props": [
+        [
+          "header",
+          "PageHeaderProps",
+          "返回链接、主标题和操作"
+        ],
+        [
+          "context / children",
+          "ReactNode",
+          "辅助内容和必要正文"
+        ]
+      ],
+      "tokens": [
+        "--ah-detail-p",
+        "--ah-context-width",
+        "--ah-detail-shadow"
+      ],
+      "aliases": [
+        "对象详情",
+        "详情面板"
+      ],
+      "composeWith": [
+        "PageHeader"
+      ]
+    },
+    {
+      "name": "FormPreviewLayout",
+      "title": "表单预览",
+      "category": "Kijun 专用",
+      "kind": "react",
+      "scene": "edit",
+      "purpose": "填写具名字段后核对只读预览并执行操作。",
+      "anatomy": [
+        "字段",
+        "预览",
+        "取消",
+        "提交"
+      ],
+      "states": [
+        "编辑",
+        "校验失败",
+        "忙碌",
+        "提交失败"
+      ],
+      "keyboard": "按字段、预览、操作顺序阅读。原生校验失败时聚焦字段，异步校验通过 errorField 定位。",
+      "guidance": "同步更新预览，提交返回 Promise 或设置 busy。业务项目管理草稿与服务端校验。",
+      "avoid": "不要在预览区放置参与提交的字段。取消不应触发提交或自动清空。",
+      "props": [
+        [
+          "label / previewLabel",
+          "string",
+          "表单名称和预览名称"
+        ],
+        [
+          "children / status / preview / footer",
+          "ReactNode",
+          "字段、草稿状态、只读预览和额外操作"
+        ],
+        [
+          "submitOpensDialog",
+          "boolean",
+          "提交需打开确认框时启用，取消时保留提交按钮的焦点返回路径。"
+        ],
+        [
+          "submitLabel / onSubmit",
+          "ReactNode / 回调",
+          "主操作以及收到 FormData 后的提交回调"
+        ],
+        [
+          "submitDisabled / busy",
+          "boolean",
+          "禁用提交与锁定操作"
+        ],
+        [
+          "onCancel / cancelLabel",
+          "回调 / string",
+          "取消回调和按钮文案"
+        ],
+        [
+          "errorField",
+          "string",
+          "提交出错后的首个字段名"
+        ]
+      ],
+      "tokens": [
+        "--ah-space-16",
+        "--ah-space-20",
+        "--ah-border-default"
+      ],
+      "aliases": [
+        "编辑预览",
+        "表单布局"
+      ],
+      "composeWith": [
+        "Form",
+        "Card",
+        "Notice",
+        "Button"
+      ]
+    },
+    {
+      "name": "ReviewLayout",
+      "title": "审阅布局",
+      "category": "Kijun 专用",
+      "kind": "react",
+      "scene": "approvals",
+      "purpose": "并排阅读待办、证据和决定，窄屏用选择器切换对象。",
+      "anatomy": [
+        "待办",
+        "证据",
+        "决定",
+        "回执"
+      ],
+      "states": [
+        "待处理",
+        "只读",
+        "处理中",
+        "完成",
+        "空结果"
+      ],
+      "keyboard": "方向键浏览链接，Enter 切换。窄屏使用菜单。触发器被移除后回到回执或证据。",
+      "guidance": "由项目传入可用操作、证据、结果与稳定 ID。配合 Dialog 确认高风险操作。",
+      "avoid": "不要在布局组件内判断角色权限或自动执行写入。",
+      "props": [
+        [
+          "label / items",
+          "string / ReviewItem[]",
+          "待办名称和可选择的记录"
+        ],
+        [
+          "value / onChange",
+          "string / 回调",
+          "受控选中项和路由事件。选中项失效时保留选择入口，隐藏旧证据和操作"
+        ],
+        [
+          "description / children / actions / result / empty",
+          "ReactNode",
+          "说明、证据、决定按钮、结果和空态"
+        ],
+        [
+          "busy",
+          "boolean",
+          "处理期间暂停选择和操作"
+        ]
+      ],
+      "tokens": [
+        "--ah-space-20",
+        "--ah-bg-tint",
+        "--ah-radius-detail"
+      ],
+      "aliases": [
+        "审批布局",
+        "待办审阅"
+      ],
+      "composeWith": [
+        "Menu",
+        "Card",
+        "Dropdown",
+        "EmptyState",
+        "Icon"
+      ]
+    },
+    {
+      "name": "AppShellExample",
+      "title": "工作台外框实例",
       "category": "产品模式",
       "kind": "pattern",
       "scene": "home",
@@ -5186,12 +5899,11 @@
         "--ah-nav-drawer-width"
       ],
       "composeWith": [
-        "KijunMark",
-        "Theme",
-        "SplitView",
-        "Queue",
-        "IconButton"
-      ]
+        "AppShell",
+        "QueuePage"
+      ],
+      "storyId": "flow--app-shell",
+      "legacyName": "AppShell"
     },
     {
       "name": "CommandPalette",
@@ -5654,8 +6366,8 @@
     },
     {
       "ant": "ProTable",
-      "name": "QueryTable",
-      "title": "查询表格",
+      "name": "QueryTableExample",
+      "title": "路由查询实例",
       "category": "高级组合",
       "kind": "pattern",
       "storyId": "compose--query-table",
@@ -5682,15 +6394,13 @@
         "--ah-focus-ring"
       ],
       "composeWith": [
-        "Field",
-        "DataTable",
-        "Pagination",
-        "EmptyState",
+        "QueryTable",
         "Status"
       ],
       "aliases": [
         "ProTable"
-      ]
+      ],
+      "legacyName": "QueryTable"
     },
     {
       "ant": "ProDescriptions",
@@ -6471,5 +7181,203 @@
         "status": "types"
       }
     ]
+  },
+  "pageContracts": {
+    "frames": {
+      "app": "AppShell",
+      "hosted": null,
+      "standalone": null
+    },
+    "contents": {
+      "queue": "QueuePage",
+      "records": "RecordBrowser",
+      "queryTable": "QueryTable",
+      "detail": "DetailLayout",
+      "formPreview": "FormPreviewLayout",
+      "review": "ReviewLayout",
+      "custom": null
+    },
+    "sizes": {
+      "header": 56,
+      "rail": 60,
+      "expanded": 228,
+      "railMin": 200,
+      "railMax": 312,
+      "toggle": 32,
+      "inset": 12,
+      "avatar": 32,
+      "accountMenu": 210,
+      "queueTitle": 19,
+      "pageTitle": 23,
+      "mobileMax": 800,
+      "mobileHeader": 52,
+      "drawer": 236,
+      "stackMax": 950,
+      "embeddedMax": 890,
+      "contextMax": 1050
+    },
+    "capabilities": {
+      "account": "AccountMenu",
+      "search": "onSearch",
+      "project": "project",
+      "notifications": "notifications",
+      "theme": "onToggleTheme"
+    },
+    "shell": {
+      "rail": "[data-kijun-region=\"rail\"]",
+      "header": "[data-kijun-region=\"header\"]",
+      "queue": "[data-kijun-region=\"queue\"]",
+      "panel": "[data-kijun-region=\"panel\"]",
+      "expand": "[data-kijun-region=\"expand\"]",
+      "openNav": "[data-kijun-region=\"openNav\"]",
+      "mark": "[data-kijun-region=\"rail\"] [data-kijun-logo=\"symbol\"]",
+      "wordmark": "[data-kijun-region=\"rail\"] [data-kijun-logo=\"wordmark\"]",
+      "drawer": "dialog[open]:has([data-kijun-region=\"rail\"])"
+    },
+    "rules": {
+      "app-frame": {
+        "component": "AppShell",
+        "check": "source+browser",
+        "expect": "完整应用只挂载一次外框，桌面导航轨、顶栏和窄屏抽屉分别适配。",
+        "fix": "在路由根使用 AppShell，嵌入内容复用宿主。",
+        "stories": [
+          "kijun-appshell--default",
+          "kijun-appshell--expanded"
+        ]
+      },
+      "app-toggle": {
+        "component": "AppShell",
+        "check": "source+browser",
+        "expect": "展开入口是顶栏首个操作，收起入口与字标同行。调整宽度后检查两侧内边距和焦点。",
+        "fix": "移除自行定位的展开收起入口，交给 AppShell。",
+        "stories": [
+          "kijun-appshell--default",
+          "kijun-appshell--expanded"
+        ]
+      },
+      "account-menu": {
+        "component": "AccountMenu",
+        "check": "source+browser",
+        "expect": "顶栏末端只显示头像，点击和 Enter 打开身份信息，Esc 关闭并还焦。",
+        "fix": "完整外框传 account，已有宿主可直接使用 AccountMenu。",
+        "stories": [
+          "kijun-accountmenu--default",
+          "kijun-accountmenu--opened",
+          "kijun-accountmenu--read-only"
+        ]
+      },
+      "embedded-queue": {
+        "component": "SplitView",
+        "check": "source+browser",
+        "expect": "嵌入式队列按 SplitView 容器宽度适配。宽度不超过 890px 时上下排列。",
+        "fix": "传入嵌入式 SplitView 的队列和详情。移除外层重复网格，保留容器的可用宽度。",
+        "stories": [
+          "kijun-splitview--default",
+          "kijun-splitview--empty"
+        ]
+      },
+      "queue-title": {
+        "component": "QueuePage",
+        "check": "source+browser",
+        "expect": "队列标题是唯一一级标题，使用列表字号。",
+        "fix": "使用 QueuePage.title，移除额外的主标题。",
+        "stories": [
+          "kijun-queuepage--default"
+        ]
+      },
+      "queue-return": {
+        "component": "QueuePage",
+        "check": "source+browser",
+        "expect": "方向键与首尾键选择，长详情在桌面独立滚动，按 PageDown 能读到日志末行。返回队列后搜索和标题仍可见。",
+        "fix": "为 QueuePage 提供稳定的 scopeKey 与 value，不要额外嵌套分栏。使用足够长的脱敏样本。",
+        "stories": [
+          "kijun-queuepage--evidence",
+          "kijun-queuepage--position",
+          "kijun-queuepage--default"
+        ]
+      },
+      "page-heading": {
+        "component": "PageHeader",
+        "check": "source+browser",
+        "expect": "内容页保留一个可读主标题，局部操作不挤压标题。",
+        "fix": "使用 PageHeader，在 DetailLayout 中也可以传 header。",
+        "stories": [
+          "kijun-pageheader--default",
+          "kijun-pageheader--narrow"
+        ]
+      },
+      "records-selection": {
+        "component": "RecordBrowser",
+        "check": "source+browser",
+        "expect": "有效选中行与摘要同时存在，选中后键盘可以继续浏览。",
+        "fix": "传入过滤后的 items 和有效 value，连接 onChange。",
+        "stories": [
+          "kijun-recordbrowser--default",
+          "kijun-recordbrowser--return-to-list"
+        ]
+      },
+      "query-state": {
+        "component": "QueryTable",
+        "check": "source+browser",
+        "expect": "搜索、表格与状态反馈可达，受控查询可更新。",
+        "fix": "服务端模式传 remote.total、当前页和 onChange，不得重复分页。",
+        "stories": [
+          "kijun-querytable--default",
+          "kijun-querytable--remote",
+          "kijun-querytable--retry"
+        ]
+      },
+      "evidence-region": {
+        "component": "EvidenceBlock",
+        "check": "source+browser",
+        "expect": "长证据支持键盘滚动。桌面队列只纵向滚动详情即可读到日志末行。",
+        "fix": "在 QueuePage 内使用 EvidenceBlock，移除额外的限高和纵向滚动。检查末行可见性。",
+        "stories": [
+          "kijun-evidenceblock--long-log",
+          "kijun-evidenceblock--copy-failed"
+        ]
+      },
+      "change-values": {
+        "component": "ChangeSummary",
+        "check": "source+browser",
+        "expect": "字段值逐行对齐，保留未设置、空字符串、0 和 false。",
+        "fix": "传已计算的 rows，使用稳定字段名或 id。",
+        "stories": [
+          "kijun-changesummary--values"
+        ]
+      },
+      "detail-back": {
+        "component": "DetailLayout",
+        "check": "source+browser",
+        "expect": "隐藏上下文后仍可从正文返回。",
+        "fix": "为 PageHeader 的 back 提供名称和地址。",
+        "stories": [
+          "kijun-detaillayout--default",
+          "kijun-detaillayout--narrow"
+        ]
+      },
+      "form-preview": {
+        "component": "FormPreviewLayout",
+        "check": "source+browser",
+        "expect": "字段、预览和提交操作可达，忙碌时提交锁定。",
+        "fix": "传具名字段、只读 preview 与 onSubmit，返回 Promise 或设置 busy。",
+        "stories": [
+          "kijun-formpreviewlayout--default",
+          "kijun-formpreviewlayout--server-error",
+          "kijun-formpreviewlayout--confirm",
+          "kijun-formpreviewlayout--busy"
+        ]
+      },
+      "review-focus": {
+        "component": "ReviewLayout",
+        "check": "source+browser",
+        "expect": "审阅选择和原始证据可达，触发器移除后恢复到结果。",
+        "fix": "传入受控记录与证据，操作与结果分别放在 actions 和 result。",
+        "stories": [
+          "kijun-reviewlayout--default",
+          "kijun-reviewlayout--read-only"
+        ]
+      }
+    }
   }
 }

@@ -1,4 +1,13 @@
 export const examples = {
+  QueuePage: `import {useState} from 'react'
+import { QueuePage } from '@douglas-agent/kijun'
+export function Inbox(){
+ const [query,search]=useState('')
+ const [id,select]=useState('r1')
+ const items=[{id:'r1',title:'编译',subtitle:'示例项目',status:'运行中'},{id:'r2',title:'检查',subtitle:'示例项目',status:'已完成'}].filter(item=>item.title.includes(query))
+ const selected=items.find(item=>item.id===id)??items[0]
+ return <QueuePage title="任务队列" panelLabel="任务详情" searchLabel="搜索任务" scopeKey="sample" items={items} query={query} onQueryChange={search} value={selected?.id} onChange={select} onClear={()=>search('')}><h2>{selected?.title}</h2></QueuePage>
+}`,
   Dialog: `import { useState } from 'react'
 import { Button, Dialog, TextArea } from '@douglas-agent/kijun'
 

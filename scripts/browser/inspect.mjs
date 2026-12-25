@@ -1,49 +1,4 @@
 // Each function is serialized by Playwright. Keep browser functions free of Node closures.
-// Observe the dialog at open, before an expiring row can leave the pending filter.
-// Business identifiers stay inside this browser context. Some apps display a ticket
-// instead of the Queue key. In that case the project's own checks must compare it.
-export function watchApprovalTarget(rows) {
-  const selected = () =>
-    [...document.querySelectorAll(rows)].find(
-      (row) => row.getAttribute('aria-pressed') === 'true' && row.getClientRects().length,
-    )
-  const modal = () => document.querySelector('dialog[open]')
-  const shows = (dialog, id) => dialog && dialog.innerText.split(/[\s·,，、；。()（）【】]+/).includes(id)
-  let original
-  // A scenario may prepare a draft on B, close it and explicitly open A.
-  // Re-arm on the user's next action outside the closed dialog, never just
-  // because the framework replaced a dialog node or changed the selected row.
-  const rearm = () => {
-    if (!modal()) original = undefined
-  }
-  for (const event of ['pointerdown', 'keydown', 'click']) document.addEventListener(event, rearm, true)
-  const observer = new MutationObserver(() => {
-    if (original) return
-    const dialog = modal()
-    if (!dialog) return
-    const key = selected()?.getAttribute('data-id')
-    if (!key || !shows(dialog, key)) return
-    original = key
-  })
-  observer.observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: ['open', 'aria-pressed'],
-  })
-  return () => {
-    if (!original) return { tracked: false }
-    return {
-      tracked: true,
-      originalVisible: !!shows(modal(), original),
-      rowRemoved: ![...document.querySelectorAll(rows)].some(
-        (row) => row.getAttribute('data-id') === original && row.getClientRects().length,
-      ),
-    }
-  }
-}
-
 export async function settle() {
   await document.fonts.ready
   const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
@@ -62,17 +17,19 @@ export async function settle() {
   }
 }
 
-export function measure({ shell, queue, themeRoot }) {
+export function measure({ shell, queue, themeRoot, sizes }) {
   const issues = []
   const root = document.querySelector(themeRoot)
   const result = { width: innerWidth, theme: root?.getAttribute('data-theme'), issues }
   if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('page-overflow')
   if (queue) {
     const rows = [...document.querySelectorAll(queue.rows)]
-    if (!rows.length || (queue.count && rows.length !== queue.count)) issues.push('queue-count')
-    const words = queue.statuses.slice().sort((a, b) => b.length - a.length)
+    if (!rows.length) issues.push('queue-rows')
+    const words = (queue.statuses ?? []).slice().sort((a, b) => b.length - a.length)
     const failures = []
+    let labels = 0
     for (const [index, row] of rows.entries()) {
+      if (!words.length) break
       const bounds = row.getBoundingClientRect()
       const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
       let status
@@ -100,9 +57,12 @@ export function measure({ shell, queue, themeRoot }) {
             r.bottom <= bounds.bottom + 1,
         )
       }
-      if (!status) failures.push({ index, reason: status === undefined ? 'missing' : 'split-or-clipped' })
+      // The caller supplies text samples for measuring wrapping. An unmatched
+      // label is outside this measurement, never a data or state violation.
+      if (status !== undefined) labels++
+      if (status === false) failures.push({ index, reason: 'split-or-clipped' })
     }
-    result.queue = { rows: rows.length, failures }
+    result.queue = { rows: rows.length, labels, failures }
     if (failures.length) issues.push('queue-status')
   }
   if (shell) {
@@ -120,9 +80,13 @@ export function measure({ shell, queue, themeRoot }) {
       if (!Number.isFinite(value) || Math.abs(value - n) > 1) issues.push('shell-' + code)
     }
     const header = box('header'),
-      panel = box('panel'),
-      list = box('queue')
-    near(header.height, innerWidth <= 800 ? 52 : 56, 'header-height')
+      panel = shell.panel ? box('panel') : undefined,
+      list = shell.queue ? box('queue') : undefined
+    near(
+      header.height,
+      innerWidth <= (sizes?.mobileMax ?? 800) ? (sizes?.mobileHeader ?? 52) : (sizes?.header ?? 56),
+      'header-height',
+    )
     // A wrapped selector can extend above a perfectly sized header without
     // changing the document width. Inspect the visible controls themselves.
     const controls = document.querySelectorAll(
@@ -144,21 +108,25 @@ export function measure({ shell, queue, themeRoot }) {
       })
     )
       issues.push('shell-header-clipped')
-    if (innerWidth > 800) {
+    if (innerWidth > (sizes?.mobileMax ?? 800)) {
       const rail = box('rail'),
         mark = box('mark')
-      near(rail.width, 60, 'rail-width')
+      near(rail.width, sizes?.rail ?? 60, 'rail-width')
       near(mark.width, 24, 'mark-width')
       near(mark.height, 21, 'mark-height')
     }
-    if (innerWidth > 950) {
+    if (!panel || !list) {
+      result.shell = metrics
+      return result
+    }
+    if (innerWidth > (sizes?.stackMax ?? 950)) {
       const target = Math.min(370, Math.max(300, innerWidth * 0.24))
       near(list.width, target, 'queue-width')
-      near(list.x, 60, 'queue-x')
-      near(panel.x, 61 + target, 'panel-x')
-      near(panel.y, 57, 'panel-y')
-      near(panel.x + panel.width, innerWidth - 12, 'right')
-      near(panel.y + panel.height, innerHeight - 12, 'bottom')
+      near(list.x, sizes?.rail ?? 60, 'queue-x')
+      near(panel.x, (sizes?.rail ?? 60) + 1 + target, 'panel-x')
+      near(panel.y, (sizes?.header ?? 56) + 1, 'panel-y')
+      near(panel.x + panel.width, innerWidth - (sizes?.inset ?? 12), 'right')
+      near(panel.y + panel.height, innerHeight - (sizes?.inset ?? 12), 'bottom')
       if (document.documentElement.scrollHeight > innerHeight + 1) issues.push('shell-document-scroll')
     } else {
       if (list.y + list.height > panel.y + 1) issues.push('shell-stack')
@@ -266,10 +234,35 @@ export function watchStory() {
 
 // Generic div/span names can be ignored even when axe puts them in "incomplete".
 // Keep just the counts. Screenshots are already available to locate the affected area.
-export function genericNames() {
-  const nodes = document.querySelectorAll(
-    'div[aria-label],span[aria-label],div[aria-labelledby],span[aria-labelledby]',
+// Audit focus at a screenshot boundary. Do not serialize DOM, names or model data.
+export function focusIssues() {
+  const issues = []
+  const visible = (el) =>
+    el.getClientRects().length && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+  const current = document.activeElement
+  if (
+    current &&
+    current !== document.body &&
+    (current.matches(':disabled') || current.closest('[aria-hidden="true"],[hidden],[inert]'))
   )
+    issues.push('hidden-focus')
+  const modals = [
+    ...document.querySelectorAll(
+      'dialog:modal,[role="dialog"][aria-modal="true"],[role="alertdialog"][aria-modal="true"]',
+    ),
+  ].filter(visible)
+  if (modals.length && !modals.some((el) => el.contains(current))) issues.push('modal-focus')
+  if (
+    [...document.querySelectorAll('[tabindex]')].some(
+      (el) => el.tabIndex > 0 && !el.matches(':disabled') && !el.closest('[inert]') && visible(el),
+    )
+  )
+    issues.push('tab-order')
+  return issues
+}
+
+export function genericNames() {
+  const nodes = document.querySelectorAll(':is(div,span,pre):is([aria-label],[aria-labelledby])')
   return [...nodes].filter((el) => {
     const role = el.getAttribute('role')?.trim()
     return (

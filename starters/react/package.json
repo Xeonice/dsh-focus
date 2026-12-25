@@ -8,10 +8,11 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "check:focus": "kijun check src",
+    "preflight": "kijun preflight ui --layout queue --project --config kijun.browser.mjs",
     "test:ui": "node tests/smoke.mjs",
     "test:browser": "kijun browser",
     "test:cross-browser": "kijun browser --engine all",
-    "verify": "npm run check:focus && npm run typecheck && npm run build && npm run build:storybook && npm run test:ui && npm run test:browser",
+    "verify": "npm run preflight && npm run typecheck && npm run build && npm run build:storybook && npm run test:ui && npm run test:browser",
     "storybook": "storybook dev --host 127.0.0.1 --port 6106 --exact-port --disable-telemetry --no-open",
     "build:storybook": "storybook build --disable-telemetry --quiet"
   },

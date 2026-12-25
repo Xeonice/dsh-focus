@@ -111,10 +111,6 @@
   white-space: pre-wrap;
   margin-top: 5px;
 }
-.app-new,
-.app-edit {
-  grid-template-columns: minmax(0, 1fr) minmax(324px, 35%);
-}
 .app-agent-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -316,42 +312,8 @@
   flex: 1;
 }
 /* Shared master and detail surfaces */
-.app-queue {
-  overflow: hidden;
-}
-.app-queue-row {
-  padding: 18px var(--pad);
-  gap: 8px;
-  position: relative;
-  overflow-wrap: anywhere;
-}
-.app-queue-row + .app-queue-row {
-  border-top: 1px solid var(--line);
-}
-.app-queue-row [data-ah-icon='ChevronRight'] {
-  color: var(--muted);
-}
-.app-queue-row[aria-current] {
-  background: var(--soft);
-}
-.app-queue-row[aria-current]:before {
-  content: '';
-  position: absolute;
-  left: 0;
-  inset-block: 0;
-  width: 2px;
-  background: var(--fg);
-}
-.app-queue-summary {
-  color: var(--fg2);
-  font-size: 13px;
-}
-.app-queue-row .app-dot {
-  font-size: 12px;
-  gap: 6px;
-}
 .app-review-top {
-  padding: 21px var(--pad);
+  padding-bottom: var(--ah-space-16);
   border-bottom: 1px solid var(--line);
 }
 .app-review-top h2 {
@@ -374,8 +336,17 @@
 .app-review-top p a svg {
   color: inherit;
 }
-.app-review-data {
-  padding: 0 var(--pad) var(--pad);
+.app-review-actions {
+  display: flex;
+  gap: var(--ah-space-12);
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  width: 100%;
+}
+.app-review-actions > span {
+  color: var(--muted);
+  font-size: var(--ah-type-meta);
 }
 .app-review-data .app-props {
   padding: 20px 0;
@@ -403,29 +374,9 @@
 .app-checks svg {
   color: var(--green);
 }
-.app-verdict {
-  padding: 16px var(--pad);
-  border-top: 1px solid var(--line);
-}
 .app-verdict p {
   margin-top: 6px;
   font-size: 13px;
-}
-.app-change-table table {
-  table-layout: fixed;
-}
-.app-change-table :is(th, td) {
-  padding: 10px 12px;
-  overflow-wrap: anywhere;
-}
-.app-change-table tbody td:nth-child(3) {
-  background: var(--ah-bg-positive);
-  color: var(--green);
-  font-weight: 510;
-}
-.app-change-table tbody td:nth-child(2) {
-  background: var(--ah-bg-error);
-  color: var(--red);
 }
 /* Admin */
 .app-ratio,
@@ -773,7 +724,7 @@
   }
 }
 .app-queue-summary,
-.app-review-body p,
+.ah-review-sheet p,
 .app-note-block p,
 .app-rule-grid p,
 .app-inset p,
@@ -781,8 +732,6 @@
 .app-head h1 {
   text-wrap: pretty;
 }
-.app-edit,
-.app-new,
 .app-run-layout,
 .app-master,
 .app-columns {

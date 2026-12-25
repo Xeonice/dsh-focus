@@ -1,45 +1,31 @@
-import { Icon, Avatar } from '@douglas-agent/kijun'
+import { Icon, DetailLayout, type AccountMenuProps } from '@douglas-agent/kijun'
 import { useState, useLayoutEffect } from 'react'
 import { type Page } from '../data'
 import { KijunHome, type QueueState } from '../Kijun'
 import { Shell, type ShellProps } from '../Shell'
-import { Picker } from '../ui'
 import { parent } from '../product/App'
 import { adminPage, Notice, useWorkspace } from '../product/common'
 import { people, type Actor } from '../product/domain'
 import { homeProps } from './model'
 import { KijunPane } from './details'
 
-function Account() {
+function useAccount(): AccountMenuProps {
   const { db, switchActor, settings } = useWorkspace()
   const who = people[db.actor]
-  return (
-    <Picker
-      header={
-        <div className="account">
-          <strong>
-            {db.actor} · {who.role}
-          </strong>
-          <span>切换演示身份</span>
-        </div>
-      }
-      className="ws-profile"
-      label={who.initials + ' ' + db.actor + '，切换身份，' + who.role}
-      align="right"
-      value={db.actor}
-      width={210}
-      options={[
-        ...Object.entries(people).map(([label, o]) => ({ value: label, label, hint: o.role })),
-        { value: 'settings', label: '工作区设置', icon: <Icon name="Settings2" size={16} />, action: true },
-      ]}
-      onSelect={(v) => {
-        if (v === 'settings') return settings()
-        switchActor(v as Actor)
-      }}
-    >
-      <Avatar name={db.actor} initials={who.initials} />
-    </Picker>
-  )
+  return {
+    name: db.actor,
+    initials: who.initials,
+    role: who.role,
+    tone: db.actor === 'Min' ? 2 : db.actor === 'Jun' ? 3 : 1,
+    actionLabel: '切换身份',
+    description: '切换演示身份',
+    value: db.actor,
+    items: [
+      ...Object.entries(people).map(([label, o]) => ({ value: label, label, hint: o.role })),
+      { value: 'settings', label: '工作区设置', icon: <Icon name="Settings2" size={16} />, action: true },
+    ],
+    onSelect: (v) => (v === 'settings' ? settings() : switchActor(v as Actor)),
+  }
 }
 export function Product({
   menu: mobile,
@@ -60,7 +46,7 @@ export function Product({
 }) {
   const kit = useWorkspace()
   const { page, scope, dark, toggle, go, write, notify, settings } = kit
-  const [collapsed, collapse] = useState(true)
+  const account = useAccount()
   const admin = adminPage(page)
   const [views, remember] = useState<Record<string, QueueState>>({})
   const viewKey = [kit.db.actor, scope, page].join(':')
@@ -82,21 +68,16 @@ export function Product({
     notify: count,
     dark,
     toggleTheme: toggle,
-    collapsed,
-    toggleNav: () => {
-      if (matchMedia('(max-width:800px)').matches) setMobile(!mobile)
-      else collapse(!collapsed)
-    },
+    setMobile,
     mobile,
     dismissOnBackdrop: kit.dismissOnBackdrop,
-    closeNav: () => setMobile(false),
     openTool: (key) => {
       setMobile(false)
       if (key === 'inbox') go(admin ? 'changes' : 'approvals')
       else if (key === 'palette') openSearch()
       else settings()
     },
-    account: <Account />,
+    account,
     feedback,
   }
   const pane = ['run', 'route', 'event', 'edit', 'new', 'add'].includes(page)
@@ -107,6 +88,7 @@ export function Product({
           {!write && <Notice>正在使用观察者身份。可通过账户菜单切换身份。</Notice>}
           <KijunHome
             key={viewKey}
+            scopeKey={viewKey}
             {...homeProps(kit, create)}
             view={views[viewKey]}
             updateView={(patch) =>
@@ -116,8 +98,11 @@ export function Product({
         </>
       ) : (
         <div className={'ws-body app-shell' + (pane ? ' ws-split' : '')} data-scene={page}>
-          {pane && <KijunPane key={kit.db.actor + scope} />}
-          <div className="ws-page">{content}</div>
+          {pane ? (
+            <DetailLayout context={<KijunPane key={kit.db.actor + scope} />}>{content}</DetailLayout>
+          ) : (
+            <div className="ws-page">{content}</div>
+          )}
         </div>
       )}
     </Shell>

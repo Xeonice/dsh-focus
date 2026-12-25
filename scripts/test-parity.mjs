@@ -240,7 +240,7 @@ export async function verifyParity(page, origin) {
   await checkSourceScroll(page, page, '重置示例')
   await page.setViewportSize({ width: 1240, height: 800 })
   await native()
-  await chapter('patterns/QueryTable')
+  await chapter('patterns/QueryTableExample')
   await checkSourceScroll(page, canvas, '收起代码')
 
   // file: remains usable without a localhost server or cross-origin fetch.

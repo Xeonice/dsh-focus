@@ -111,12 +111,28 @@ function measure() {
     text.push(...names)
     actions.forEach((el, index) => record(id + '/action-' + index, el, anchor))
     record(id + '/content', example.querySelector('.fc-live'), anchor)
-    for (const node of example.querySelectorAll('.fc-live [class*="ah-"]')) {
-      if (typeof node.className === 'string') record(id + '/' + node.classList[0], node, anchor)
+    const frame = example.querySelector('.g-page-viewport iframe')
+    const surface = frame?.contentDocument?.body ?? example.querySelector('.fc-live')
+    if (!surface.clientWidth || !surface.clientHeight) throw Error('Empty example: ' + id)
+    if (frame) {
+      const doc = frame.contentDocument
+      const panel = doc.querySelector('[data-kijun-region="panel"]')
+      const min = doc.documentElement.clientWidth > 950 ? 400 : 200
+      if (
+        doc.documentElement.scrollWidth > doc.documentElement.clientWidth + 1 ||
+        (panel && panel.clientWidth < min)
+      )
+        throw Error('The preview panel was squeezed in ' + id)
+      if (!doc.querySelector('[data-kijun-region=app],[data-kijun-region=queue]'))
+        throw Error('Missing page ' + id)
+    }
+    for (const node of surface.querySelectorAll('[class*="ah-"]')) {
+      if (typeof node.className === 'string')
+        record(id + '/' + node.classList[0], node, frame ? { left: 0, top: 0, x: 0, y: 0 } : anchor)
     }
     samples.push([
       id,
-      example.querySelector('.fc-live').innerText.trim(),
+      surface.innerText.trim(),
       example.querySelector('.rf-source code.g-syntax[data-language=tsx]').textContent,
     ])
   }
@@ -173,11 +189,59 @@ async function inspect(page, { id, route, width, theme, canvas, parts }, reader)
     await document.fonts.ready
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
   })
+  for (const frame of page.frames().slice(1)) {
+    if (
+      await frame
+        .frameElement()
+        .then((el) => el.evaluate((n) => n.closest('.g-page-viewport') !== null))
+        .catch(() => false)
+    ) {
+      await frame.locator('[data-kijun-region=app],[data-kijun-region=queue]').first().waitFor()
+      await frame.evaluate(() => document.fonts.ready)
+    }
+  }
   const result = await page.evaluate(measure)
   assert.equal(result.theme, theme)
   assert.equal(result.samples.length, count)
   assert.ok(result.overflow <= 1, 'Horizontal overflow in ' + link)
   return result
+}
+
+async function exerciseFrame(page, width) {
+  const frame = page.frameLocator('.g-page-viewport iframe').first()
+  const region = (name) => frame.locator('[data-kijun-region="' + name + '"]').first()
+  const focus = (button) => button.evaluate((el) => el === el.ownerDocument.activeElement)
+  const trigger = region('account').locator('button').first()
+  await trigger.press('Enter')
+  await region('identity').waitFor()
+  await page.keyboard.press('Escape')
+  await region('identity').waitFor({ state: 'hidden' })
+  assert(await focus(trigger), 'Account did not return focus inside the sample')
+  if (width > 880) {
+    await region('expand').press('Enter')
+    await region('collapse').waitFor()
+    assert(await focus(region('collapse')))
+    await region('collapse').press('Enter')
+    await region('expand').waitFor()
+    assert(await focus(region('expand')))
+  } else {
+    await region('openNav').click()
+    const drawer = frame.locator('dialog[open]')
+    await drawer.waitFor()
+    await page.keyboard.press('Escape')
+    await drawer.waitFor({ state: 'hidden' })
+    assert(await focus(region('openNav')))
+  }
+  // Pointer activation after a navigation drawer must not scroll the iframe
+  // behind the reader toolbar while the floating menu is being positioned.
+  await trigger.click()
+  await region('identity').waitFor()
+  await region('search').locator('input').click()
+  await region('identity').waitFor({ state: 'hidden' })
+  const rows = region('list').locator('button[aria-pressed]')
+  await rows.first().press('ArrowDown')
+  assert.equal(await rows.nth(1).getAttribute('aria-pressed'), 'true')
+  assert(await focus(rows.nth(1)))
 }
 
 async function worker() {
@@ -210,6 +274,10 @@ async function worker() {
             box.position.every((v, i) => Math.abs(v - other.position[i]) <= 1),
             key + ' ' + box.position + ' / ' + other.position,
           )
+        }
+        if (item.route === 'components/AppShell') {
+          await exerciseFrame(reader, item.width)
+          await exerciseFrame(native, item.width)
         }
         checked++
         examples += a.samples.length

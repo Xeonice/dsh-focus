@@ -8,7 +8,6 @@ import {
   DataTable,
   Descriptions,
   Drawer,
-  EmptyState,
   Field,
   Form,
   Grid,
@@ -16,7 +15,7 @@ import {
   Layout,
   Message,
   Notice,
-  Pagination,
+  QueryTable,
   Progress,
   RecordList,
   SegmentedControl,
@@ -25,7 +24,6 @@ import {
   Status,
   Tag,
   Timeline,
-  type SortOrder,
 } from '@douglas-agent/kijun'
 
 export function ConsoleLayout() {
@@ -127,66 +125,20 @@ const resources = [
   { name: 'docs-site', latency: 450, active: true },
   { name: 'web-console', latency: 930, active: true },
 ]
-export function QueryTable() {
-  const filter = useRef<HTMLInputElement>(null)
-  const [query, search] = useState(''),
-    [page, jump] = useState(1)
-  const [sort, order] = useState<SortOrder>({ key: 'latency', direction: 'ascending' })
-  const visible = resources
-    .filter((r) => r.name.includes(query.trim().toLowerCase()))
-    .sort((a, b) => (a.latency - b.latency) * (sort.direction === 'ascending' ? 1 : -1))
+export function QueryTableExample() {
   return (
-    <Space vertical gap={16}>
-      <Field
-        type="search"
-        ref={filter}
-        label="筛选路由"
-        placeholder="输入路由名"
-        value={query}
-        onChange={(e) => {
-          search(e.target.value)
-          jump(1)
-        }}
-      />
-      <DataTable
-        caption="预发布路由"
-        rows={visible.slice((page - 1) * 3, page * 3)}
-        rowKey={(row) => row.name}
-        sort={sort}
-        onSort={(next) => {
-          order(next)
-          jump(1)
-        }}
-        columns={[
-          { key: 'name', label: '路由', rowHeader: true, cell: (row) => row.name },
-          {
-            key: 'active',
-            label: '状态',
-            cell: (row) => (
-              <Status tone={row.active ? 'positive' : 'neutral'} label={row.active ? '已启用' : '已停用'} />
-            ),
-          },
-          { key: 'latency', sortable: true, label: '延迟（ms）', align: 'end', cell: (row) => row.latency },
-        ]}
-        empty={
-          <EmptyState
-            title="没有符合条件的路由"
-            action={
-              <Button
-                onClick={() => {
-                  search('')
-                  jump(1)
-                  filter.current?.focus()
-                }}
-              >
-                清空查询
-              </Button>
-            }
-          />
-        }
-      />
-      {visible.length > 0 && <Pagination total={visible.length} pageSize={3} page={page} onChange={jump} />}
-    </Space>
+    <QueryTable
+      searchLabel="筛选路由" placeholder="输入路由名" caption="预发布路由"
+      pageSize={3} rows={resources} rowKey={row=>row.name}
+      defaultValue={{query:'',page:1,sort:{key:'latency',direction:'ascending'}}}
+      matches={(row,query)=>row.name.includes(query.toLowerCase())}
+      columns={[
+        { key:'name',label:'路由',rowHeader:true,cell:row=>row.name },
+        { key:'active',label:'状态',cell:row=><Status tone={row.active?'positive':'neutral'} label={row.active?'已启用':'已停用'}/> },
+        { key:'latency',sortable:true,label:'延迟（ms）',align:'end',cell:row=>row.latency },
+      ]}
+      emptyTitle="没有符合条件的路由"
+    />
   )
 }
 

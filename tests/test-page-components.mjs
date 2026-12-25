@@ -10,7 +10,9 @@ import { loadIndex, lookupDesign } from '../scripts/design-data.mjs'
 test('页面、示例和阅读版共用组件库，扫描未打开的条件分支', () => {
   const { files, issues, components } = inspectPages()
   assert.ok(files.includes('stories/pages/Workspace.tsx'))
-  assert.ok(components.includes('Dialog') && components.includes('ResizeHandle'))
+  assert.ok(components.includes('Dialog') && components.includes('AppShell'))
+  const frame=manifest.components.find(c=>c.name==='AppShell')
+  for (const name of ['Menu','ResizeHandle','KijunMark','Drawer','AccountMenu'])assert.ok(frame.composeWith.includes(name),name)
   assert.deepEqual(issues, [])
 })
 
@@ -61,19 +63,27 @@ test('页面说明、离线阅读快照和 Agent 按实际生成的公开组件�
     assert.deepEqual(page.rendered, [...new Set(page.rendered)].sort())
     assert.ok(page.rendered.every((name) => names.has(name)))
     assert.ok(
-      page.rendered.includes('Icon') && page.rendered.includes('Menu') && page.rendered.includes('KijunMark'),
+      page.rendered.includes('Icon') && page.rendered.includes('AppShell') && page.rendered.includes(['home','admin'].includes(id)?'QueuePage':'PageHeader'),
       story,
     )
     for (const ref of page.related.filter((r) => r.kind === 'react'))
       assert.ok(page.rendered.includes(ref.name), ref.name)
   }
   for (const [id, components] of Object.entries({
-    home: ['Queue', 'SplitView'],
-    new: ['Form', 'Radio', 'TextArea'],
-    run: ['CodeDiff', 'Tabs', 'Timeline'],
+    home: ['QueuePage'],
+    admin: ['QueuePage'],
+    new: ['DetailLayout','FormPreviewLayout', 'Radio', 'TextArea'],
+    run: ['DetailLayout','EvidenceBlock', 'Tabs', 'Timeline'],
+    route: ['DetailLayout','DataTable','Descriptions'],
+    event: ['DetailLayout','EvidenceBlock'],
+    tasks:['RecordBrowser'],
+    routes:['RecordBrowser'],
+    approvals:['ReviewLayout','EvidenceBlock'],
+    changes:['ReviewLayout','ChangeSummary'],
+    add:['DetailLayout','FormPreviewLayout','InputNumber'],
     usage: ['DataTable', 'ChartCursor', 'Statistic'],
-    edit: ['Form', 'InputNumber', 'Slider', 'DataTable'],
-    audit: ['Queue', 'Pagination'],
+    edit: ['DetailLayout','FormPreviewLayout', 'InputNumber', 'Slider', 'ChangeSummary'],
+    audit: ['RecordBrowser', 'Pagination'],
     agents: ['Card', 'Tag'],
     command: ['Dialog', 'CommandSearch'],
   }))

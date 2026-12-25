@@ -6,7 +6,7 @@
   "rules": [
     "Use named React exports from @douglas-agent/kijun and load @douglas-agent/kijun/kijun.css at the application entry.",
     "Check the version and Story ID against the installed kijun CLI before applying an example.",
-    "Use semantic --ah-* tokens in light and dark themes. Keep approval separate from execution.",
+    "Use semantic --ah-* tokens in light and dark themes. Use kijun preflight ui to check visuals and basic interactions. The host project owns business tests.",
     "Follow local AGENTS.md rules and run project checks. Keep private application data out of remote queries."
   ]
 }

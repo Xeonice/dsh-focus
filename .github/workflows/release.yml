@@ -17,7 +17,7 @@ jobs:
   verify:
     name: Verify the component library
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 60
     outputs:
       version: ${{ steps.prepare.outputs.version }}
       artifact: kijun-${{ github.run_id }}-${{ github.run_attempt }}

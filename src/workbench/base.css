@@ -163,22 +163,6 @@ h3 {
   display: inline-flex;
   min-width: 0;
 }
-.ah-popup .ah-dropdown {
-  min-width: min(9rem, calc(100vw - 16px));
-  max-width: calc(100vw - 16px);
-}
-.account {
-  padding: 7px 10px 12px;
-  border-bottom: 1px solid var(--ah-border-default);
-  margin: 0 -5px 6px;
-  padding-inline: 15px;
-  display: grid;
-  gap: 2px;
-}
-.account span {
-  font-size: 13px;
-  color: var(--ah-text-muted);
-}
 .pop-in {
   animation: appear 0.13s ease-out;
 }

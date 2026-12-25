@@ -1,26 +1,9 @@
 h1[tabindex='-1']:focus {
   outline: none;
 }
-.nav-link[aria-current] {
-  position: relative;
-}
-.nav-link[aria-current]:before {
-  content: '';
-  position: absolute;
-  width: 3px;
-  height: 15px;
-  left: 0;
-  border-radius: 2px;
-  background: currentColor;
-}
 .approval-head h4 {
   overflow-wrap: anywhere;
   min-width: 0;
-}
-@media (max-width: 540px) {
-  .rail-admin {
-    display: none;
-  }
 }
 .tiny-head,
 .tiny-action,

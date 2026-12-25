@@ -29,13 +29,13 @@ export type FlexProps = {
   children: ReactNode
   /** 默认 div。在按钮标签内仅排列图标和文本时用 span。 */
   as?: 'div' | 'span'
-  /** 使用 4px 间距级别。 */
+  /** 可选间距为 0、4、8、12、16、20、24、32px。 */
   gap?: Gap
   /** 按列排列内容。 */
   vertical?: boolean
-  /** 空间不足时允许内容换行。 */
+  /** 空间不足时换行。横排默认开启，竖排默认保持单列。 */
   wrap?: boolean
-  /** 交叉轴对齐方式。 */
+  /** 交叉轴默认居中。纵向标题与说明用 start，等宽字段用 stretch。 */
   align?: 'center' | 'start' | 'end' | 'stretch' | 'baseline'
   /** 主轴上如何分配空白。 */
   justify?: 'start' | 'center' | 'end' | 'space-between'
@@ -48,7 +48,7 @@ export function Flex({
   as: Container = 'div',
   gap = 12,
   vertical = false,
-  wrap = true,
+  wrap,
   align = 'center',
   justify = 'start',
   className = '',
@@ -60,7 +60,7 @@ export function Flex({
         display: Container === 'span' ? 'inline-flex' : 'flex',
         gap: gapToken(gap),
         flexDirection: vertical ? 'column' : 'row',
-        flexWrap: wrap ? 'wrap' : 'nowrap',
+        flexWrap: (wrap ?? !vertical) ? 'wrap' : 'nowrap',
         alignItems: align,
         justifyContent: justify,
       }}
@@ -77,7 +77,7 @@ export type GridProps = {
   columns?: number
   /** 单元格的建议最小像素宽度，窄容器自动减少列数。 */
   minWidth?: number
-  /** 使用 4px 间距级别。 */
+  /** 可选间距为 0、4、8、12、16、20、24、32px。 */
   gap?: Gap
 }
 /** 把同类信息排列为随容器变化的等宽列。 按最长字段设定最窄列宽，多组指标保持共用基线。 */
@@ -140,7 +140,7 @@ export type MasonryProps = {
   columns?: number
   /** 建议列宽，单位像素。 */
   minWidth?: number
-  /** 使用 4px 间距级别。 */
+  /** 可选间距为 0、4、8、12、16、20、24、32px。 */
   gap?: Gap
 }
 /** 把高度不一的预览按列自然排布。 用于没有严格先后关系的产物或资源摘要。 */
@@ -166,7 +166,7 @@ export function Masonry({ items, columns = 3, minWidth = 160, gap = 12 }: Masonr
 export type SpaceProps = {
   /** 按阅读顺序传入内容。 */
   children: ReactNode
-  /** 使用 4px 间距级别。 */
+  /** 可选间距为 0、4、8、12、16、20、24、32px。 */
   gap?: Gap
   /** 改为纵向间隔。 */
   vertical?: boolean

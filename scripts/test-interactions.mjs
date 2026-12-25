@@ -190,8 +190,53 @@ export async function verifyInteractions(browser, origin, output = '') {
       await observe()
     }
   })
+  await scenario('07-review', 390, async ({ page, observe }) => {
+    // Keep test records inside this isolated browser context.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (value) => {
+            window.__copiedReview = value
+          },
+        },
+      })
+    })
+    for (const url of [
+      'iframe.html?id=review--review&viewMode=story',
+      'bundle/preview/spec.html?theme=dark#/docs/checklist',
+    ]) {
+      await page.goto(origin + url)
+      await page
+        .getByText(/业务规则由项目单独验收/)
+        .first()
+        .waitFor()
+      const item = page.getByRole('checkbox').first()
+      const reset = page.getByRole('button', { name: '重置', exact: true })
+      const dialog = page.getByRole('dialog')
+      await item.press('Space')
+      await page.getByRole('button', { name: '复制记录', exact: true }).click()
+      await page.waitForFunction(() => window.__copiedReview?.includes('- [x]'))
+      assert.match(await page.evaluate(() => window.__copiedReview), /预检布局/)
+      await reset.press('Enter')
+      await dialog.waitFor()
+      await observe()
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'hidden' })
+      assert.ok(await item.isChecked())
+      assert.ok(await reset.evaluate((n) => document.activeElement === n))
+      await reset.press('Enter')
+      await dialog.getByRole('button', { name: '清空记录' }).press('Enter')
+      await dialog.waitFor({ state: 'hidden' })
+      assert.ok(!(await item.isChecked()))
+      assert.ok(await reset.isDisabled())
+      assert.ok(await reset.evaluate((n) => document.activeElement === n))
+      await page.keyboard.press('Enter')
+      assert.equal(await dialog.count(), 0)
+    }
+  })
+
   assert.deepEqual(errors, [])
-  console.log('Kijun · 6 interaction paths verified', run ? '· ' + run : '')
+  console.log('Kijun · 7 interaction paths verified', run ? '· ' + run : '')
 }
 
 export async function runBrowserChecks(check) {

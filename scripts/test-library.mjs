@@ -48,13 +48,19 @@ export async function verifyLibrary(page, origin) {
   const main = page.locator('.g-main')
   await main.getByLabel('示例', { exact: true }).selectOption('kijun-dialog--typed')
   await main.locator('.fc-example').getByRole('button', { name: '查看代码' }).click()
-  assert.match(await main.locator('.ds-example .rf-source pre').innerText(), /from ['"]@douglas-agent\/kijun['"]/)
+  assert.match(
+    await main.locator('.ds-example .rf-source pre').innerText(),
+    /from ['"]@douglas-agent\/kijun['"]/,
+  )
 
   await open('design/navigation/keyboard', '[data-example="kijun-drawer--navigation"]')
   const drawerExample = main.locator('[data-example="kijun-drawer--navigation"]')
   const opener = drawerExample.getByRole('button', { name: '打开导航', exact: true })
   await opener.click()
-  await drawerExample.getByRole('dialog').getByRole('link', { name: /审批\s*2/ }).waitFor()
+  await drawerExample
+    .getByRole('dialog')
+    .getByRole('link', { name: /审批\s*2/ })
+    .waitFor()
   await page.keyboard.press('Escape')
   await drawerExample.getByRole('dialog').waitFor({ state: 'hidden' })
   assert.ok(await opener.evaluate((element) => element === document.activeElement))
@@ -177,10 +183,22 @@ export async function verifyLibrary(page, origin) {
   })
   await page.keyboard.press('Shift+Tab')
   assert.ok(await last.evaluate((el) => el === document.activeElement))
+  // The same detail root now holds a short entry, then a long entry.
+  // Do not wait for a render frame or issue a locator query between the keys.
+  await page.keyboard.press('ArrowUp')
+  await page.waitForFunction(() => {
+    const el = document.querySelector('section[aria-label="只读审计记录"]')
+    return el?.textContent.includes('A-31') && !el.hasAttribute('tabindex')
+  })
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Tab')
+  assert.ok(await panel.evaluate((el) => el === document.activeElement && el.scrollHeight > el.clientHeight))
+  await page.keyboard.press('Shift+Tab')
+  assert.ok(await last.evaluate((el) => el === document.activeElement))
   await page.goto(origin + '?path=/docs/组件索引--使用规范')
   const canvas = page.frameLocator('#storybook-preview-iframe')
   await canvas.locator('.fc-query input').fill('ProTable')
-  await canvas.locator('.fc-tile a').filter({ hasText: 'QueryTable' }).click()
+  await canvas.locator('.fc-tile a').filter({ hasText: 'QueryTableExample' }).click()
   await page.waitForURL((u) => u.searchParams.get('path') === '/docs/recipe-query-table--使用规范')
   const queryTable = canvas.locator('.ds-recipe .ah-table')
   await queryTable.waitFor()

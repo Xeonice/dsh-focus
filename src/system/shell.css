@@ -1,0 +1,664 @@
+/* Frame styles never change body margins or the host's global element styles. */
+.ah-app-shell,
+.ah-account,
+.ah-queue-page {
+  font: var(--ah-type-body)/var(--ah-line-body) var(--ah-font-sans);
+  color: var(--ah-text-primary);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.ah-app-shell,
+.ah-app-shell *,
+.ah-queue-page,
+.ah-queue-page * {
+  box-sizing: border-box;
+}
+.ah-app-shell > .work > main {
+  container-type: inline-size;
+  /* A queue can switch the parent to flex. Keep the inline size on route changes. */
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  max-width: 1500px;
+  padding: 24px 30px;
+}
+@media (max-width: 680px) {
+  .ah-app-shell > .work > main {
+    padding: 18px 14px;
+  }
+}
+.ah-app-shell > .work > main:has(> .ah-detail-layout),
+.ah-app-shell > .work > main:has(> .ah-queue-page) {
+  padding: 0;
+  max-width: none;
+}
+.ah-app-shell > .work > main > .ah-detail-layout > .ah-detail-grid {
+  min-height: calc(100dvh - var(--ah-shell-h) - var(--review-height, 0px));
+}
+.ah-app-shell .side svg,
+.ah-app-shell .top svg {
+  display: block;
+  flex-shrink: 0;
+}
+.ah-app-shell .icon-btn,
+.ah-app-shell .project-picker {
+  height: 32px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--ah-text-secondary);
+}
+.ah-app-shell .icon-btn {
+  width: 32px;
+}
+.ah-app-shell .icon-btn:hover,
+.ah-app-shell .project-picker:hover,
+.ah-app-shell .project-picker[aria-expanded='true'] {
+  background: var(--ah-bg-selected);
+  color: var(--ah-text-primary);
+}
+.ah-app-shell .nav-search kbd,
+.ah-queue-page .queue-footer kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ah-bg-surface);
+  color: var(--ah-text-muted);
+  font: 500 var(--ah-type-micro)/1 var(--ah-font-sans);
+  min-width: 19px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid var(--ah-border-default);
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+.ah-app-shell {
+  display: grid;
+  grid-template-columns: var(--kijun-rail, var(--ah-sidebar)) minmax(0, 1fr);
+  min-height: calc(100dvh - var(--review-height, 0px));
+}
+.ah-app-shell .side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--review-height, 0px));
+  min-height: 280px;
+  border-right: 1px solid var(--ah-border-default);
+  background: var(--ah-bg-canvas);
+}
+.ah-app-shell .side-top,
+.ah-app-shell .top {
+  height: var(--ah-shell-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.ah-app-shell .side-top {
+  padding: 0 12px 0 21px;
+}
+.ah-app-shell .brand-button,
+.ah-app-shell .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ah-app-shell .side .ah-button:is(.nav-link, .nav-search, .brand-button) > .ah-button-label {
+  display: contents;
+}
+.ah-app-shell .side .brand-button.ah-button {
+  margin-inline: -7px;
+  padding-inline: 7px;
+  height: 36px;
+  justify-content: center;
+}
+.ah-app-shell .brand svg {
+  display: block;
+  flex-shrink: 0;
+}
+.ah-app-shell .collapse {
+  color: var(--ah-text-muted);
+}
+.ah-app-shell .collapse [data-ah-icon] {
+  width: 16px;
+}
+.ah-app-shell .side-scroll,
+.ah-app-shell .side-bottom {
+  padding: 12px;
+}
+.ah-app-shell .side-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  flex: 1;
+}
+.ah-app-shell .nav-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--ah-bg-surface);
+  border-radius: var(--ah-control-radius);
+  height: 36px;
+  width: 100%;
+  padding: 0 9px 0 11px;
+  box-shadow: var(--ah-button-shadow);
+  color: var(--ah-text-muted);
+  margin: 0 0 17px;
+}
+.ah-app-shell .nav-search:hover {
+  box-shadow: inset 0 0 0 1px var(--ah-border-strong);
+}
+.ah-app-shell .nav-search kbd {
+  margin-left: auto;
+}
+.ah-app-shell .nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ah-app-shell .side .nav-link {
+  text-align: start;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 36px;
+  color: var(--ah-text-primary);
+  font-size: 14px;
+  font-weight: 440;
+  border-radius: var(--ah-radius-item);
+  padding: 0 11px;
+  letter-spacing: -0.012em;
+}
+.ah-app-shell .nav-link:hover,
+.ah-app-shell .nav-search:hover {
+  background: var(--ah-bg-subtle);
+  color: var(--ah-text-primary);
+}
+.ah-app-shell .nav-link[aria-current],
+.ah-app-shell .nav-link[aria-pressed='true'] {
+  background: var(--ah-bg-selected);
+  color: var(--ah-text-primary);
+  font-weight: 500;
+}
+.ah-app-shell .nav-link:not([aria-current]) [data-ah-icon] {
+  color: var(--ah-text-muted);
+}
+.ah-app-shell .nav-link .ah-badge {
+  margin-left: auto;
+}
+.ah-app-shell .nav-link[aria-current] .ah-badge > [role='status'] {
+  background: var(--ah-bg-surface);
+}
+.ah-app-shell .sidebar-divider {
+  margin: 20px 10px;
+  height: 1px;
+  background: var(--ah-border-default);
+}
+.ah-app-shell .nav-heading {
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 480;
+  color: var(--ah-text-muted);
+  margin: 0 0 5px;
+}
+.ah-app-shell .projects .nav-link {
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--ah-text-primary);
+  gap: 11px;
+}
+.ah-app-shell .ah-project-glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.ah-app-shell .ah-project-glyph[data-initial] {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--ah-button-bg);
+  color: var(--ah-button-fg);
+  font: 600 var(--ah-type-micro)/1 var(--ah-font-sans);
+}
+/* The initial is a decorative mark. Only the full project name labels the button. */
+.ah-app-shell .ah-project-glyph[data-initial]::before {
+  content: attr(data-initial);
+}
+.ah-app-shell .ah-project-glyph svg {
+  display: block;
+}
+.ah-app-shell .projects .nav-link svg:last-child:not(:first-child) {
+  margin-left: auto;
+}
+.ah-app-shell .side-bottom {
+  padding-bottom: 18px;
+}
+.ah-app-shell .top {
+  border-bottom: 1px solid var(--ah-border-default);
+  padding: 0 26px;
+  background: var(--ah-bg-canvas);
+  gap: 8px;
+}
+.ah-app-shell .breadcrumb,
+.ah-app-shell .user-tools,
+.ah-app-shell .workspace {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.ah-app-shell .breadcrumb {
+  gap: 12px;
+}
+.ah-app-shell .workspace {
+  gap: 9px;
+  font-weight: 550;
+  letter-spacing: -0.018em;
+}
+.ah-app-shell .team-mark {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: repeating-linear-gradient(128deg, var(--ah-text-primary) 0 2px, transparent 2px 3.3px);
+}
+.ah-app-shell .slash {
+  width: 1px;
+  height: 18px;
+  transform: skew(-20deg);
+  background: var(--ah-border-control);
+  margin: 0 2px;
+}
+.ah-app-shell .project-picker {
+  padding: 0 7px;
+  color: var(--ah-text-primary);
+  font-weight: 500;
+}
+.ah-app-shell .project-picker [data-ah-icon] {
+  color: var(--ah-text-muted);
+}
+.ah-app-shell .user-tools {
+  gap: 8px;
+}
+.ah-app-shell .notifications {
+  position: relative;
+}
+.ah-app-shell .notifications i {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ah-chart);
+  box-shadow: 0 0 0 2px var(--ah-bg-canvas);
+}
+.ah-app-shell .admin-badge,
+.ah-app-shell .breadcrumb .prod {
+  border-radius: 6px;
+  font-size: 12px;
+  letter-spacing: -0.01em;
+  padding: 1px 6px;
+  font-weight: 520;
+  border: 1px solid var(--ah-border-default);
+  line-height: 17px;
+}
+.ah-app-shell .admin-badge {
+  color: var(--ah-text-secondary);
+  background: var(--ah-bg-surface);
+}
+.ah-app-shell .breadcrumb .prod {
+  font-size: 11px;
+}
+.ah-app-shell .open-nav,
+.ah-app-shell .quick-search,
+.ah-app-shell .expand {
+  display: none;
+}
+.ah-app-shell .work {
+  min-width: 0;
+}
+.ah-app-shell .workspace-nav[open] {
+  animation: none;
+}
+.ah-app-shell .workspace-nav .ah-dialog-body {
+  padding: 0;
+}
+.ah-app-shell .workspace-nav .side {
+  position: static;
+  width: 100%;
+}
+.ah-app-shell .side .resize::before {
+  display: none;
+}
+@media (min-width: 801px) {
+  .ah-app-shell.narrow {
+    --kijun-rail: var(--ah-rail-width);
+  }
+  .ah-app-shell.narrow .expand {
+    display: inline-flex;
+    margin-left: -8px;
+  }
+  .ah-app-shell.narrow .side-top {
+    padding: 0;
+    justify-content: center;
+  }
+  .ah-app-shell.narrow .side-scroll,
+  .ah-app-shell.narrow .side-bottom {
+    padding-inline: 10px;
+  }
+  .ah-app-shell.narrow .nav-link,
+  .ah-app-shell.narrow .nav-search {
+    padding: 0;
+    justify-content: center;
+  }
+  .ah-app-shell.narrow .brand b,
+  .ah-app-shell.narrow .brand .admin-badge,
+  .ah-app-shell.narrow a.nav-link span,
+  .ah-app-shell.narrow button.nav-link .ah-button-label > span:not(.ah-project-glyph),
+  .ah-app-shell.narrow .nav-heading,
+  .ah-app-shell.narrow .nav-search .ah-button-label > span,
+  .ah-app-shell.narrow .nav-search kbd,
+  .ah-app-shell.narrow .projects .nav-link [data-ah-icon='ChevronRight'] {
+    display: none;
+  }
+}
+.ah-app-shell .skip-workspace {
+  position: fixed;
+  inset-block-start: -100px;
+  inset-inline-start: 8px;
+  padding: 8px 16px;
+  color: var(--ah-button-fg);
+  background: var(--ah-button-bg);
+  border-radius: var(--ah-button-radius);
+  z-index: var(--ah-layer-menu);
+}
+.ah-app-shell .skip-workspace:focus {
+  inset-block-start: 8px;
+}
+@media (max-width: 800px) {
+  .ah-app-shell {
+    display: block;
+  }
+  .ah-app-shell .side {
+    display: none;
+  }
+  .ah-app-shell.nav-open .side {
+    display: flex;
+  }
+  body:has(.ah-app-shell.nav-open) {
+    overflow: hidden;
+  }
+  .ah-app-shell .open-nav,
+  .ah-app-shell .quick-search {
+    display: inline-flex;
+  }
+  .ah-app-shell .top {
+    padding-inline: 14px 20px;
+  }
+  .ah-app-shell .breadcrumb {
+    gap: 9px;
+  }
+  .ah-app-shell .user-tools {
+    gap: 5px;
+  }
+}
+@media (max-width: 540px) {
+  .ah-app-shell .top {
+    padding: 0 14px 0 9px;
+  }
+  .ah-app-shell .workspace,
+  .ah-app-shell .breadcrumb .slash {
+    display: none;
+  }
+  .ah-app-shell .breadcrumb {
+    gap: 4px;
+  }
+  .ah-app-shell .project-picker {
+    padding-inline: 4px;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .ah-app-shell .user-tools {
+    gap: 2px;
+  }
+}
+@media (max-width: 380px) {
+  .ah-app-shell .quick-search {
+    display: none;
+  }
+  .ah-app-shell .project-picker .project-mark {
+    display: none;
+  }
+}
+@media (min-width: 801px) and (max-height: 780px) {
+  .ah-app-shell .side-scroll {
+    padding-top: 6px;
+  }
+  .ah-app-shell .nav {
+    gap: 1px;
+  }
+}
+.ah-app-shell .resize {
+  display: none;
+}
+@media (min-width: 1101px) {
+  .ah-app-shell:not(.narrow) {
+    --kijun-rail: var(--kijun-width);
+  }
+  .ah-app-shell .resize {
+    display: block;
+    position: absolute;
+    inset: 0 -5px 0 auto;
+    width: 9px;
+    cursor: col-resize;
+    touch-action: none;
+    z-index: var(--ah-layer-raised);
+  }
+  .ah-app-shell .resize:after {
+    content: '';
+    position: absolute;
+    inset: 0 4px;
+    background: transparent;
+    transition: background-color 0.18s;
+  }
+  .ah-app-shell .resize:hover:after,
+  .ah-app-shell .resize:active:after {
+    background: var(--ah-border-strong);
+  }
+  .ah-app-shell .resize:focus-visible {
+    outline: none;
+  }
+  .ah-app-shell .resize:focus-visible:after {
+    background: var(--ah-focus-ring);
+    box-shadow: 0 0 0 1px var(--ah-focus-ring);
+  }
+  body:has(.ah-app-shell .resize:active) {
+    cursor: col-resize;
+    user-select: none;
+  }
+}
+.ah-app-shell .side .brand,
+.ah-app-shell .nav-link[aria-current] {
+  color: var(--ah-accent-fg);
+}
+.ah-app-shell .side .nav-link[aria-current] {
+  background: var(--ah-bg-tint);
+  font-weight: 550;
+}
+.ah-app-shell.narrow .side .nav-link,
+.ah-app-shell.narrow .nav-search {
+  height: 39px;
+  border-radius: var(--ah-radius-item);
+}
+.ah-app-shell.narrow .nav-link [data-ah-icon] {
+  width: 19px;
+  height: 19px;
+}
+.ah-app-shell .top {
+  border-bottom: 1px solid var(--ah-border-default);
+  background: var(--ah-bg-canvas);
+  padding-inline: 20px;
+}
+@media (max-width: 540px) {
+  .ah-app-shell .top {
+    padding-inline: 10px;
+  }
+}
+.ah-app-shell {
+  background: var(--ah-bg-canvas);
+}
+.ah-app-shell .side {
+  background: var(--ah-bg-rail);
+  border: 0;
+  box-shadow: 1px 0 0 var(--ah-border-default);
+}
+.ah-app-shell .top {
+  border: none;
+  background: transparent;
+  gap: 12px;
+  position: relative;
+}
+@media (max-width: 420px) {
+  .ah-app-shell .top {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .ah-app-shell .top .quick-search {
+    display: none;
+  }
+}
+.ah-app-shell .user-tools {
+  padding: 3px 4px;
+  gap: 3px;
+}
+.ah-app-shell .project-picker,
+.ah-app-shell .top .icon-btn {
+  border-radius: var(--ah-control-radius);
+}
+@media (min-width: 801px) {
+  .ah-app-shell.narrow .side-bottom.nav .switch-app {
+    flex-direction: column;
+    gap: 3px;
+    height: 54px;
+    padding-inline: 0;
+    width: 100%;
+    align-self: center;
+  }
+  .ah-app-shell.narrow .side-bottom.nav .switch-app .ah-button-label > span {
+    display: inline;
+    font-size: 11px;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+}
+
+.ah-account {
+  display: inline-flex;
+  flex: none;
+}
+.ah-account .ws-profile.ah-button {
+  min-width: 0;
+  min-height: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+.ah-account .ws-profile:focus-visible {
+  outline-offset: var(--ah-focus-offset);
+}
+.ah-account .ah-avatar {
+  color: var(--ah-avatar-1-ink);
+  background: var(--ah-avatar-1);
+  box-shadow: var(--ah-avatar-shadow);
+}
+.ah-account[data-tone='2'] .ah-avatar {
+  color: var(--ah-avatar-2-ink);
+  background: var(--ah-avatar-2);
+}
+.ah-account[data-tone='3'] .ah-avatar {
+  color: var(--ah-avatar-3-ink);
+  background: var(--ah-avatar-3);
+}
+.ah-account-info {
+  padding: 7px 15px 12px;
+  border-bottom: 1px solid var(--ah-border-default);
+  margin: 0 -5px 6px;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.ah-account-info span {
+  font-size: var(--ah-type-meta);
+  color: var(--ah-text-muted);
+}
+.ah-account .ah-dropdown > button,
+.ah-app-shell .ah-dropdown > button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.ah-app-shell .nav-link {
+  min-height: 36px;
+  height: auto;
+  overflow-wrap: anywhere;
+}
+.ah-app-shell .nav-link > span,
+.ah-app-shell .nav-link .ah-button-label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ah-app-shell .top .user-tools,
+.ah-app-shell .team-mark,
+.ah-app-shell .slash {
+  flex: none;
+}
+.ah-app-shell .breadcrumb .ah-popup {
+  display: flex;
+  min-width: 0;
+}
+.ah-app-shell .project-picker {
+  min-width: 0;
+  display: inline-flex;
+  gap: 4px;
+  min-height: 32px;
+}
+.ah-app-shell .project-picker .ah-button-label {
+  min-width: 0;
+}
+.ah-app-shell .workspace > span:last-child,
+.ah-app-shell .ah-project-name,
+.ah-app-shell .breadcrumb .prod {
+  overflow: hidden;
+  white-space: nowrap;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.ah-app-shell .breadcrumb .prod {
+  /* A percentage alone can cut the last glyph even when the header has space.
+     Use inline text layout for ellipsis on unusually long names. */
+  display: block;
+  flex: none;
+  max-width: clamp(6.5em, 28%, 9em);
+}
+.ah-app-shell .workspace {
+  flex-shrink: 2;
+}
+@media (max-width: 800px) {
+  .ah-app-shell .side-top,
+  .ah-app-shell .top {
+    height: var(--ah-shell-mobile);
+  }
+}
+@media (max-width: 540px) {
+  .ah-app-shell .rail-admin {
+    display: none;
+  }
+  .ah-app-shell .breadcrumb:not(:has(.ah-project-name)) .workspace {
+    display: flex;
+  }
+}
+@media (max-width: 380px) {
+  .ah-app-shell .project-picker .ah-button-label > svg:not(:last-child) {
+    display: none;
+  }
+}

@@ -72,7 +72,7 @@ export async function publication(stories) {
       : c.kind === 'pattern'
         ? (c.storyId ?? 'flow--' + slug(c.name))
         : undefined
-    const key = react ? 'kijun-' + c.name.toLowerCase() : (recipe ? 'recipe-' : 'pattern-') + slug(c.name)
+    const key = react ? 'kijun-' + c.name.toLowerCase() : (recipe ? 'recipe-' : 'pattern-') + slug(c.legacyName ?? c.name)
     const mdx = react ? undefined : (recipe ? '高级组合/' : '业务模式/' + section + '/') + title
     add(
       route,

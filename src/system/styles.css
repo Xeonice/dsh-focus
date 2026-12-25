@@ -10,6 +10,10 @@
 @import './overlays.css';
 @import './feedback.css';
 @import './environment.css';
+@import './shell.css';
+@import './queue.css';
+@import './records.css';
+@import './workflows.css';
 
 @font-face {
   font-family: 'Geist Mono';
@@ -840,6 +844,7 @@ textarea.ah-control {
   }
 }
 .ah-table {
+  container-type: inline-size;
   width: 100%;
   max-width: 100%;
   overflow: auto;
@@ -857,6 +862,11 @@ textarea.ah-control {
   font-variant-numeric: tabular-nums;
 }
 .ah-table caption:not(.ah-sr) {
+  /* Keep the name in the scrollport when the last sortable column receives focus. */
+  position: sticky;
+  inset-inline-start: 0;
+  max-inline-size: 100cqi;
+  overflow-wrap: anywhere;
   text-align: start;
   padding: 16px;
   font-size: var(--ah-type-label);

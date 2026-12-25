@@ -3,17 +3,15 @@ import {
   Button,
   Link,
   Card,
-  CodeDiff,
+  EvidenceBlock,
   Descriptions,
   Dialog,
   EmptyState as KijunEmpty,
   Field,
-  IconButton,
   Notice as KijunNotice,
   SegmentedControl,
   Status,
   TextArea,
-  type DiffLine,
 } from '@douglas-agent/kijun'
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
 import { projects, type Project, type Scope } from '../data'
@@ -142,45 +140,12 @@ export function ago(t: number, db: DB) {
         ? Math.floor(m / 60) + ' 小时前'
         : time(t, true, false)
 }
-export function PageHead({
-  title,
-  desc,
-  tools,
-  tag,
-  back,
-}: {
-  title: ReactNode
-  desc?: ReactNode
-  tools?: ReactNode
-  tag?: ReactNode
-  back?: [string, string]
-}) {
-  return (
-    <>
-      {back && (
-        <Link variant="block" className="app-back" href={back[1]}>
-          <Icon name="ArrowLeft" size={15} />
-          {back[0]}
-        </Link>
-      )}
-      <div className={'page-head app-head' + (desc ? ' app-described' : '')}>
-        <div className="app-heading">
-          <div className="app-title">
-            <h1 tabIndex={-1}>{title}</h1>
-            {tag}
-          </div>
-          {desc && <div className="app-desc">{desc}</div>}
-        </div>
-        {tools && <div className="page-actions">{tools}</div>}
-      </div>
-    </>
-  )
-}
 export function DiscardDraft({ saved, label, leave }: { saved: boolean; label: string; leave: () => void }) {
   const { confirm } = useWorkspace()
   return (
     <Button
       className="btn"
+      aria-haspopup={saved ? 'dialog' : undefined}
       onClick={() => {
         if (!saved) return leave()
         confirm({
@@ -300,12 +265,18 @@ export function FilterGroup({
 }
 export function Notice({
   children,
+  action,
   tone = 'quiet',
 }: {
   children: ReactNode
+  action?: ReactNode
   tone?: 'warning' | 'error' | 'success' | 'quiet'
 }) {
-  return <KijunNotice tone={tone === 'quiet' ? 'info' : tone}>{children}</KijunNotice>
+  return (
+    <KijunNotice tone={tone === 'quiet' ? 'info' : tone} action={action}>
+      {children}
+    </KijunNotice>
+  )
 }
 export function EmptyState({
   title,
@@ -350,40 +321,7 @@ export function Code({
   diff?: boolean
   numbers?: boolean
 }) {
-  const { notify } = useWorkspace()
-  const [copied, setCopied] = useState(false)
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    } catch {
-      notify('浏览器未授予剪贴板权限，请直接选择文本复制。')
-    }
-  }
-  const action = (
-    <IconButton size="sm" onClick={copy} label={'复制' + title} title="复制">
-      {copied ? <Icon name="Check" size={14} /> : <Icon name="Copy" size={14} />}
-    </IconButton>
-  )
-  if (diff) {
-    const lines = text.split('\n').map((line): DiffLine => {
-      const kind = line.startsWith('+') ? 'add' : line.startsWith('-') ? 'remove' : 'context'
-      return { kind, text: kind === 'context' ? line : line.slice(1) }
-    })
-    return <CodeDiff label={title} actions={action} lines={lines} lineNumbers={numbers} />
-  }
-  return (
-    <div className="app-code">
-      <div>
-        <span>{title}</span>
-        {action}
-      </div>
-      <pre>
-        <code>{text}</code>
-      </pre>
-    </div>
-  )
+  return <EvidenceBlock title={title} text={text} format={diff ? 'diff' : 'text'} lineNumbers={numbers} />
 }
 export function Confirm({ prompt, onClose }: { prompt: Confirmation; onClose: () => void }) {
   const { dismissOnBackdrop } = useWorkspace()

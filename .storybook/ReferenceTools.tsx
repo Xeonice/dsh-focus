@@ -12,7 +12,7 @@ import extra from './generated/extra.json'
 const version = manifest.version
 const fallback: Record<string, string> = {
   '业务模式-扩展约定--使用规范': 'patterns/BulkActionBar',
-  '业务模式-操作指南--使用规范': 'patterns/AppShell',
+  '业务模式-操作指南--使用规范': 'patterns/AppShellExample',
   'integration--task-inbox-example': 'docs/08',
   ...Object.fromEntries(extra.map((x) => [x.id, x.route])),
   ...Object.fromEntries(

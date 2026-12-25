@@ -27,6 +27,26 @@ const slots = (heights: number[]) =>
 const noop = () => {}
 export function Specimen({ name }: { name: string }) {
   switch (name) {
+    case 'AccountMenu':
+      return <Kijun.AccountMenu name="林宁" role="管理员" />
+    case 'AppShell':
+      return <Kijun.Flex align="center" gap={12}><Kijun.KijunMark width={24}/><Kijun.Icon name="PanelLeft"/><strong>工作台</strong><Kijun.AccountMenu name="陈琳" /></Kijun.Flex>
+    case 'QueuePage':
+      return <Kijun.Queue label="工作队列" items={[{id:'a',title:'构建预览',subtitle:'payments-api',status:'运行中'}]} value="a" onChange={noop}/>
+    case 'PageHeader':
+      return <Kijun.PageHeader title="审计日志" tag={<Kijun.Badge label="总数" count={5} />} />
+    case 'RecordBrowser':
+      return <Kijun.Queue label="记录" items={[{id:'a',title:'预览任务',subtitle:'项目一',status:'完成'}]} value="a" onChange={noop}/>
+    case 'EvidenceBlock':
+      return <Kijun.EvidenceBlock title="检查结果" text="12 项检查通过" copyable={false}/>
+    case 'ChangeSummary':
+      return <Kijun.ChangeSummary caption="配置变更" hideCaption rows={[{label:'副本',from:2,to:4}]} />
+    case 'DetailLayout':
+      return <Kijun.PageHeader back={['返回列表','#list']} title="版本详情" />
+    case 'FormPreviewLayout':
+      return <Kijun.Flex gap={12} align="center"><Kijun.Field label="名称" defaultValue="主集群"/><Kijun.Icon name="ArrowRight"/><span>主集群</span></Kijun.Flex>
+    case 'ReviewLayout':
+      return <Kijun.Flex gap={12} align="center"><Kijun.Status label="待审阅" tone="waiting"/><Kijun.Button>核对变更</Kijun.Button></Kijun.Flex>
     case 'Link':
       return <Kijun.Link href="#/pages/tasks">查看任务列表</Kijun.Link>
     case 'TextArea':
@@ -293,6 +313,7 @@ export function Specimen({ name }: { name: string }) {
       return <Kijun.SegmentedControl label="选择范围" value="recent" options={exampleItems} onChange={noop} />
     case 'DataTable':
     case 'QueryTable':
+    case 'QueryTableExample':
     case 'EditableTable':
       return (
         <Kijun.DataTable

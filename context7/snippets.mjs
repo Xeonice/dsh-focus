@@ -7,6 +7,16 @@ const groups = '[{ value: "team", label: "团队", children: [{ value: "one", la
 const links = '[{ label: "摘要", href: "#summary" }, { label: "记录", href: "#history" }]'
 const items = '[{ id: "a", label: "查看摘要" }, { id: "b", label: "查看记录" }]'
 const controls = {
+  ChangeSummary: ['<ChangeSummary caption="配置变更" rows={[{label:"副本数",from:0,to:2}]} />'],
+  DetailLayout: ['<DetailLayout header={{title:"版本详情",back:["返回列表","#list"]}} context={<p>版本一</p>}><p>检查通过</p></DetailLayout>'],
+  FormPreviewLayout: ['<FormPreviewLayout label="编辑名称" submitLabel="保存" onSubmit={act} preview={<p>{value}</p>}><Field label="显示名称" name="title" value={value} onChange={event=>setValue(event.target.value)} /></FormPreviewLayout>', 'Field', '"示例项目"'],
+  ReviewLayout: ['<ReviewLayout label="审阅队列" items={[{id:"one",title:"记录一",href:"#one"},{id:"two",title:"记录二",href:"#two"}]} value={value} onChange={setValue}><p>{value}</p></ReviewLayout>', '', '"one"'],
+  PageHeader: ['<PageHeader title="部署记录" back={["返回列表", "#list"]} desc="服务版本与运行状态" />'],
+  RecordBrowser: ['<RecordBrowser label="记录" panelLabel="摘要" items={[{id:"one",title:"部署一",subtitle:"服务一",status:"完成"},{id:"two",title:"部署二",subtitle:"服务二",status:"完成"}]} value={value} onChange={setValue}>{value}</RecordBrowser>', '', '"one"'],
+  QueryTable: ['<QueryTable caption="项目清单" searchLabel="搜索项目" rows={[{id:"alpha"},{id:"beta"}]} columns={[{key:"id",label:"项目",cell:row=>row.id,sortable:true}]} rowKey={row=>row.id} />'],
+  EvidenceBlock: ['<EvidenceBlock title="构建日志" text="检查完成" format="log" />'],
+  AccountMenu: ['<AccountMenu name="林宁" role="管理员" />'],
+  AppShell: ['<AppShell workspace="示例团队" navigation={[{label:"项目",href:"#projects",icon:"Layers",current:true}]} account={{name:"林宁",role:"管理员"}}><h1>项目</h1></AppShell>'],
   IconButton: ['<IconButton label="搜索" onClick={act}><Icon name="Search" /></IconButton>', 'Icon'],
   Field: ['<Field label="名称" hint="输入便于辨认的名称" required />'],
   SelectField: [

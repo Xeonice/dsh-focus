@@ -1,9 +1,10 @@
 import {
+  PageHeader,
   Icon,
   Tag,
   Badge,
   Pagination,
-  Form,
+  FormPreviewLayout,
   InputNumber,
   Button,
   ChartCursor,
@@ -27,7 +28,6 @@ import {
   Jump,
   Missing,
   Notice,
-  PageHead,
   ProjectName,
   Properties,
   Section,
@@ -109,7 +109,7 @@ export function Routes() {
   const held = pending.filter((x) => !x.before && state === 'all' && matches(x.after))
   return (
     <>
-      <PageHead
+      <PageHeader
         title="模型路由"
         tag={<Badge subtle showZero label="当前范围总数" count={all.length} />}
         tools={
@@ -129,50 +129,55 @@ export function Routes() {
           </>
         }
       />
-      <div className="app-tools">
-        <FilterGroup
-          label="路由状态"
-          selected={state}
-          choices={[
-            ['all', '全部', list.length],
-            ...(['healthy', 'degraded', 'sampling', 'disabled'] as const)
-              .filter((s) => s !== 'sampling' || all.some((r) => r.status === 'sampling') || s === state)
-              .map(
-                (s) => [s, states[s], list.filter((r) => r.status === s).length] as [string, string, number],
-              ),
-          ]}
-          onSelect={(s) => update({ state: s })}
-        />
-        {only !== null && (
-          <Button size="sm" className="btn small" onClick={() => update({ model: null })}>
-            {agents[only].model} · 清除模型筛选
-          </Button>
-        )}
-        <SearchBox
-          label="搜索路由、项目或模型"
-          value={q}
-          update={(query) => remember({ query, selected: undefined })}
-        />
-      </div>
-      {sorted.length ? (
-        <RecordView kind="routes" rows={sorted} />
-      ) : (
-        <section className="surface">
-          <EmptyState
-            title="没有匹配的生效配置"
-            action={
-              <Button
-                onClick={() => {
-                  remember({ query: '', selected: undefined })
-                  go('routes')
-                }}
-              >
-                清除筛选
+      <RecordView
+        kind="routes"
+        rows={sorted}
+        tools={
+          <>
+            <FilterGroup
+              label="路由状态"
+              selected={state}
+              choices={[
+                ['all', '全部', list.length],
+                ...(['healthy', 'degraded', 'sampling', 'disabled'] as const)
+                  .filter((s) => s !== 'sampling' || all.some((r) => r.status === 'sampling') || s === state)
+                  .map(
+                    (s) =>
+                      [s, states[s], list.filter((r) => r.status === s).length] as [string, string, number],
+                  ),
+              ]}
+              onSelect={(s) => update({ state: s })}
+            />
+            {only !== null && (
+              <Button size="sm" className="btn small" onClick={() => update({ model: null })}>
+                {agents[only].model} · 清除模型筛选
               </Button>
-            }
-          />
-        </section>
-      )}
+            )}
+            <SearchBox
+              label="搜索路由、项目或模型"
+              value={q}
+              update={(query) => remember({ query, selected: undefined })}
+            />
+          </>
+        }
+        empty={
+          <section className="surface">
+            <EmptyState
+              title="没有匹配的生效配置"
+              action={
+                <Button
+                  onClick={() => {
+                    remember({ query: '', selected: undefined })
+                    go('routes')
+                  }}
+                >
+                  清除筛选
+                </Button>
+              }
+            />
+          </section>
+        }
+      />
       <div className="app-footnote">
         每条路由按项目和路由名独立匹配，主备权重合计 100%。延迟为主集群最近 5 分钟的平均值。
       </div>
@@ -334,7 +339,7 @@ export function RouteDetail() {
     .slice(0, 3)
   return (
     <>
-      <PageHead
+      <PageHeader
         title={r.id}
         tag={<Health route={r} />}
         back={
@@ -521,7 +526,7 @@ export function Edit() {
   }
   return (
     <>
-      <PageHead
+      <PageHeader
         title={adding ? '新增路由' : '编辑路由'}
         back={[base?.id || '模型路由', back]}
         desc={
@@ -539,191 +544,190 @@ export function Edit() {
           基于 {retry.id} 新建申请，请核对原申请的处理结果再提交。{retry.response}
         </Notice>
       )}
-      <div className="app-columns app-edit">
-        <Section
-          title="生产配置"
-          tools={
-            <div className="app-inline">
-              {touched && <small>草稿已保留</small>}
-              <Tag tone="danger" className="prod">
-                PROD
-              </Tag>
-            </div>
-          }
-        >
-          <Form
-            className="app-feature-form"
-            label="生产配置"
-            onSubmit={submit}
-            submitDisabled={!valid}
-            submitLabel={
-              <>
-                {' '}
-                提交审核
-                <Icon name="ArrowRight" size={15} />
-              </>
-            }
-            footer={
-              <DiscardDraft
-                saved={touched}
-                label={config.project + ' / ' + (config.id || '新增路由')}
-                leave={() => {
-                  form.clear()
-                  go(base ? 'route' : 'routes', base?.id, previous)
-                }}
-              />
-            }
-          >
-            <div className="app-form">
-              {adding && (
-                <div className="app-fields">
-                  <SelectField
-                    label="项目"
-                    name="project"
-                    value={config.project}
-                    disabled={scope !== 'all'}
-                    onChange={(e) => form.selectProject(e.target.value as Project)}
-                  >
-                    {projects.map((p) => (
-                      <option key={p}>{p}</option>
-                    ))}
-                  </SelectField>
-                  <Field
-                    label="路由名"
-                    name="id"
-                    spellCheck={false}
-                    value={config.id}
-                    maxLength={40}
-                    onChange={(e) => edit({ id: e.target.value })}
-                    placeholder="例如 payments-fallback"
-                  />
-                </div>
-              )}
-              <div className="app-fields">
-                <SelectField
-                  label="主模型"
-                  name="primary"
-                  value={config.agent}
-                  onChange={(e) => edit({ agent: Number(e.target.value) })}
-                >
-                  {agents.map((a, i) => (
-                    <option key={a.model} value={i}>
-                      {a.model}
-                    </option>
-                  ))}
-                </SelectField>
-                <Field label="备用模型" value={backup} readOnly />
-              </div>
-              <div className="app-weight-control">
-                <InputNumber
-                  label="主集群权重"
-                  name="traffic"
-                  id="app-percent"
-                  value={percent}
-                  min={0}
-                  max={cap}
-                  aria-describedby="app-percent-range"
-                  error={weightError || undefined}
-                  onRawChange={weight}
-                />
-                <div className="app-rail">
-                  <div style={{ width: cap + '%' }}>
-                    <Slider
-                      trackOnly
-                      label="拖动调整主集群权重"
-                      min={0}
-                      max={cap}
-                      suffix="%"
-                      value={Math.min(cap, config.traffic)}
-                      onChange={(value) => weight(String(value))}
-                    />
-                  </div>
-                  {cap < 100 && <span style={{ left: cap + '%' }}>保护上限 {cap}%</span>}
-                </div>
-                <div className="app-pair" id="app-percent-range">
-                  <small>0% · 全部转至备用</small>
-                  <small>100% · 仅主集群</small>
-                </div>
-              </div>
-              {base && (cap < 100 || protectionLimit(base) < 100) && (
-                <Notice tone={config.traffic > cap ? 'warning' : 'quiet'}>
-                  {cap < 100
-                    ? '自动分流保护生效。所选模型的主集群权重上限为 ' + cap + '%。'
-                    : '主模型将变更，发布后需重新采集延迟数据。'}
-                </Notice>
-              )}
-              {!weightError && config.traffic === 0 && (
-                <Notice tone="warning">权重为 0 将停用主集群，匹配的请求全部由备用集群处理。</Notice>
-              )}
-              <TextArea
-                label="变更原因"
-                name="reason"
-                showCount
-                value={reason}
-                rows={3}
-                maxLength={240}
-                hint={!reason.trim() && !touched ? '请填写变更原因，说明影响与预期。' : undefined}
-                error={!reason.trim() && touched ? '请填写变更原因，说明影响与预期。' : undefined}
-                onChange={(e) => form.edit({ reason: e.target.value })}
-                placeholder="说明变更原因和预期影响，供审核人核对"
-              />
-              {!!error && !weightError && (touched || pending || !write) && (
-                <div className="app-validation" role="status">
-                  {error}
-                  {pending && visible(scope)(pending) ? (
-                    <Jump to={link('changes', pending.id)}>查看申请</Jump>
-                  ) : existing ? (
-                    <Jump to={link('route', existing.id)}>查看现有路由</Jump>
-                  ) : null}
-                </div>
-              )}
-            </div>
-          </Form>
-        </Section>
-        <div className="app-flow">
-          <Section title="变更预览">
-            {weightError ? (
-              <div className="app-diff-panel">
-                <Notice>请填写有效的主集群权重后预览。</Notice>
-              </div>
-            ) : (
-              <Split value={config.traffic} />
-            )}
-            {adding ? (
-              <Properties
-                rows={[
-                  ['项目', <ProjectName project={config.project} />],
-                  ['路由名', <code>{config.id || '待填写'}</code>],
-                  ['主模型', agents[config.agent].model],
-                  ['备用模型', backup],
-                ]}
-              />
-            ) : (
-              !weightError && (
+      <FormPreviewLayout
+        status={
+          <div className="app-inline">
+            {touched && <small>草稿已保留</small>}
+            <Tag tone="danger" className="prod">
+              PROD
+            </Tag>
+          </div>
+        }
+        preview={
+          <div className="app-flow">
+            <Section title="变更预览">
+              {weightError ? (
                 <div className="app-diff-panel">
-                  <ChangesTable before={base} after={config} />
+                  <Notice>请填写有效的主集群权重后预览。</Notice>
                 </div>
-              )
-            )}
-            <div className="app-note-block">
-              <Icon name="ShieldCheck" size={17} />
+              ) : (
+                <Split value={config.traffic} />
+              )}
+              {adding ? (
+                <Properties
+                  rows={[
+                    ['项目', <ProjectName project={config.project} />],
+                    ['路由名', <code>{config.id || '待填写'}</code>],
+                    ['主模型', agents[config.agent].model],
+                    ['备用模型', backup],
+                  ]}
+                />
+              ) : (
+                !weightError && (
+                  <div className="app-diff-panel">
+                    <ChangesTable before={base} after={config} />
+                  </div>
+                )
+              )}
+              <div className="app-note-block">
+                <Icon name="ShieldCheck" size={17} />
+                <p>
+                  {base
+                    ? '提交后需另一位管理员审核。在此之前，当前版本继续服务。'
+                    : '另一位管理员批准后才会接收生产流量。'}
+                </p>
+              </div>
+            </Section>
+            <div className="app-inset">
+              <h3>{adding ? '匹配规则' : '影响范围'}</h3>
               <p>
-                {base
-                  ? '提交后需另一位管理员审核。在此之前，当前版本继续服务。'
-                  : '另一位管理员批准后才会接收生产流量。'}
+                {adding
+                  ? '路由名在组织内唯一，按项目和路由名匹配。'
+                  : '仅影响 ' +
+                    config.project +
+                    ' 中调用 ' +
+                    config.id +
+                    ' 的新请求。已发出的请求保持原路径。'}
               </p>
             </div>
-          </Section>
-          <div className="app-inset">
-            <h3>{adding ? '匹配规则' : '影响范围'}</h3>
-            <p>
-              {adding
-                ? '路由名在组织内唯一，按项目和路由名匹配。'
-                : '仅影响 ' + config.project + ' 中调用 ' + config.id + ' 的新请求。已发出的请求保持原路径。'}
-            </p>
+          </div>
+        }
+
+        label="生产配置"
+        submitOpensDialog
+        onSubmit={submit}
+        submitDisabled={!valid}
+        submitLabel={
+          <>
+            {' '}
+            提交审核
+            <Icon name="ArrowRight" size={15} />
+          </>
+        }
+        footer={
+          <DiscardDraft
+            saved={touched}
+            label={config.project + ' / ' + (config.id || '新增路由')}
+            leave={() => {
+              form.clear()
+              go(base ? 'route' : 'routes', base?.id, previous)
+            }}
+          />
+        }
+      >
+        {adding && (
+          <div className="app-fields">
+            <SelectField
+              label="项目"
+              name="project"
+              value={config.project}
+              disabled={scope !== 'all'}
+              onChange={(e) => form.selectProject(e.target.value as Project)}
+            >
+              {projects.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </SelectField>
+            <Field
+              label="路由名"
+              name="id"
+              spellCheck={false}
+              value={config.id}
+              maxLength={40}
+              onChange={(e) => edit({ id: e.target.value })}
+              placeholder="例如 payments-fallback"
+            />
+          </div>
+        )}
+        <div className="app-fields">
+          <SelectField
+            label="主模型"
+            name="primary"
+            value={config.agent}
+            onChange={(e) => edit({ agent: Number(e.target.value) })}
+          >
+            {agents.map((a, i) => (
+              <option key={a.model} value={i}>
+                {a.model}
+              </option>
+            ))}
+          </SelectField>
+          <Field label="备用模型" value={backup} readOnly />
+        </div>
+        <div className="app-weight-control">
+          <InputNumber
+            label="主集群权重"
+            name="traffic"
+            id="app-percent"
+            value={percent}
+            min={0}
+            max={cap}
+            aria-describedby="app-percent-range"
+            error={weightError || undefined}
+            onRawChange={weight}
+          />
+          <div className="app-rail">
+            <div style={{ width: cap + '%' }}>
+              <Slider
+                trackOnly
+                label="拖动调整主集群权重"
+                min={0}
+                max={cap}
+                suffix="%"
+                value={Math.min(cap, config.traffic)}
+                onChange={(value) => weight(String(value))}
+              />
+            </div>
+            {cap < 100 && <span style={{ left: cap + '%' }}>保护上限 {cap}%</span>}
+          </div>
+          <div className="app-pair" id="app-percent-range">
+            <small>0% · 全部转至备用</small>
+            <small>100% · 仅主集群</small>
           </div>
         </div>
-      </div>
+        {base && (cap < 100 || protectionLimit(base) < 100) && (
+          <Notice tone={config.traffic > cap ? 'warning' : 'quiet'}>
+            {cap < 100
+              ? '自动分流保护生效。所选模型的主集群权重上限为 ' + cap + '%。'
+              : '主模型将变更，发布后需重新采集延迟数据。'}
+          </Notice>
+        )}
+        {!weightError && config.traffic === 0 && (
+          <Notice tone="warning">权重为 0 将停用主集群，匹配的请求全部由备用集群处理。</Notice>
+        )}
+        <TextArea
+          label="变更原因"
+          name="reason"
+          showCount
+          value={reason}
+          rows={3}
+          maxLength={240}
+          hint={!reason.trim() && !touched ? '请填写变更原因，说明影响与预期。' : undefined}
+          error={!reason.trim() && touched ? '请填写变更原因，说明影响与预期。' : undefined}
+          onChange={(e) => form.edit({ reason: e.target.value })}
+          placeholder="说明变更原因和预期影响，供审核人核对"
+        />
+        {!!error && !weightError && (touched || pending || !write) && (
+          <div className="app-validation" role="status">
+            {error}
+            {pending && visible(scope)(pending) ? (
+              <Jump to={link('changes', pending.id)}>查看申请</Jump>
+            ) : existing ? (
+              <Jump to={link('route', existing.id)}>查看现有路由</Jump>
+            ) : null}
+          </div>
+        )}
+      </FormPreviewLayout>
     </>
   )
 }
@@ -816,62 +820,66 @@ export function Audit() {
   const page = Math.min(pages, Math.max(1, parseInt(params.get('p') || '1') || 1))
   return (
     <>
-      <PageHead
+      <PageHeader
         title="审计日志"
         tag={<Badge subtle showZero label="当前范围总数" count={results.length} />}
       />
-      <div className="app-tools">
-        <SearchBox
-          label="搜索事件、申请编号或操作对象"
-          value={query}
-          update={(query) => {
-            remember({ query, selected: undefined })
-            if (params.has('p') || params.has('object')) update({ q: null, p: null, object: null }, true)
-          }}
-        />
-        <div className="app-inline">
-          <Picker
-            label={type === 'all' ? '全部类型' : '操作类型，' + category[type as keyof typeof category]}
-            value={type}
-            options={[
-              { label: '全部类型', value: 'all' },
-              ...Object.entries(category).map(([value, label]) => ({ label, value })),
-            ]}
-            onSelect={(v) => update({ type: v, p: null })}
-          />
-          <Picker
-            label={actor === 'all' ? '全部操作人' : '操作人，' + actor}
-            value={actor}
-            align="right"
-            options={[
-              { label: '全部操作人', value: 'all' },
-              ...Array.from(new Set(all.map((x) => x.who)))
-                .sort()
-                .map((v) => ({ value: v, label: v })),
-            ]}
-            onSelect={(v) => update({ actor: v, p: null })}
-          />
-        </div>
-      </div>
-      {results.length ? (
-        <RecordView kind="audit" rows={results.slice((page - 1) * perPage, page * perPage)} />
-      ) : (
-        <section className="surface">
-          <EmptyState
-            title="当前范围没有符合条件的事件"
-            action={
-              <Button
-                onClick={() => {
-                  remember({ query: '', selected: undefined })
-                  go('audit')
-                }}
-              >
-                清除筛选
-              </Button>
-            }
-          />
-        </section>
-      )}
+      <RecordView
+        kind="audit"
+        rows={results.slice((page - 1) * perPage, page * perPage)}
+        tools={
+          <>
+            <SearchBox
+              label="搜索事件、申请编号或操作对象"
+              value={query}
+              update={(query) => {
+                remember({ query, selected: undefined })
+                if (params.has('p') || params.has('object')) update({ q: null, p: null, object: null }, true)
+              }}
+            />
+            <div className="app-inline">
+              <Picker
+                label={type === 'all' ? '全部类型' : '操作类型，' + category[type as keyof typeof category]}
+                value={type}
+                options={[
+                  { label: '全部类型', value: 'all' },
+                  ...Object.entries(category).map(([value, label]) => ({ label, value })),
+                ]}
+                onSelect={(v) => update({ type: v, p: null })}
+              />
+              <Picker
+                label={actor === 'all' ? '全部操作人' : '操作人，' + actor}
+                value={actor}
+                align="right"
+                options={[
+                  { label: '全部操作人', value: 'all' },
+                  ...Array.from(new Set(all.map((x) => x.who)))
+                    .sort()
+                    .map((v) => ({ value: v, label: v })),
+                ]}
+                onSelect={(v) => update({ actor: v, p: null })}
+              />
+            </div>
+          </>
+        }
+        empty={
+          <section className="surface">
+            <EmptyState
+              title="当前范围没有符合条件的事件"
+              action={
+                <Button
+                  onClick={() => {
+                    remember({ query: '', selected: undefined })
+                    go('audit')
+                  }}
+                >
+                  清除筛选
+                </Button>
+              }
+            />
+          </section>
+        }
+      />
       <div className="app-pair app-pagination">
         <span>仅展示事件发生时的结果 · 本地时间</span>
         {pages > 1 && (
@@ -909,7 +917,7 @@ export function EventDetail() {
   const ref = e.ref
   return (
     <>
-      <PageHead
+      <PageHeader
         title={e.title}
         tag={<Tag className="app-badge">{e.effect}</Tag>}
         back={

@@ -58,10 +58,20 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   name: '按数值排序',
   play: async ({ canvas, userEvent }) => {
+    const region = canvas.getByRole('region')
+    const table = canvas.getByRole('table')
+    const caption = table.querySelector('caption')
+    if (!caption) throw new Error('数据表缺少表名')
     const button = canvas.getByRole('button', { name: '延迟 (ms)' })
+    await expect(region).toHaveAccessibleName(caption.textContent)
     await userEvent.click(button)
     await expect(canvas.getAllByRole('rowheader')[0]).toHaveTextContent('payments-primary')
     await expect(button.closest('th')).toHaveAttribute('aria-sort', 'ascending')
+    const name = table.ownerDocument.createRange()
+    name.selectNodeContents(caption)
+    const title = name.getBoundingClientRect()
+    const bounds = region.getBoundingClientRect()
+    await expect(title.left >= bounds.left && title.right <= bounds.right).toBe(true)
     await userEvent.click(button)
     await expect(canvas.getAllByRole('rowheader')[0]).toHaveTextContent('auth-eval')
   },

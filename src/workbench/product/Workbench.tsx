@@ -1,9 +1,10 @@
 import {
+  PageHeader,
   Icon,
   Tag,
   Badge,
   Statistic,
-  Form,
+  FormPreviewLayout,
   Card,
   Button,
   ChartCursor,
@@ -57,7 +58,6 @@ import {
   Jump,
   Missing,
   Notice,
-  PageHead,
   ProjectName,
   Properties,
   Section,
@@ -106,7 +106,7 @@ export function Tasks() {
   const result = items.filter((r) => !+filter || segment(r) === +filter)
   return (
     <>
-      <PageHead
+      <PageHeader
         title="任务"
         tag={<Badge subtle showZero label="当前范围总数" count={db.runs.filter(visible(scope)).length} />}
         tools={
@@ -120,59 +120,63 @@ export function Tasks() {
           </ButtonLink>
         }
       />
-      <div className="app-tools">
-        <FilterGroup
-          label="任务状态"
-          choices={runStates
-            .map(
-              (name, i) =>
-                [String(i), name, i ? items.filter((r) => segment(r) === i).length : items.length] as [
-                  string,
-                  string,
-                  number,
-                ],
-            )
-            .filter(([key, , n]) => +key < 5 || n || key === filter)}
-          selected={filter}
-          onSelect={(v) => update({ state: v })}
-        />
-        <div className="app-inline app-search-row">
-          <SearchBox
-            label="搜索任务或分支"
-            value={query}
-            update={(query) => remember({ query, selected: undefined })}
-          />
-          <Picker
-            label={agent === 'all' ? '全部智能体' : '筛选智能体，' + (agents[+agent]?.name ?? '全部')}
-            value={agent}
-            align="right"
-            options={[
-              { label: '全部智能体', value: 'all' },
-              ...agents.map((a, i) => ({ value: String(i), label: a.name })),
-            ]}
-            onSelect={(v) => update({ agent: v })}
-          />
-        </div>
-      </div>
-      {result.length ? (
-        <RecordView kind="tasks" rows={result} />
-      ) : (
-        <section className="surface">
-          <EmptyState
-            title="没有符合条件的任务"
-            action={
-              <Button
-                onClick={() => {
-                  remember({ query: '', selected: undefined })
-                  go('tasks')
-                }}
-              >
-                清除筛选
-              </Button>
-            }
-          />
-        </section>
-      )}
+      <RecordView
+        kind="tasks"
+        rows={result}
+        tools={
+          <>
+            <FilterGroup
+              label="任务状态"
+              choices={runStates
+                .map(
+                  (name, i) =>
+                    [String(i), name, i ? items.filter((r) => segment(r) === i).length : items.length] as [
+                      string,
+                      string,
+                      number,
+                    ],
+                )
+                .filter(([key, , n]) => +key < 5 || n || key === filter)}
+              selected={filter}
+              onSelect={(v) => update({ state: v })}
+            />
+            <div className="app-inline app-search-row">
+              <SearchBox
+                label="搜索任务或分支"
+                value={query}
+                update={(query) => remember({ query, selected: undefined })}
+              />
+              <Picker
+                label={agent === 'all' ? '全部智能体' : '筛选智能体，' + (agents[+agent]?.name ?? '全部')}
+                value={agent}
+                align="right"
+                options={[
+                  { label: '全部智能体', value: 'all' },
+                  ...agents.map((a, i) => ({ value: String(i), label: a.name })),
+                ]}
+                onSelect={(v) => update({ agent: v })}
+              />
+            </div>
+          </>
+        }
+        empty={
+          <section className="surface">
+            <EmptyState
+              title="没有符合条件的任务"
+              action={
+                <Button
+                  onClick={() => {
+                    remember({ query: '', selected: undefined })
+                    go('tasks')
+                  }}
+                >
+                  清除筛选
+                </Button>
+              }
+            />
+          </section>
+        }
+      />
       <p className="app-footnote">{result.length} 项任务 · 仅显示当前工作区未归档的任务，按更新时间排序。</p>
     </>
   )
@@ -233,7 +237,7 @@ export function NewTask() {
   }
   return (
     <>
-      <PageHead
+      <PageHeader
         title="新建任务"
         back={explicit ? ['智能体', link('agents')] : ['任务', link('tasks', undefined, previous)]}
       />
@@ -242,154 +246,151 @@ export function NewTask() {
           来自 {source.id}。原上限为 {source.budget} 分钟，请复核范围和执行上限后生成新计划。
         </Notice>
       )}
-      <div className="app-columns app-new">
-        <Section title="任务配置" tools={saved && <small>草稿已保留</small>}>
-          <Form
-            className="app-feature-form"
-            label="任务配置"
-            onSubmit={submit}
-            submitDisabled={!authorized}
-            submitLabel={
-              <>
-                {' '}
-                生成执行计划
-                <Icon name="ArrowRight" size={15} />
-              </>
-            }
-            footer={
-              <DiscardDraft
-                saved={saved}
-                label={project + ' / ' + draft.branch}
-                leave={() => {
-                  clear()
-                  if (explicit) go('agents')
-                  else go('tasks', undefined, previous)
-                }}
-              />
-            }
-          >
-            <div className="app-form">
-              <div className="app-fields">
-                <SelectField
-                  label="项目"
-                  name="project"
-                  disabled={scope !== 'all' || !write}
-                  value={project}
-                  onChange={(e) => selectProject(e.target.value as Project)}
-                >
-                  {projects.map((p) => (
-                    <option key={p}>{p}</option>
-                  ))}
-                </SelectField>
-                <SelectField
-                  label="源分支"
-                  name="branch"
-                  value={draft.branch}
-                  onChange={(e) => edit({ branch: e.target.value })}
-                >
-                  {branches[project].map((b) => (
-                    <option key={b}>{b}</option>
-                  ))}
-                </SelectField>
-              </div>
-              <TextArea
-                label="任务目标"
-                name="goal"
-                value={goal}
-                showCount
-                hint={
-                  !saved || goal.trim().length >= 3
-                    ? '请输入 3 至 500 字的任务目标，首尾空白不计入有效长度。'
-                    : undefined
-                }
-                error={
-                  saved && goal.trim().length < 3
-                    ? '请输入 3 至 500 字的任务目标，首尾空白不计入有效长度。'
-                    : undefined
-                }
-                placeholder="描述要完成的工作、限制条件和验收标准"
-                rows={4}
-                maxLength={500}
-                onChange={(e) => edit({ goal: e.target.value })}
-              />
-              {adjusted && (
-                <Notice>
-                  已恢复目标与分支。本次从 {agents[startAgent].name} 进入，已重置智能体并切到只读分析。
-                </Notice>
-              )}
-              <div className="app-fields">
-                <SelectField
-                  label="智能体"
-                  name="agent"
-                  value={agent}
-                  onChange={(e) =>
-                    edit({ agent: +e.target.value, readOnly: draft.readOnly || +e.target.value === 1 })
-                  }
-                >
-                  {agents.map((a, i) => (
-                    <option key={a.name} value={i}>
-                      {a.name}
-                    </option>
-                  ))}
-                </SelectField>
-                <SelectField
-                  label="最长执行时间"
-                  name="budget"
-                  value={draft.budget}
-                  onChange={(e) => edit({ budget: +e.target.value })}
-                >
-                  {[15, 30, 60, 120].map((t) => (
-                    <option key={t} value={t}>
-                      {t} 分钟
-                    </option>
-                  ))}
-                </SelectField>
-              </div>
-              <Radio
-                label="工作区权限"
-                name="access"
-                value={isRead ? 'read' : 'write'}
-                onChange={(value) => edit({ readOnly: value === 'read' })}
-                options={[
-                  { value: 'read', label: '只读分析', description: '查看文件并生成报告。' },
-                  {
-                    value: 'write',
-                    label: '沙箱写入',
-                    description: '在隔离副本中修改文件。',
-                    disabled: agent === 1,
-                  },
+      <FormPreviewLayout
+        status={saved && <small>草稿已保留</small>}
+        preview={
+          <div className="app-flow">
+            <Section title="运行环境" tools={<Icon name="Box" size={17} />}>
+              <Properties
+                rows={[
+                  ['创建人', db.actor],
+                  ['项目', <ProjectName project={project} />],
+                  ['分支', <code>{draft.branch}</code>],
+                  ['默认模型', picked.model],
+                  ['资源上限', '2 vCPU · 4 GB'],
+                  ['最长执行', draft.budget + ' 分钟'],
                 ]}
               />
-              {agent === 1 && <small>Review Agent 仅支持只读分析。</small>}
+              <div className="app-note-block">
+                <Icon name="LockKeyhole" size={16} />
+                <p>
+                  {isRead ? '沙箱以只读方式挂载代码。' : '补丁仅存沙箱，不改源分支。'}
+                  默认禁用生产凭据。
+                </p>
+              </div>
+            </Section>
+            <div className="app-inset">
+              <h3>创建后</h3>
+              <p>确认计划后分配沙箱，审批等待不计入执行时长。</p>
             </div>
-          </Form>
-        </Section>
-        <div className="app-flow">
-          <Section title="运行环境" tools={<Icon name="Box" size={17} />}>
-            <Properties
-              rows={[
-                ['创建人', db.actor],
-                ['项目', <ProjectName project={project} />],
-                ['分支', <code>{draft.branch}</code>],
-                ['默认模型', picked.model],
-                ['资源上限', '2 vCPU · 4 GB'],
-                ['最长执行', draft.budget + ' 分钟'],
-              ]}
-            />
-            <div className="app-note-block">
-              <Icon name="LockKeyhole" size={16} />
-              <p>
-                {isRead ? '沙箱以只读方式挂载代码。' : '补丁仅存沙箱，不改源分支。'}
-                默认禁用生产凭据。
-              </p>
-            </div>
-          </Section>
-          <div className="app-inset">
-            <h3>创建后</h3>
-            <p>确认计划后分配沙箱，审批等待不计入执行时长。</p>
           </div>
+        }
+
+        label="任务配置"
+        onSubmit={submit}
+        submitDisabled={!authorized}
+        submitLabel={
+          <>
+            {' '}
+            生成执行计划
+            <Icon name="ArrowRight" size={15} />
+          </>
+        }
+        footer={
+          <DiscardDraft
+            saved={saved}
+            label={project + ' / ' + draft.branch}
+            leave={() => {
+              clear()
+              if (explicit) go('agents')
+              else go('tasks', undefined, previous)
+            }}
+          />
+        }
+      >
+        <div className="app-fields">
+          <SelectField
+            label="项目"
+            name="project"
+            disabled={scope !== 'all' || !write}
+            value={project}
+            onChange={(e) => selectProject(e.target.value as Project)}
+          >
+            {projects.map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="源分支"
+            name="branch"
+            value={draft.branch}
+            onChange={(e) => edit({ branch: e.target.value })}
+          >
+            {branches[project].map((b) => (
+              <option key={b}>{b}</option>
+            ))}
+          </SelectField>
         </div>
-      </div>
+        <TextArea
+          label="任务目标"
+          name="goal"
+          value={goal}
+          showCount
+          hint={
+            !saved || goal.trim().length >= 3
+              ? '请输入 3 至 500 字的任务目标，首尾空白不计入有效长度。'
+              : undefined
+          }
+          error={
+            saved && goal.trim().length < 3
+              ? '请输入 3 至 500 字的任务目标，首尾空白不计入有效长度。'
+              : undefined
+          }
+          placeholder="描述要完成的工作、限制条件和验收标准"
+          rows={4}
+          maxLength={500}
+          onChange={(e) => edit({ goal: e.target.value })}
+        />
+        {adjusted && (
+          <Notice>
+            已恢复目标与分支。本次从 {agents[startAgent].name} 进入，已重置智能体并切到只读分析。
+          </Notice>
+        )}
+        <div className="app-fields">
+          <SelectField
+            label="智能体"
+            name="agent"
+            value={agent}
+            onChange={(e) =>
+              edit({ agent: +e.target.value, readOnly: draft.readOnly || +e.target.value === 1 })
+            }
+          >
+            {agents.map((a, i) => (
+              <option key={a.name} value={i}>
+                {a.name}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="最长执行时间"
+            name="budget"
+            value={draft.budget}
+            onChange={(e) => edit({ budget: +e.target.value })}
+          >
+            {[15, 30, 60, 120].map((t) => (
+              <option key={t} value={t}>
+                {t} 分钟
+              </option>
+            ))}
+          </SelectField>
+        </div>
+        <Radio
+          label="工作区权限"
+          name="access"
+          value={isRead ? 'read' : 'write'}
+          onChange={(value) => edit({ readOnly: value === 'read' })}
+          options={[
+            { value: 'read', label: '只读分析', description: '查看文件并生成报告。' },
+            {
+              value: 'write',
+              label: '沙箱写入',
+              description: '在隔离副本中修改文件。',
+              disabled: agent === 1,
+            },
+          ]}
+        />
+        {agent === 1 && <small>Review Agent 仅支持只读分析。</small>}
+      </FormPreviewLayout>
     </>
   )
 }
@@ -417,6 +418,7 @@ function Steer({ r, primary = false }: { r: Run; primary?: boolean }) {
       size={primary ? 'md' : 'sm'}
       className={primary ? 'btn primary' : 'btn small'}
       disabled={!write}
+      aria-haspopup="dialog"
       onClick={() =>
         confirm({
           title: '补充指令',
@@ -500,6 +502,7 @@ function RunActions({ r }: { r: Run }) {
             variant="primary"
             className="btn"
             disabled={!write}
+            aria-haspopup="dialog"
             onClick={() =>
               confirm({
                 title: '模拟执行已授权操作',
@@ -667,7 +670,7 @@ export function TaskDetail() {
   const back = from === 'home' ? 'home' : 'tasks'
   return (
     <>
-      <PageHead
+      <PageHeader
         back={[back === 'home' ? '工作台' : '任务', link(back, undefined, previous)]}
         title={r.title}
         tag={<RunStatus r={r} />}
@@ -722,6 +725,7 @@ export function TaskDetail() {
                   size="sm"
                   className="link"
                   disabled={!write}
+                  aria-haspopup="dialog"
                   onClick={() =>
                     confirm({
                       title: '中止任务',
@@ -772,7 +776,7 @@ export function Agents() {
   const tasks = db.runs.filter(visible(scope))
   return (
     <>
-      <PageHead
+      <PageHeader
         title="智能体"
         tag={<Badge subtle showZero label="当前范围总数" count={agents.length} />}
         desc="选择智能体发起任务，或查看它在当前项目范围内的执行记录。"
@@ -866,7 +870,7 @@ export function Sandboxes() {
   const current = all.filter((t) => operational(t) || t.status === 'failed').length
   return (
     <>
-      <PageHead
+      <PageHeader
         title="沙箱"
         tools={
           <FilterGroup
@@ -1027,6 +1031,7 @@ export function Sandboxes() {
                       variant="primary"
                       className="btn"
                       disabled={!write}
+                      aria-haspopup="dialog"
                       onClick={() =>
                         confirm({
                           title: '从检查点恢复测试',
@@ -1115,7 +1120,7 @@ export function Usage() {
   ).sort((a, b) => b.n - a.n)
   return (
     <>
-      <PageHead title="用量" tools={<RangePicker range={range} change={(range) => update({ range })} />} />
+      <PageHeader title="用量" tools={<RangePicker range={range} change={(range) => update({ range })} />} />
       <section className="surface app-usage">
         <div className="app-usage-top">
           <Statistic label="Token 用量" value={stats.spend} />

@@ -1,10 +1,12 @@
+import { pageRegistry } from './browser/contracts.mjs'
+import { pageStructure } from './page-structure.mjs'
 import { lstatSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { auditFile, canApprove } from './project-rules.mjs'
-export { runPreflight } from './preflight.mjs'
+import { preflight, checkUIConfig } from './preflight.mjs'
 
 const configFile = 'kijun.json'
 const instructions = 'AGENTS.md'
@@ -80,15 +82,16 @@ function configFrom(text, targets, version) {
   if (
     !config ||
     typeof config !== 'object' ||
-    Object.keys(config).some((key) => !['roots', 'version', 'approvedPackages'].includes(key))
+    Object.keys(config).some((key) => !['roots', 'version', 'approvedPackages', 'pages'].includes(key))
   )
-    throw Error(configFile + ' 只接受 version、roots、approvedPackages')
+    throw Error(configFile + ' 只接受 version、roots、approvedPackages、pages')
   if (config.version !== version)
     throw Error(
       '配置要求 Kijun ' + config.version + '，当前安装 ' + version + '。请核实升级记录、版本与锁文件',
     )
   if (!Array.isArray(config.approvedPackages) || !config.approvedPackages.every(canApprove))
     throw Error('approvedPackages 只接受经核对的非 UI 包名，不能使用通配符或其他 UI 库')
+  if ('pages' in config) pageRegistry(config.pages)
   config.roots = normalizeRoots(config.roots)
   if (targets.length && JSON.stringify(normalizeRoots(targets)) !== JSON.stringify(config.roots))
     throw Error('命令指定的检查范围与 ' + configFile + ' 不一致，请核对 roots')
@@ -135,14 +138,42 @@ function checkDependency(app, pkg) {
       throw Error('本地组件包与 package-lock.json 的完整性记录不一致，请核实制品来源')
   }
 }
-function check({ config, agent, block, index, manifest }) {
+function check({ config, agent, block, index, manifest, page }) {
   const library = new Set(manifest.components.filter((x) => x.kind === 'react').map((x) => x.name))
-  const list = sourceFiles(config.roots).map((file) => auditFile(file, read(file), { ...config, library }))
+  const apis = new Map(index.items.filter((row) => row.kind === 'react').map((row) => [row.name, row.api]))
+  const pkg = JSON.parse(existing('package.json') ?? '{}')
+  const storybook = !!(pkg.devDependencies?.storybook || pkg.dependencies?.storybook)
+  const list = sourceFiles(config.roots).map((file) =>
+    auditFile(file, read(file), { ...config, library, apis, storybook }),
+  )
   const issues = list.flatMap((entry) => entry.issues)
   const fail = (rule, message, file = configFile) => issues.push({ file, line: 1, column: 1, rule, message })
   if (!hasRules(agent, block))
     fail('agent-rules', '缺少当前包的 Agent 规则或内容已变化。请对照 examples/AGENTS.md 恢复', instructions)
   const application = list.filter((entry) => !sample.test(entry.file))
+  const requestedPages = config.pages ?? (page ? { current: page } : undefined)
+  const structures = pageStructure(application, requestedPages)
+  issues.push(...structures.issues)
+  for (const [id, entry] of Object.entries(config.pages ?? {})) {
+    const file = entry.config ?? 'kijun.browser.mjs'
+    const source =
+      lstatSync(file, { throwIfNoEntry: false }) && realpathSync(file) === resolve(file)
+        ? existing(file)
+        : null
+    if (!source) {
+      fail('page-config', '请为 ' + id + ' 提供受检项目内的验收配置', file)
+      continue
+    }
+    const parsed = checkUIConfig(source, entry, entry)
+    for (const issue of parsed.issues)
+      issues.push({
+        file,
+        column: 1,
+        rule: 'page-config',
+        line: issue.line ?? 1,
+        message: id + ' ' + issue.path + ' ' + issue.message,
+      })
+  }
   const collect = (key) => [...new Set(application.flatMap((entry) => entry[key]))].sort()
   const styles = application.flatMap((row) => row.styles)
   const themes = collect('themes')
@@ -150,7 +181,10 @@ function check({ config, agent, block, index, manifest }) {
   if (styles.length !== 1)
     fail(
       'stylesheet',
-      '应用需静态加载一次 @douglas-agent/kijun/kijun.css，实际发现 ' + styles.length + ' 次 ' + styles.join(', '),
+      '应用需静态加载一次 @douglas-agent/kijun/kijun.css，实际发现 ' +
+        styles.length +
+        ' 次 ' +
+        styles.join(', '),
     )
   if (!themes.length) fail('theme', '未找到 Theme、带 mode 的 ConfigProvider 或 data-theme 设置')
   if (!components.some((name) => !['Theme', 'ConfigProvider', 'App'].includes(name)))
@@ -170,7 +204,8 @@ function check({ config, agent, block, index, manifest }) {
     browserReview: {
       executed: false,
       command: 'kijun browser',
-      targets: application.flatMap(entry => entry.browser),
+      ...(config.pages ? { pages: config.pages } : {}),
+      targets: [...application.flatMap((entry) => entry.browser), ...structures.targets],
     },
     stories: Object.fromEntries(components.map((name) => [name, refs.get(name)])),
     files: list.map(({ file, components, tokens }) => ({ file, components, tokens })),
@@ -179,12 +214,7 @@ function check({ config, agent, block, index, manifest }) {
   }
 }
 
-export function runProject(command, args) {
-  const json = args.includes('--json')
-  const dryRun = args.includes('--dry-run')
-  const targets = args.filter((arg) => arg !== '--json' && arg !== '--dry-run')
-  if ((command === 'check' && dryRun) || targets.some((arg) => arg.startsWith('-')))
-    throw Error('参数错误，请执行 kijun --help')
+function projectResult(command, targets, dryRun, page) {
   const pkg = parseFile(fromPackage('package.json'))
   const app = parseFile('package.json')
   if (app.name === pkg.name) throw Error('请在消费项目中运行。设计系统仓库使用 npm run verify')
@@ -202,13 +232,25 @@ export function runProject(command, args) {
   const config = configFrom(oldConfig, targets, pkg.version)
   const agent = existing(instructions)
   const block = projectInstructions()
-  const result =
-    command === 'init'
-      ? initialize({ config, oldConfig, agent, block, dryRun })
-      : check({ config, agent, block, manifest, index })
+  return command === 'init'
+    ? initialize({ config, oldConfig, agent, block, dryRun })
+    : check({ config, agent, block, manifest, index, page })
+}
+
+export function runPreflight(args, json) {
+  return preflight(args, json, (page) => projectResult('check', [], false, page))
+}
+
+export function runProject(command, args) {
+  const json = args.includes('--json')
+  const dryRun = args.includes('--dry-run')
+  const targets = args.filter((arg) => arg !== '--json' && arg !== '--dry-run')
+  if ((command === 'check' && dryRun) || targets.some((arg) => arg.startsWith('-')))
+    throw Error('参数错误，请执行 kijun --help')
+  const result = projectResult(command, targets, dryRun)
   if (json) console.log(JSON.stringify(result, null, 2))
   else {
-    console.log('Kijun ' + config.version + ' · ' + config.roots.join(' · '))
+    console.log('Kijun ' + result.version + ' · ' + result.roots.join(' · '))
     if (command === 'init') {
       console.log(
         result.changes.length

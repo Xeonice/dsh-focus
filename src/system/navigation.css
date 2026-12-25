@@ -131,6 +131,12 @@
   padding: var(--ah-space-4);
   min-width: max(100%, 9rem);
 }
+/* Fixed menus measure percentages against the viewport. Keep their width
+   independent of the viewport and the host application's CSS reset. */
+.ah-dropdown[data-fixed] {
+  min-width: min(9rem, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+}
 .ah-dropdown button {
   display: flex;
   align-items: center;

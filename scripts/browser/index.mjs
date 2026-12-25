@@ -1,18 +1,9 @@
+import { isExplicit, registeredPage, resolvePage, withPage } from './contracts.mjs'
 import { createRequire } from 'node:module'
 import { existsSync, lstatSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs'
 import { join, resolve, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import {
-  validate,
-  options,
-  local,
-  serve,
-  usage,
-  engines,
-  approvalCases,
-  approvalByLayout,
-  requiredApprovalCases,
-} from './config.mjs'
+import { validate, options, local, serve, usage, engines, migrationWarnings } from './config.mjs'
 import { runEngine } from './run.mjs'
 import { manualChecks, renderReport } from './report.mjs'
 
@@ -46,16 +37,13 @@ export async function runBrowser(words, json) {
   const print = (obj, message) => console.log(json ? JSON.stringify(obj, null, 2) : message)
   if (opts.action === '--help') {
     return print(
-      { version, usage, approvalCases, approvalByLayout, approvalRequiresCheckStory: true },
+      { version, usage, profile: 'page', scope: 'ui' },
       [
         usage,
         '在项目根目录读取受信任的 kijun.browser.mjs，验收 dist 和 storybook-static。',
         '先安装项目的 playwright、axe-core 和浏览器。--init 只复制示例。',
-        '审批专项用例 ' + approvalCases.join(', '),
-        '审批页还需 checkStory 核对故事的业务结果。配置 queue 或 shell 时增加 ' +
-          approvalByLayout.queue.join(', '),
-        '完整审批首页配置 shell 时再增加 ' + approvalByLayout.shell.join(', '),
-        '筛选到期、回执重开、原弹窗核实未写入和深色窄屏场景需在操作中调用 audit。参见 Skill 的 references/browser.md。',
+        '通用 UI 验收使用 page。自定义 scenarios 与 Story ID，每个场景至少执行一次 check。',
+        '用 audit 采集展开、焦点、菜单和弹层等中间状态。checkStory 可选，业务条件由项目定义。',
         '退出码 0 通过，1 发现差异或缺少断言，2 配置或环境错误。',
       ].join('\n'),
     )
@@ -73,10 +61,12 @@ export async function runBrowser(words, json) {
       '已生成 ' + opts.config + '。按应用的选择器、场景和 Story ID 调整后再运行。',
     )
   }
+  const registered = registeredPage(opts.page, words.includes('--config') ? opts.config : undefined)
+  if (registered) opts.config = registered.config
   if (!opts.config.endsWith('.mjs')) throw Error('验收配置必须是受信任的本地 .mjs 文件')
   if (!existsSync(opts.config))
     throw Error('找不到 ' + opts.config + '。使用 kijun browser --init 创建示例，再按当前项目调整。')
-  const config = (await import(pathToFileURL(local(opts.config)).href)).default
+  const config = withPage((await import(pathToFileURL(local(opts.config)).href)).default, registered)
   validate(config)
   const { pw, packageVersion, axePath, playwright, axe } = dependencies()
   const appDir = local(config.appDir ?? 'dist', true),
@@ -95,8 +85,10 @@ export async function runBrowser(words, json) {
     schema: 'kijun.browser/1',
     version,
     packageVersion,
-    profile: config.profile,
-    ...(config.profile === 'approval' && { requiredScenarios: requiredApprovalCases(config) }),
+    profile: 'page',
+    scope: 'ui',
+    ...(isExplicit(config) ? { page: resolvePage(registered ?? config) } : {}),
+    warnings: migrationWarnings(config),
     started: new Date().toISOString(),
     folder,
     playwright,
@@ -155,9 +147,6 @@ export async function runBrowser(words, json) {
   report.failed = failures.length
   report.ok = report.checks.length > 0 && !environment.length && !failures.length
   report.manual = manualChecks(report)
-  report.untrackedTargets = report.checks.flatMap((row) =>
-    row.captures.filter((c) => c.target && !c.target.tracked).map((c) => c.file),
-  )
   writeFileSync(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' })
   writeFileSync(join(output, 'report.html'), renderReport(report), { flag: 'wx' })
   const lines = [
@@ -174,12 +163,7 @@ export async function runBrowser(words, json) {
   for (const x of environment) lines.push(x.name + ' 无法完成验收。' + x.error)
   for (const x of failures) lines.push([x.engine, x.kind, x.id, x.issues.join('、')].join(' · '))
   if (report.manual.length) lines.push('axe 有 ' + report.manual.length + ' 组待人工复核。')
-  if (report.untrackedTargets.length)
-    lines.push(
-      '有 ' +
-        report.untrackedTargets.length +
-        ' 个弹窗无法自动跟踪原编号，需用项目断言核对工单、版本和目标。',
-    )
+  lines.push(...report.warnings)
   lines.push('本地证据 ' + folder + '/report.html 和 report.json')
   print(report, lines.join('\n'))
   if (!report.ok) process.exitCode = environment.length ? 2 : 1

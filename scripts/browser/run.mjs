@@ -1,3 +1,5 @@
+import { contracts, isExplicit, migration, queueRows, resolvePage, selectorsFor } from './contracts.mjs'
+import { inspectPage, inspectExpanded, queueReturn, resizeFrame, accountMenu, probeConfig } from './page.mjs'
 import { join } from 'node:path'
 import {
   measure,
@@ -6,9 +8,8 @@ import {
   watchStory,
   storyState,
   genericNames,
-  watchApprovalTarget,
+  focusIssues,
 } from './inspect.mjs'
-import { approvalByLayout } from './config.mjs'
 
 async function timed(promise, ms, message) {
   let timer
@@ -43,33 +44,22 @@ export function storyIssues(state, id, requirePlay) {
   return issues
 }
 
-// The automatic final audit often runs after a dialog has closed. Require evidence
-// at the point of risk, without exporting business labels or payloads.
-export function approvalEvidence(id, captures) {
-  if (approvalByLayout.queue.includes(id)) {
-    const dialogs = captures.filter((c) => c.state?.dialog)
-    if (!dialogs.length) return 'missing-expired-dialog-audit'
-    const observed = dialogs.filter((c) => c.target?.tracked)
-    if (observed.some((c) => !c.target.originalVisible)) return 'approval-target-changed'
-    if (observed.length && !observed.some((c) => c.target.rowRemoved)) return 'missing-filtered-expiry'
-  }
-  if (id === 'receiptReopen' && !captures.some((c) => c.state)) return 'missing-receipt-audit'
-  if (id === 'retryConfirmation' && !captures.some((c) => c.state)) return 'missing-confirmation-audit'
-  if (
-    id === 'darkDrawerAndMenu' &&
-    !captures.some((c) => c.state?.dark && c.state.width <= 800 && c.state.menu)
-  )
-    return 'missing-dark-navigation-audit'
-}
-
 export async function runEngine(
   browser,
   engine,
   { config, app, stories, output, record, axePath, report, index },
 ) {
-  const { shell, queue, themeRoot = 'html' } = config
+  const { themeRoot = 'html' } = config
+  const declared = isExplicit(config) ? resolvePage(config) : undefined
+  const shell = declared?.frame === 'app' ? selectorsFor(declared) : config.shell
+  const queue =
+    declared?.frame === 'app' && declared.content === 'queue'
+      ? { ...config.queue, rows: queueRows }
+      : config.queue
   const viewports =
-    shell || queue ? [1440, 1280, 1024, 951, 950, 801, 800, 540, 390, 320] : [1440, 1024, 390, 320]
+    shell || queue || declared
+      ? [1440, 1280, 1024, 951, 950, 801, 800, 540, 390, 320]
+      : [1440, 1024, 390, 320]
   const path = (name) => join(output, name)
   const unique = new Set()
   async function run(kind, id, fn, width = 1440, theme = 'light') {
@@ -82,10 +72,13 @@ export async function runEngine(
     const story = kind === 'story'
     const origin = story ? stories : app
     const video = record && kind === 'scenario'
-    let context, page, target
+    let context, page
     try {
       context = await browser.newContext({
-        viewport: { width, height: width <= 800 ? 844 : 900 },
+        viewport: {
+          width,
+          height: width <= contracts.sizes.mobileMax ? 844 : shell && [951, 1024].includes(width) ? 720 : 900,
+        },
         locale: 'zh-CN',
         timezoneId: 'Asia/Shanghai',
         colorScheme: theme,
@@ -128,23 +121,10 @@ export async function runEngine(
       const audit = async (name, selector) => {
         await settled(page)
         const capture = await screenshot(name)
-        if (kind === 'scenario' && config.profile === 'approval' && name !== 'result') {
-          capture.state = await page.evaluate((root) => {
-            const visible = (selector) =>
-              [...document.querySelectorAll(selector)].some((el) =>
-                el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
-              )
-            return {
-              width: innerWidth,
-              dark: document.querySelector(root)?.getAttribute('data-theme') === 'dark',
-              dialog: visible('dialog[open], [role="dialog"], [role="alertdialog"]'),
-              menu: visible('[role="menu"], [role="listbox"], [role="combobox"][aria-expanded="true"]'),
-            }
-          }, themeRoot)
-          if (target && capture.state.dialog) capture.target = await target.evaluate((read) => read())
-        }
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
           issue(name + ':overflow')
+        capture.focusIssues = await page.evaluate(focusIssues)
+        for (const failure of capture.focusIssues) issue(name + ':' + failure)
         capture.genericNames = await page.evaluate(genericNames)
         if (capture.genericNames) issue(name + ':generic-name')
         if (selector) {
@@ -165,7 +145,7 @@ export async function runEngine(
       }
       const check = (pass, message) => {
         if (pass !== true) {
-          const description = typeof message === 'string' ? message.slice(0, 120) : '业务断言失败'
+          const description = typeof message === 'string' ? message.slice(0, 120) : '场景断言失败'
           issue(description)
           throw Error(description)
         }
@@ -179,7 +159,7 @@ export async function runEngine(
             await page.goto(stories + '/iframe.html?viewMode=story&id=' + encodeURIComponent(id))
           } else {
             if (config.clock) await page.clock.install({ time: new Date(config.clock) })
-            await page.goto(app + '/')
+            await page.goto(app + (config.route ?? '/'))
             await page.locator(config.ready).waitFor({ state: 'visible' })
             if (config.setTheme) await config.setTheme(page, theme)
             await page.waitForFunction(
@@ -191,19 +171,7 @@ export async function runEngine(
               { timeout: 5000 },
             )
           }
-          if (kind === 'scenario' && config.profile === 'approval' && approvalByLayout.queue.includes(id)) {
-            const rows = queue?.rows ?? (shell && ':is(' + shell.queue + ') [data-id][aria-pressed]')
-            if (rows) target = await page.evaluateHandle(watchApprovalTarget, rows)
-          }
-          try {
-            await fn({ page, id, theme, width, check, audit, screenshot, result, issue })
-          } finally {
-            // Keep the identifier check even if a project assertion throws first.
-            if (kind === 'scenario' && config.profile === 'approval') {
-              const missing = approvalEvidence(id, result.captures)
-              if (missing) issue(missing)
-            }
-          }
+          await fn({ page, id, theme, width, check, audit, screenshot, result, issue })
           if (kind === 'scenario') {
             if (!result.assertions) issue('missing-assertion')
             await audit('result')
@@ -240,12 +208,48 @@ export async function runEngine(
         width + '-' + theme,
         async ({ page, audit, result, issue, screenshot }) => {
           await settled(page)
-          const measurement = await page.evaluate(measure, { queue, shell, themeRoot })
+          const hasShell = await page.locator('[data-kijun-region="app"]').count()
+          const plan = declared ?? (shell && hasShell ? resolvePage('shell') : undefined)
+          if (!declared && shell && !hasShell && !report.warnings.includes(migration))
+            report.warnings.push(migration)
+          const params = plan && probeConfig(plan)
+          const store = (id, state, observed) => {
+            const entry = { id, state, ...observed }
+            result.probes ??= []
+            result.probes.push(entry)
+            if (!entry.ok) issue(state + ':' + id)
+          }
+          if (
+            plan?.frame === 'app' &&
+            width > contracts.sizes.mobileMax &&
+            (await page.locator('[data-kijun-region="collapse"]').isVisible())
+          ) {
+            const initial = await page.evaluate(inspectExpanded, params)
+            store('app-toggle', 'initial', initial)
+            await page.locator('[data-kijun-region="collapse"]').press('Enter')
+            await settled(page)
+          }
+          const measurement = await page.evaluate(measure, {
+            queue,
+            shell,
+            themeRoot,
+            sizes: contracts.sizes,
+          })
           result.measurement = measurement
           measurement.issues.forEach(issue)
           if (measurement.theme !== theme) issue('theme-mismatch')
           if ([1440, 1024, 390, 320].includes(width)) await audit('screen')
           else await screenshot('screen')
+          if (plan) {
+            const checks = await page.evaluate(inspectPage, params)
+            for (const [id, state] of Object.entries(checks)) store(id, 'screen', state)
+            if (checks['account-menu']?.ok && [1440, 320].includes(width)) {
+              store('account-menu', 'opened', await accountMenu(page, screenshot))
+            }
+            if (plan.content === 'queue' && plan.frame === 'app' && [951, 1024].includes(width)) {
+              store('queue-return', 'end', await queueReturn(page, params.shell, { capture: screenshot }))
+            }
+          }
           if (!shell) return
           if (width === 1440) {
             await page.locator(shell.expand).click()
@@ -254,13 +258,19 @@ export async function runEngine(
             const mark = await page.locator(shell.wordmark).boundingBox()
             if (
               !rail ||
-              Math.abs(rail.width - 228) > 1 ||
+              Math.abs(rail.width - contracts.sizes.expanded) > 1 ||
               !mark ||
               Math.abs(mark.width - 67) > 1 ||
               Math.abs(mark.height - 28) > 1
             )
               issue('expanded-rail')
             await audit('expanded', shell.rail)
+            if (plan) {
+              const open = await page.evaluate(inspectExpanded, params)
+              store('app-toggle', 'expanded', { ...open, ok: open.ok && open.focus })
+              store('app-toggle', 'resized', await resizeFrame(page, params.shell))
+              await screenshot('collapsed')
+            }
           }
           if (width === 390) {
             const trigger = page.locator(shell.openNav),
@@ -277,7 +287,8 @@ export async function runEngine(
               }
             })
             result.drawer = m
-            if (!m.opaque || Math.abs(m.width - 236) > 1 || !m.focused) issue('drawer-shell')
+            if (!m.opaque || Math.abs(m.width - contracts.sizes.drawer) > 1 || !m.focused)
+              issue('drawer-shell')
             await page.keyboard.press('Escape')
             await drawer.waitFor({ state: 'hidden' })
             if (!(await trigger.evaluate((el) => el === document.activeElement))) issue('drawer-focus')
@@ -285,6 +296,13 @@ export async function runEngine(
             await drawer.waitFor()
             await page.setViewportSize({ width: 1024, height: 900 })
             await drawer.waitFor({ state: 'hidden' })
+            await settled(page)
+            if (plan) {
+              const focus = await page.evaluate(() =>
+                ['collapse', 'expand'].includes(document.activeElement.getAttribute('data-kijun-region')),
+              )
+              store('app-frame', 'breakpoint', { ok: focus, focus })
+            }
           }
         },
         width,

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { marked } from 'marked'
 import checklist from '../REVIEW_CHECKLIST.md?raw'
-import { Checklist } from '../src/guide/Handbook'
+import { Checklist, checklistDescription } from '../src/guide/Handbook'
 import { Heading } from '../src/guide/Scenes'
 import { GuideFrame } from './guide-frame'
 
@@ -26,10 +26,7 @@ export const Review: Story = {
   name: '验收清单',
   render: () => (
     <article>
-      <Heading
-        title="验收清单"
-        description="按实际验证情况勾选。仅评原型时，真实服务端检查请留空。复制记录后补上版本、Story ID、证据与未覆盖项。"
-      />
+      <Heading title="验收清单" description={checklistDescription} />
       <Checklist html={html} />
     </article>
   ),

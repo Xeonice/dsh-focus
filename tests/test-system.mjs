@@ -121,6 +121,28 @@ test('contrast calculations use full precision', () => {
       assert.equal(Number(value.toFixed(2)), pair[mode])
     }
 })
+test('query columns keep explicit sizes and distinguish automatic row headers from values', () => {
+  const output = html(
+    h(components.QueryTable, {
+      caption: '部署',
+      searchLabel: '搜索部署',
+      columns: [
+        { key: 'id', label: '编号', rowHeader: true, cell: (row) => row.id },
+        { key: 'region', label: '区域', width: 'auto', cell: () => '东区' },
+        { key: 'priority', label: '级别', width: 64, cell: () => '1' },
+      ],
+      rows: [{ id: 'DEP-7700' }],
+      rowKey: (row) => row.id,
+    }),
+  )
+  const columns = output.match(/<th scope="col"[^>]*>/g)
+  assert.equal(columns.length, 3)
+  assert.match(columns[0], /data-auto-column="key"/)
+  assert.match(columns[1], /data-auto-column="value"/)
+  assert.match(columns[2], /width:64px/)
+  assert.doesNotMatch(columns[2], /data-auto-column/)
+})
+
 test('loading preserves the button name, type and focusability', () => {
   const markup = html(
     h(Theme, { mode: 'dark' }, h(Button, { variant: 'primary', loading: true }, '提交审核')),
@@ -232,7 +254,7 @@ test('agent can find a flow, inspect its contract and retrieve exact CSF example
   assert.equal(permission.stories.length, 0)
 })
 test('page and token lookups fail closed on unknown names', () => {
-  assert.ok(design('show', 'admin--admin').related.some((r) => r.name === 'Queue'))
+  assert.ok(design('show', 'admin--admin').related.some((r) => r.name === 'QueuePage'))
   const selected = design('token', '--ah-queue-selected-bg').tokens[0]
   assert.notEqual(selected.light, selected.dark)
   assert.throws(() => design('show', 'NoSuchPublicButton'), /找不到/)

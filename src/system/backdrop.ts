@@ -60,6 +60,35 @@ export function containTab(event: KeyboardEvent<HTMLElement>) {
   }
 }
 
+// A child can disappear or become unfocusable without re-rendering Dialog.
+// Keep a valid selection (including aria-disabled loading buttons) and never
+// move focus from another open dialog or onto a destructive action.
+export function watchDialogFocus(root: HTMLDialogElement) {
+  const observer = new MutationObserver((records) => {
+    if (!root.open || !root.isConnected) return
+    const doc = root.ownerDocument
+    const active = doc.activeElement
+    if (active && active !== doc.body) {
+      if (!root.contains(active) || !records.some(({ target }) => target.contains(active))) return
+      if (
+        !active.matches(':disabled') &&
+        !active.closest('[hidden],[inert],[aria-hidden="true"]') &&
+        active.getClientRects().length &&
+        getComputedStyle(active).visibility === 'visible'
+      )
+        return
+    }
+    root.querySelector<HTMLElement>('h2[tabindex="-1"]')?.focus({ preventScroll: true })
+  })
+  observer.observe(root, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['disabled', 'hidden', 'inert', 'aria-hidden', 'class', 'style'],
+  })
+  return () => observer.disconnect()
+}
+
 /** A text selection or a drag across the dialog edge must never discard the form. */
 export function useDialogDismiss(onClose: () => void, dismissOnBackdrop: boolean, busy = false) {
   const enabled = dismissOnBackdrop && !busy

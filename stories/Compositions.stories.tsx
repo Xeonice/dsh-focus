@@ -54,7 +54,7 @@ export const PolicyForm: Story = {
 }
 export const QueryTable: Story = {
   name: '查询表格',
-  render: () => <patterns.QueryTable />,
+  render: () => <patterns.QueryTableExample />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: '下一页' }))
     await expect(canvas.getByRole('button', { name: '第 2 页' })).toHaveFocus()

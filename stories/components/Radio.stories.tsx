@@ -47,6 +47,9 @@ export const Alternative: Story = {
     const live = canvas.getByRole('radio', { name: '生产' })
     await expect(live).toHaveAccessibleDescription('当前角色无生产权限。')
     await expect(live).toBeDisabled()
+    const option = live.closest('label')!
+    await expect(getComputedStyle(option).flexBasis).toBe('auto')
+    await expect(option.getBoundingClientRect().height).toBeLessThan(120)
     await userEvent.click(canvas.getByText('使用本地测试数据。'))
     await expect(canvas.getByRole('radio', { name: '开发' })).toBeChecked()
   },

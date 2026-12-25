@@ -472,6 +472,43 @@ try {
     }
   }
   console.log('Kijun · 4 opaque navigation checks covering both themes, Escape and backdrop dismissal')
+  // A containing block with inline-size containment can shrink to zero when
+  // rendered on its own in the Canvas, even if the Docs example looks correct.
+  const regions = {
+    AppShell: 'app',
+    QueuePage: 'panel',
+    PageHeader: 'pageHeader',
+    RecordBrowser: 'records',
+    QueryTable: 'queryTable',
+    EvidenceBlock: 'evidence',
+    ChangeSummary: 'changes',
+    DetailLayout: 'detail',
+    FormPreviewLayout: 'formPreview',
+    ReviewLayout: 'review',
+  }
+  for (const [component, region] of Object.entries(regions)) {
+    for (const width of [1440, 390]) {
+      const id = 'kijun-' + component.toLowerCase() + '--default'
+      await page.setViewportSize({ width, height: 844 })
+      await go('iframe.html?id=' + id + '&viewMode=story&globals=theme:' + (width === 390 ? 'dark' : 'light'))
+      const section = page.locator('[data-kijun-region="' + region + '"]').first()
+      await section.waitFor()
+      const dims = await section.evaluate(async (node) => {
+        await document.fonts.ready
+        const r = node.getBoundingClientRect()
+        return {
+          width: r.width,
+          height: r.height,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+        }
+      })
+      assert.ok(
+        dims.width >= (width === 390 ? 240 : 680) && dims.height > 1 && dims.overflow <= 1,
+        id + ' ' + width + ' ' + JSON.stringify(dims),
+      )
+    }
+  }
+  console.log('Kijun · 20 independent layout Canvas bounds verified')
   for (const [id, width, mode] of [
     ['kijun--home', 320, 'dark'],
     ['kijun--home', 390, 'light'],
@@ -538,7 +575,10 @@ try {
       .filter({ hasText: '介绍' })
       .waitFor()
     const readerMark = await page.locator('.g-brand [data-kijun-logo=wordmark]').boundingBox()
-    assert.deepEqual([readerMark.width, readerMark.height], width === 320 ? [58, 24] : [markWidth, markHeight])
+    assert.deepEqual(
+      [readerMark.width, readerMark.height],
+      width === 320 ? [58, 24] : [markWidth, markHeight],
+    )
     if (width === 320) {
       await page.getByRole('button', { name: '打开导航' }).click()
       await page.getByRole('dialog').waitFor()
@@ -649,17 +689,14 @@ try {
   await page.goto(pathToFileURL('preview/spec.html').href + '#/design/resources')
   await page.locator('.fd-book h1').waitFor()
   const assets = await page.locator('.fd-links a[download]').all()
-  assert.deepEqual(
-    (await Promise.all(assets.map((a) => a.getAttribute('download')))).sort(),
-    [
-      'dark.tokens.json',
-      'kijun-mark-dark.svg',
-      'kijun-mark-light.svg',
-      'kijun-wordmark-dark.svg',
-      'kijun-wordmark-light.svg',
-      'light.tokens.json',
-    ],
-  )
+  assert.deepEqual((await Promise.all(assets.map((a) => a.getAttribute('download')))).sort(), [
+    'dark.tokens.json',
+    'kijun-mark-dark.svg',
+    'kijun-mark-light.svg',
+    'kijun-wordmark-dark.svg',
+    'kijun-wordmark-light.svg',
+    'light.tokens.json',
+  ])
   for (const a of assets) {
     const [download] = await Promise.all([page.waitForEvent('download'), a.click()])
     const name = download.suggestedFilename()

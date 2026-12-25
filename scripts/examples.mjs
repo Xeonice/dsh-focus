@@ -89,8 +89,8 @@ function scope(name, args, render, text) {
     const keys = Object.keys(args).filter((k) => body.includes('...args') || body.includes('args.' + k))
     const decl = keys.map((k) => propId(k) + ':' + value(k, args[k])).join(',\n')
     const type =
-      name === 'DataTable'
-        ? 'DataTableProps<Route>'
+      name === 'DataTable' || name === 'QueryTable'
+        ? name + 'Props<Route>'
         : !body.includes('...args')
           ? 'Pick<' + name + 'Props,' + keys.map((k) => JSON.stringify(k)).join('|') + '>'
           : name + 'Props'

@@ -2,7 +2,6 @@ import type { ReactNode, Ref } from 'react'
 import {
   Icon,
   Button,
-  KijunMark,
   Dropdown,
   type DropdownProps,
   Field,
@@ -11,14 +10,6 @@ import {
   IconButton as ActionIcon,
 } from '@douglas-agent/kijun'
 import { type Project, type RunStatus } from './data'
-
-export function Brand({ compact }: { compact: boolean }) {
-  return (
-    <span className="brand">
-      {compact ? <KijunMark width={24} height={21} /> : <KijunMark variant="wordmark" />}
-    </span>
-  )
-}
 
 // Distinct repository marks are also used in the project filter, results, and details.
 export function ProjectMark({ project, size = 18 }: { project: Project | 'all'; size?: number }) {

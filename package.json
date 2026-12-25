@@ -1,6 +1,6 @@
 {
   "name": "@douglas-agent/kijun",
-  "version": "3.2.0",
+  "version": "3.4.0",
   "type": "module",
   "scripts": {
     "tokens": "node scripts/tokens.mjs",
@@ -23,6 +23,7 @@
     "pretest:stories": "node scripts/examples.mjs",
     "test:stories": "vitest run",
     "test:starter": "node scripts/test-starter.mjs",
+    "test:contracts": "node scripts/test-page-contracts.mjs",
     "test:static": "node scripts/test-static.mjs",
     "test:pages": "node scripts/test-pages.mjs",
     "test:interactions": "node scripts/test-interactions.mjs",
@@ -30,7 +31,7 @@
     "check:example": "tsc -p examples/tsconfig.json && node scripts/check-style.mjs examples",
     "check:pages": "node scripts/check-page-components.mjs",
     "check:styles": "node scripts/check-style.mjs src .storybook/preview.css",
-    "verify": "npm run check:pages && npm run build && npm test && npm run check:example && npm run check:styles && node scripts/verify.mjs && npm run test:stories && npm run test:static && npm run test:starter"
+    "verify": "npm run check:pages && npm run build && npm test && npm run check:example && npm run check:styles && node scripts/verify.mjs && npm run test:stories && npm run test:static && npm run test:contracts && npm run test:starter"
   },
   "devDependencies": {
     "@babel/parser": "7.29.21",
@@ -89,7 +90,7 @@
     "examples",
     "skills/kijun-design/SKILL.md",
     "skills/kijun-design/agents/openai.yaml",
-    "skills/kijun-design/references/approval.md",
+    "skills/kijun-design/references/preflight.md",
     "skills/kijun-design/references/browser.md",
     "scripts/browser",
     "scripts/check-style.mjs",

@@ -1,16 +1,17 @@
 ## Kijun 界面规则
 
-适用于 `kijun.json` 列出的业务目录。沿用本项目的业务授权、路由、数据和测试规则。只使用锁定的 `@douglas-agent/kijun` 和同版本 Storybook。阅读包内 `DESIGN.md`、`docs/08-adoption-and-governance.md` 与 `docs/10-agent-implementation.md`。
+适用于 `kijun.json` 列出的 UI 源码。Kijun 管基础视觉与交互。业务状态、权限、数据、写入和恢复策略由本项目定义并独立验证。保留项目原有测试和约束。阅读同版包中的 `DESIGN.md`、`docs/08-adoption-and-governance.md` 和 `docs/10-agent-implementation.md`。
 
-涉及审批写入，先按真实布局运行 `npx --no-install kijun preflight approval --layout shell --json`。无队列用 `standalone`，队列用 `queue`，带导航首页用 `shell`。先写失败用例，构建前加 `--config kijun.browser.mjs` 检查声明。`kijun check` 提示 `dialog-selection-fallback` 时追踪原始行号，确认弹窗没有跟随列表换单。两项静态检查都不执行项目配置，继续完成浏览器验收。
+**先确定结构。** 读 `kijun.json` 的 `pages`。已登记的路由先跑 `npx --no-install kijun preflight ui --page home --json`，把 home 换成实际名称。不得为通过检查改小受检范围或把完整页改成嵌入页。未登记时用 `--frame app --content queue` 等参数，按实际界面选型。
 
-1. 先查再写。执行 `npx --no-install kijun find 审批`，把关键词替换为业务场景。用 `npx --no-install kijun show kijun--home --json` 或 `show admin--edit --json` 查最近的页面及 `rendered`。记录所选 Story ID。用 `show design/approvals --json` 查设计依据，用 `show Queue --json` 查 API，用 `show kijun-queue--keyboard --json` 读取 `selected.storyExample`。已配置的只读 MCP 可以查询同一索引。
-2. 使用 `kind=react` 的公开命名导出。`pattern` 只提供组合方式，`contract` 只说明约束。`Icon.names` 提供图标。缺能力时先查相邻组件与已有组合，无法满足时记录缺口并向组件库提案。不要复制私有样式、手写原生控件、模拟交互角色或引入其他 UI 库。
-3. 应用入口只加载一次 `@douglas-agent/kijun/kijun.css`，以 `Theme` 或 `data-theme` 统一浅深色。使用 `npx --no-install kijun token queue-selected` 等命令选取语义令牌，不覆盖 `--ah-*` 或依赖 `.ah-*` 内部结构。
-4. 完整首页用 `design/layout` 和 `admin--admin` 或 `kijun--home` 对齐视口。嵌入的 SplitView 按容器计算。用资源短名、申请人和工单区分同名行，状态保持完整。窄屏标题与操作分行。主导航查 `kijun-drawer--navigation`，检查菜单、计数、选中项字色和展开名称。951 和 1024px 下用长差异验证面板内部滚动。观察者也要用键盘读到末行。
-5. 业务组合用模拟数据补故事与 play。切换身份、项目或环境清除旧搜索、筛选、选择和草稿，隔离迟到响应。取消保留同范围驳回理由，清空一次性确认词。成功后原入口消失时把焦点交给详情或队列，通知退场不抢焦点。
-6. 生产演示禁止真实写入。审批先读 Skill 的 references/approval.md 和 `kijun-splitview--filtered-approval`、`kijun-dialog--receipt-recovery`。确认锁定打开时的对象与版本，禁止回退到首行。批准和驳回都测筛选移出、确认框打开、重试及处理中到期。下一单已有草稿也不能换单。确认、重试和权威写入前重验权限、本人禁审、只读、状态和时限。未知回执重开后按原尝试核实，不能重发或作相反决定。核实只更新原单，明确未写入后清空确认词。批准与执行、审批截止与生效时长分开。
-7. 提交前执行 `npx --no-install kijun check --json`，用 browserReview 定位需复验的界面。完成项目的类型、应用和 Storybook 构建。按项目 Skill 的 references/browser.md 配置并运行 `npx --no-install kijun browser --json`。审批用 approval 模式，权限、焦点和叠层改动使用 `--engine all --record`。保留既有测试。禁止为通过检查缩小范围、加豁免、删断言或修改基准。
-8. 交付时附版本、Story ID、复用组件、浅深及窄屏截图、本地报告、待人工复核和未覆盖风险。项目要求与规范冲突时说明冲突，保留业务安全限制。实际业务实现、交互与浏览器验收均须有证据。
-9. 有 `.agents/skills/kijun-design/` 时读取项目 Skill。Context7 库 `/xeonice/kijun-docs` 只查询公开 API。结果按已安装包复核，网络受限可完全离线。发现缺口时用 `kijun feedback` 生成本地草稿并脱敏，未经授权不外发。
-10. 按 `kijun browser --help --json` 补齐实际界面的场景。完整首页声明 shell，配置逐行状态的队列声明 queue。审批配置包含 checkStory。用真实区域内的申请编号、版本和回执验证结果，不能全页取第一个同名文本。到期弹窗关闭前、回执重开后、原弹窗直接核实未写入后及深色窄屏菜单打开时分别调用 audit。缺少浏览器实测或待判定项未复核时如实报告。
+- 完整应用只在根布局使用一次 `AppShell`。传入 navigation、workspace 和实际能力。已登录时传 account，由组件装配 `AccountMenu`。项目范围用 project，环境用短标记。切换主题用 theme 与 onToggleTheme。手动选择后再切换系统主题，确认显式选择仍生效。查 `kijun-appshell--default` 的 `selected.storyExample`、`kijun-appshell--expanded` 及 `kijun-accountmenu--opened`。用同版示例起步，替换数据、路由和动作。不要自己排列品牌、导航开关、头像和常驻身份行。已有宿主选 `hosted`，独立页选 `standalone`。
+- 由宿主管理视图切换。滚动后进入新整页，确认新标题或指定阅读起点可见且焦点可达。同一对象刷新不回顶，显式锚点和历史定位优先。
+- 完整分栏首页在外框内直接放 `QueuePage`。提供 title、scopeKey、value、items、查询和选择回调，传详情作为 children。保持 body 零外边距。不要再套 Grid、SplitView、第二个标题或滚动容器。嵌入队列用 `SplitView`。其他页按需选择 `PageHeader`、`RecordBrowser`、`QueryTable`、`DetailLayout`、`FormPreviewLayout`、`ReviewLayout`。证据用 `EvidenceBlock`，字段对照用 `ChangeSummary`。桌面详情避免双层纵向滚动。Tab 进入面板后连续 PageDown，实际读到日志末行再返回。用 Shift+Tab、End 和 Home 检查焦点行完整可见。`AppShellExample`、`QueryTableExample` 仅供查场景。
+- 已登记页在构建前加 `--project`，验收用 `kijun browser --page home`。不能改登记文件时，使用相同的 frame、content 在浏览器配置声明页面。旧项目保留已有选择器。完整首页如需显式配置 shell 和 queue，可直接使用 `kijun preflight ui --layout shell --json` 返回的 `shell` 对象和 `queue.rows`。只在验收中查询公开区域，禁止仿造 `data-kijun-*` 或用它改样式。
+
+1. 旧命令仍可按单页、队列或完整首页选 `standalone`、`queue`、`shell`，例如 `npx --no-install kijun preflight ui --layout queue --json`。用 `kijun find` 和 `kijun show` 查当前场景、组件及 Story ID。查布局用 `show design/layout --json`，查队列键盘示例用 `show kijun-queue--keyboard --json`。页面查 `rendered`，变体查 `selected.storyExample`。已配置的只读 MCP 查询同一索引。
+2. `Flex` 的间距可选 0、4、8、12、16、20、24、32。传数字，首次写完立即运行 `npx --no-install kijun check --json` 与项目类型检查。纵排标题和说明用 `align="start"`，等宽字段用 `align="stretch"`。只导入 `kind=react` 的公开组件。`pattern` 提供组合，`contract` 说明约定。图标查 `Icon.names`。不要复制私有样式、手写控件、模拟交互角色或引入其他 UI 库。有缺口时先查相邻组件和公开组合，再反馈。
+3. 应用入口只加载一次 `@douglas-agent/kijun/kijun.css`，通过 `Theme` 或 `data-theme` 统一浅深色。用 `kijun token` 选取语义令牌，包含排版、间距、圆角、阴影、时长和层级。不要覆盖 `--ah-*` 或依赖 `.ah-*` 内部结构。验证两套主题的实际对比度。
+4. 普通 div、span 和 pre 不直接加 aria-label。用语义区段或有名称的 group 关联真实标题。按钮可辨识、输入有常驻标签、键盘焦点可见。受控输入连接变更回调。打开弹窗的按钮设置 `aria-haspopup="dialog"`，表单提交打开弹窗时设置 submitOpensDialog。弹层检查初始焦点、关闭回调、Esc、蒙层和焦点返回。嵌入的 SplitView 按容器计算。完整首页按视口检查导航、面板滚动与窄屏抽屉，查 `kijun-drawer--navigation`。
+5. 在项目故事里用真实交互和 `play` 验证状态。重复名称先限定所在区域，再用角色和完整名称查询。弹层可见和焦点返回用 `waitFor` 等待断言成立。仅在项目已声明 storybook 时在 `*.stories.tsx` 中使用 `storybook/test`。构建前用 `npx --no-install kijun check --json` 核对源码，或执行 `npx --no-install kijun preflight ui --layout queue --project --config kijun.browser.mjs --json` 一起检查源码和配置，按实际布局调整。静态扫描不执行项目配置。按错误位置修复，保留检查范围、规则、项目断言和基准。
+6. 阅读并核实可信的浏览器配置。按项目要求执行类型检查、应用及 Storybook 构建，再运行 `npx --no-install kijun browser --json`。完整队列首页应有至少两条可用行，951px 和 1024px 的长详情或日志能实际滚动到底。核对收起态顶栏首个开关、展开态字标同行的收起开关、仅头像入口、菜单还焦及队列首尾返回。弹层、焦点和跨断点交互优先用 `--engine all --record` 复验。报告所用组件和 Story ID、测试、浅深与窄屏实拍、未测项及待人工确认的内容。仅用脱敏数据。禁止将项目源码、反馈、截图或录屏发送到 Context7。

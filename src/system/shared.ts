@@ -6,6 +6,7 @@ import {
   type ComponentPropsWithRef,
   type ComponentRef,
   type ElementType,
+  type FocusEvent,
 } from 'react'
 import { autoUpdate, computePosition, offset, flip, shift, size } from '@floating-ui/dom'
 
@@ -32,6 +33,21 @@ const gaps: Record<Gap, string> = {
   32: 'var(--ah-space-32)',
 }
 export const gapToken = (gap: Gap) => gaps[gap]
+
+// Some engines leave a partly visible button clipped when focus enters it.
+// Move only the list so the header and sibling detail keep their positions.
+export function revealQueueRow(list: HTMLElement, row: HTMLElement) {
+  if (!list.clientHeight || list.scrollHeight <= list.clientHeight) return
+  const top = list.getBoundingClientRect().top + list.clientTop
+  const bottom = top + list.clientHeight
+  const box = row.getBoundingClientRect()
+  if (box.top < top || box.height > list.clientHeight) list.scrollTop += Math.floor(box.top - top)
+  else if (box.bottom > bottom) list.scrollTop += Math.ceil(box.bottom - bottom)
+}
+
+export function onQueueFocus(event: FocusEvent<HTMLElement>) {
+  if (event.target.matches('button[aria-pressed]')) revealQueueRow(event.currentTarget, event.target)
+}
 
 /** 同一个表单项在生命周期内保持受控或非受控。 */
 export function useValue<T>(controlled: T | undefined, initial: T, onChange?: (next: T) => void) {

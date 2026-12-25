@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Flex, Button } from '../../src/system'
+import { Button, Card, Descriptions, EvidenceBlock, Flex } from '../../src/system'
 import { expect } from 'storybook/test'
 import { useState } from 'react'
 import { guidance } from '../guidance'
@@ -44,6 +44,40 @@ export const Default: Story = {
 export const Alternative: Story = {
   name: '垂直排列',
   args: { vertical: true, align: 'start', justify: 'start' },
+}
+export const Cards: Story = {
+  name: '等宽卡片纵排',
+  args: { vertical: true, align: 'stretch', gap: 16 },
+  render: (args) => (
+    <div style={{ width: '100%' }}>
+      <Flex vertical={args.vertical} align={args.align} gap={args.gap}>
+        <Card title="当前配置">
+          <Descriptions
+            label="payments-api 当前配置"
+            columns={3}
+            items={[
+              { label: '项目', value: 'payments-api' },
+              { label: '变更编号', value: 'CHG-204' },
+              { label: '发布名称', value: '支付回调索引' },
+              { label: '权重', value: '20' },
+              { label: '自动回退', value: '否（false）' },
+            ]}
+          />
+        </Card>
+        <EvidenceBlock title="校验结果" text={'前置校验完成。\n32 项检查全部通过。'} />
+      </Flex>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // 纵排允许换行时，浏览器按收缩后的宽度确定高度，拉满宽度后卡片底部会留白。
+    const stack = canvas.getByText('当前配置').closest<HTMLElement>('.ah-flex')!
+    const heights = () => [...stack.children].map((el) => Math.round(el.getBoundingClientRect().height))
+    const stacked = heights()
+    stack.style.display = 'block'
+    const natural = heights()
+    stack.style.display = 'flex'
+    await expect(stacked).toEqual(natural)
+  },
 }
 export const SelectedLabel: Story = {
   name: '选中按钮的行内标签',

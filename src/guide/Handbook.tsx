@@ -5,6 +5,9 @@ import { Icon, Link, Anchor, Button, Dialog, Checkbox, Progress } from '@douglas
 import { db, icons, useGuide, useLinks } from './data'
 import { Heading, Select } from './Scenes'
 
+export const checklistDescription =
+  '按实测结果勾选基础视觉与交互项。记录保存在当前浏览器，复制后补上版本、Story ID、证据和未测项。业务规则由项目单独验收。'
+
 export function Checklist({ html }: { html: string }) {
   const { copy, notify } = useGuide()
   const storage = 'kijun.review.' + db.version
@@ -64,7 +67,13 @@ export function Checklist({ html }: { html: string }) {
           项已核对
         </span>
         <div className="g-toolrow">
-          <Button variant="quiet" size="sm" disabled={!count} onClick={() => ask(true)}>
+          <Button
+            variant="quiet"
+            size="sm"
+            aria-haspopup="dialog"
+            aria-disabled={!count}
+            onClick={() => ask(true)}
+          >
             <Icon name="RotateCcw" size={14} />
             重置
           </Button>
@@ -137,14 +146,7 @@ export function Handbook({ id, section }: { id: string; section?: string }) {
         设计手册 <Icon name="ChevronRight" size={13} />{' '}
         <span>{doc.id.length === 2 ? '第 ' + doc.id + ' 章' : 'v' + db.version}</span>
       </div>
-      <Heading
-        title={doc.title}
-        description={
-          doc.id === 'checklist'
-            ? '完成一项再勾选一项。记录保存在当前浏览器，复制后可以附在评审单中。'
-            : undefined
-        }
-      >
+      <Heading title={doc.title} description={doc.id === 'checklist' ? checklistDescription : undefined}>
         <FeedbackAction key={doc.id} reference={'docs/' + doc.id} />
         <Select label="切换章节" opts={options} value={doc.id} onChange={(v) => visit('#/docs/' + v)} />
       </Heading>

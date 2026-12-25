@@ -13,9 +13,9 @@ export function structuredKeys(name: string) {
   const item = manifest.components.find((item) => item.name === name)!
   const slots = (item.props ?? []).flatMap(([key, type]) =>
     key.split(' / ').filter((prop) => {
-      if (prop === 'columns' && name !== 'DataTable') return false
+      if (prop === 'columns' && name !== 'DataTable' && name !== 'QueryTable') return false
       if (prop === 'children')
-        return /^(App|Affix|ConfigProvider|BorderBeam|Transfer|Drawer|Form|Flex|Grid|Layout|Space|Splitter|Tour|Watermark|SelectField|SplitView)$/.test(
+        return /^(App|AppShell|QueuePage|RecordBrowser|DetailLayout|FormPreviewLayout|ReviewLayout|Affix|ConfigProvider|BorderBeam|Transfer|Drawer|Form|Flex|Grid|Layout|Space|Splitter|Tour|Watermark|SelectField|SplitView)$/.test(
           name,
         )
       return !/^on[A-Z]/.test(prop) && (structured.test(prop) || /(?:ReactNode|\[\])/.test(type))

@@ -116,6 +116,15 @@
   border: 1px solid var(--ah-border-default);
   flex: 1 1 11rem;
 }
+.ah-radio [data-vertical='true'] label:has(small) {
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ah-radio label:has(small) input {
+  flex: none;
+}
 .ah-radio label:has(small):has(:checked) {
   border-color: var(--ah-accent-mark);
 }

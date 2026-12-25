@@ -348,6 +348,8 @@ export type FormProps = {
   submitLabel?: ReactNode
   /** 当前草稿尚未满足提交条件，阻止点击和回车提交。 */
   submitDisabled?: boolean
+  /** 提交需打开确认框时标记按钮，并在点击时保留取消后的焦点返回目标。 */
+  submitOpensDialog?: boolean
   /** 用于表单外层布局。 */
   className?: string
   /** 提交时锁定提交按钮和重复提交。 */
@@ -363,6 +365,7 @@ export function Form({
   children,
   submitLabel = '保存',
   submitDisabled = false,
+  submitOpensDialog = false,
   className = '',
   loading = false,
   onSubmit,
@@ -381,7 +384,13 @@ export function Form({
       {children}
       <div className="ah-actions">
         {footer}
-        <Button type="submit" variant="primary" disabled={submitDisabled} loading={loading}>
+        <Button
+          type="submit"
+          aria-haspopup={submitOpensDialog ? 'dialog' : undefined}
+          variant="primary"
+          disabled={submitDisabled}
+          loading={loading}
+        >
           {submitLabel}
         </Button>
       </div>

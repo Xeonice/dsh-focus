@@ -48,6 +48,17 @@ test('public docs, reviewed archive and installed package describe one release',
   assert(files['reference/release.md'].includes(marker))
   const skill = unzipSync(readFileSync(bundle + 'kijun-skill-' + version + '.zip'))
   const starter = unzipSync(readFileSync(bundle + 'kijun-react-starter-' + version + '.zip'))
+  const paths = Object.keys(files).concat(Object.keys(skill), Object.keys(starter))
+  assert.equal(
+    paths.some((path) => path.endsWith('references/approval.md')),
+    false,
+  )
+  assert.ok(skillFiles.includes('references/preflight.md'))
+  assert.match(files['reference/workflows.md'], /preflight ui/)
+  assert.doesNotMatch(
+    files['reference/workflows.md'],
+    /preflight approval|requiredScenarios|reference[s]?\/approval\.md/,
+  )
   for (const file of skillFiles) {
     const path = 'kijun-design/' + file
     assert.equal(Buffer.from(skill[path]).toString(), read('skills/' + path))

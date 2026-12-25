@@ -4,7 +4,7 @@ import { readFile, stat, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 const { tokens } = JSON.parse(await readFile(new URL('../dist/catalog.json', import.meta.url), 'utf8'))
-const names = new Set(tokens.map((t) => t.name))
+export const tokenCatalog = new Map(tokens.map((t) => [t.name, t]))
 export function inspect(source) {
   const issues = []
   const clean = source
@@ -13,7 +13,7 @@ export function inspect(source) {
     .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (s) => s.replace(/[^\n]/g, ' '))
   const add = (i, rule, reason) => issues.push({ line: clean.slice(0, i).split('\n').length, rule, reason })
   for (const match of clean.matchAll(/var\(\s*(--ah-[\w-]+)/gi)) {
-    if (!names.has(match[1])) add(match.index, 'token', '未知令牌 ' + match[1])
+    if (!tokenCatalog.has(match[1])) add(match.index, 'token', '未知令牌 ' + match[1])
   }
   for (const match of clean.matchAll(/(?:^|[;{])\s*([\w-]+)\s*:\s*([^{};]+)/gm)) {
     const [, name, value] = match

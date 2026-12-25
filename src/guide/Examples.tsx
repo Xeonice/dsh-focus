@@ -1,3 +1,5 @@
+import { pageContracts } from '../../component-manifest.json'
+import { ExampleViewport } from './library/ExampleViewport'
 import { FeedbackAction } from './Feedback'
 import {
   Fragment,
@@ -41,7 +43,7 @@ const buttonStates = ['默认', '悬停', '聚焦', '按下', '加载', '禁用'
 
 function States() {
   return (
-    <div className="ex-states" aria-label="主按钮状态示意">
+    <div className="ex-states" role="group" aria-label="主按钮状态示意">
       {buttonStates.map((v, i) => (
         <div key={v} className={'g-show-' + i}>
           <div inert>
@@ -82,6 +84,7 @@ function Anatomy({ item }: { item: Item }) {
 }
 
 function Usage({ item }: { item: Item }) {
+  const checks = Object.entries(pageContracts.rules).filter(([, rule]) => rule.component === item.name)
   return (
     <section className="g-sections">
       <h2 id="usage">使用规则</h2>
@@ -106,6 +109,19 @@ function Usage({ item }: { item: Item }) {
         </div>
         <p>{item.keyboard}</p>
       </div>
+      {checks.map(([id, rule]) => (
+        <div key={id} className="g-do" data-rule={id}>
+          <div>
+            <Icon name="Check" {...icons} />
+            页面验收
+          </div>
+          <section>
+            <p>{rule.expect}</p>
+            <p>{rule.fix}</p>
+            <code>{id}</code>
+          </section>
+        </div>
+      ))}
     </section>
   )
 }
@@ -155,7 +171,15 @@ function Sample({
   return (
     <div data-example={story.id} className="ds-example">
       <div className={'ds-stage g-demo ' + (recipe ? 'fc-composition' : 'ex-' + item.name)}>
-        <div className="fc-live">{preview}</div>
+        <div className="fc-live">
+          {['AppShell', 'QueuePage'].includes(item.name) ? (
+            <ExampleViewport queueOnly={item.name === 'QueuePage'} title={story.label}>
+              {preview}
+            </ExampleViewport>
+          ) : (
+            preview
+          )}
+        </div>
       </div>
       <div ref={toolbar} className="fc-example ds-actions" role="group" aria-label={story.label + '示例操作'}>
         {shown && (

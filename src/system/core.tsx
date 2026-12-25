@@ -5,6 +5,7 @@ import {
   type AnchorHTMLAttributes,
   type TextareaHTMLAttributes,
   useId,
+  useImperativeHandle,
   useRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -15,7 +16,7 @@ import {
   type Ref,
   type CSSProperties,
 } from 'react'
-import { useDialogDismiss } from './backdrop.js'
+import { useDialogDismiss, watchDialogFocus } from './backdrop.js'
 import { statusText, type RunStatus } from './status.js'
 export { statusText, type RunStatus }
 export { KijunMark, type KijunMarkProps } from './mark.js'
@@ -629,7 +630,17 @@ export function Queue({
   )
 }
 
+// WebKit can skip a scroll area when all actions are disabled. Short details
+// should not add a tab stop, even when they replace a longer record.
+function syncPanelTabStop(node: HTMLElement) {
+  const scrolls = node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1
+  if (scrolls && node.tabIndex !== 0) node.tabIndex = 0
+  if (!scrolls && node.hasAttribute('tabindex')) node.removeAttribute('tabindex')
+}
+
 export type SplitViewProps = {
+  /** 定位或恢复检查面板内部的阅读位置。 */
+  panelRef?: Ref<HTMLElement>
   /** 检查区域标识，和 Queue 的 controls 保持一致。 */
   panelId?: string
   /** 自适应外层的队列与检查区域布局类名。 */
@@ -644,18 +655,21 @@ export type SplitViewProps = {
   label: string
 }
 /** 首页将一组对象与单个对象的检查面板并置。 嵌入组件以容器 890px 为堆叠阈值。完整首页按视口 950px 调整，给收起的导航轨留 60px。 */
-export function SplitView({ queue, children, label, className, classNames, panelId }: SplitViewProps) {
+export function SplitView({
+  queue,
+  children,
+  label,
+  className,
+  classNames,
+  panelId,
+  panelRef,
+}: SplitViewProps) {
   const panel = useRef<HTMLElement>(null)
+  useImperativeHandle(panelRef, () => panel.current!, [])
   useLayoutEffect(() => {
     const node = panel.current
     if (!node) return
-    // WebKit can skip a scroll area entirely when every action is disabled.
-    // Keep native scrolling and avoid an extra tab stop for short details.
-    const sync = () => {
-      if (node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1)
-        node.tabIndex = 0
-      else node.removeAttribute('tabindex')
-    }
+    const sync = () => syncPanelTabStop(node)
     const sizes = new ResizeObserver(sync)
     const observe = () => {
       sizes.disconnect()
@@ -672,10 +686,25 @@ export function SplitView({ queue, children, label, className, classNames, panel
     }
   }, [])
   return (
-    <div className={cx('ah-split', className)}>
+    <div
+      className={cx('ah-split', className)}
+      onKeyDownCapture={(event) => {
+        // A nested detail can change height without replacing its root. Native
+        // Tab may run before ResizeObserver. Keep the browser's own tab order.
+        if (event.key === 'Tab' && panel.current) syncPanelTabStop(panel.current)
+      }}
+    >
       <div className="ah-split-inner">
-        <div className={cx('ah-split-index', classNames?.queue)}>{queue}</div>
-        <section ref={panel} id={panelId} className={cx('ah-panel', classNames?.panel)} aria-label={label}>
+        <div data-kijun-region="queue" className={cx('ah-split-index', classNames?.queue)}>
+          {queue}
+        </div>
+        <section
+          data-kijun-region="panel"
+          ref={panel}
+          id={panelId}
+          className={cx('ah-panel', classNames?.panel)}
+          aria-label={label}
+        >
           {children}
         </section>
       </div>
@@ -844,7 +873,9 @@ export function Dialog({
         active.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     })
     observer.observe(body)
+    const stopWatchingFocus = watchDialogFocus(node)
     return () => {
+      stopWatchingFocus()
       observer.disconnect()
       if (node.open) node.close()
       if (previous instanceof HTMLElement && previous.isConnected && !previous.matches(':disabled'))
@@ -912,6 +943,7 @@ export type Column<T> = {
   label: string
   cell: (row: T) => ReactNode
   align?: 'start' | 'end'
+  /** 查询表格为自动列预留阅读宽度，显式列宽由应用决定。 */
   width?: CSSProperties['width']
   sortable?: boolean
   rowHeader?: boolean
@@ -939,6 +971,20 @@ export type DataTableProps<T> = {
   /** 没有数据时跨列显示的空态，包含原因和下一步。 */
   empty?: ReactNode
 }
+// Tab and focus restoration can leave part of a sorter outside the scrollport.
+// Do not shift the pointer target during a click or scroll the surrounding page.
+function revealSortButton(button: HTMLButtonElement) {
+  const region = button.closest('table')?.parentElement
+  if (!region || region.scrollWidth <= region.clientWidth || !button.matches(':focus-visible')) return
+  const style = getComputedStyle(button)
+  const ring = Math.max(0, parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset))
+  const box = button.getBoundingClientRect()
+  const left = region.getBoundingClientRect().left + region.clientLeft
+  const right = left + region.clientWidth
+  if (box.left - ring < left) region.scrollLeft += Math.floor(box.left - ring - left)
+  else if (box.right + ring > right) region.scrollLeft += Math.ceil(box.right + ring - right)
+}
+
 /** 使用可辨识的表头与行标题，由业务层排序并提供稳定行键。 */
 export function DataTable<T>({
   caption,
@@ -974,12 +1020,16 @@ export function DataTable<T>({
                 <th
                   key={col.key}
                   scope="col"
+                  data-auto-column={
+                    col.width == null || col.width === 'auto' ? (col.rowHeader ? 'key' : 'value') : undefined
+                  }
                   style={{ width: col.width, textAlign: col.align }}
                   aria-sort={dir}
                 >
                   {col.sortable && onSort ? (
                     <button
                       type="button"
+                      onFocus={(event) => revealSortButton(event.currentTarget)}
                       onClick={() =>
                         onSort({ key: col.key, direction: dir === 'ascending' ? 'descending' : 'ascending' })
                       }

@@ -40,9 +40,7 @@
   .app-master {
     grid-template-columns: minmax(247px, 32%) minmax(0, 1fr);
   }
-  .app-route-layout,
-  .app-edit,
-  .app-new {
+  .app-route-layout {
     grid-template-columns: minmax(0, 1fr) minmax(284px, 36%);
   }
   .app-agent-info > .app-inline {
@@ -260,9 +258,8 @@
   .app-shell .app-review-top .app-inline,
   .app-review-data .app-inline,
   .app-agent-info,
-  .app-bottom .app-inline,
+  :is(.app-bottom, .app-review-actions) .app-inline,
   .app-review-top .app-pair,
-  .app-new .app-pair,
   .app-inset,
   .app-confirm .app-pair {
     flex-wrap: wrap;
@@ -270,7 +267,7 @@
   .app-shell .app-inline {
     overflow-wrap: anywhere;
   }
-  .app-bottom .app-inline:has(.btn) {
+  :is(.app-bottom, .app-review-actions) .app-inline:has(.btn) {
     margin-left: auto;
   }
   .app-review-data .app-props dt {

@@ -6,8 +6,7 @@ import {
   ChartCursor,
   Notice,
   SegmentedControl,
-  Queue,
-  SplitView,
+  QueuePage,
   Status as ResourceStatus,
 } from '@douglas-agent/kijun'
 import { statusTone } from './workspace/tone'
@@ -32,7 +31,7 @@ import {
   elapsed,
 } from './data'
 import type { HomeProps } from './workspace/model'
-import { ProjectMark, Empty, SearchBox, Status, Picker } from './ui'
+import { ProjectMark, Empty, Status, Picker } from './ui'
 function Latency({
   route,
   snapshotTime,
@@ -160,7 +159,7 @@ function Latency({
   )
 }
 
-type HomeView = HomeProps & { view?: QueueState; updateView: (v: QueueState) => void }
+type HomeView = HomeProps & { scopeKey: string; view?: QueueState; updateView: (v: QueueState) => void }
 function Insight({ route: r, p }: { route: Route; p: HomeView }) {
   const history = p.events.filter((e) => e.kind !== 'task' && e.target === r.id && e.project === r.project)
   const traffic = currentTraffic(r)
@@ -461,132 +460,108 @@ export function KijunHome(p: HomeView) {
   const groups = Array.from(new Set(rows.map(sectionFor)))
   const label = p.admin ? '路由' : '任务'
   return (
-    <SplitView
-      className="kijun-view"
+    <QueuePage
+      title={p.admin ? '模型路由' : '任务队列'}
+      label={label + '队列'}
+      count={data.length}
+      scopeKey={p.scopeKey}
+      action={
+        <Button
+          size="sm"
+          className="btn small"
+          onClick={p.create}
+          disabled={!!p.createDisabled}
+          title={p.createDisabled}
+        >
+          <Icon name="Plus" size={15} />
+          {p.admin ? '新增路由' : '新建任务'}
+        </Button>
+      }
+      value={selected?.id}
+      onChange={pick}
+      query={query}
+      onQueryChange={search}
+      searchLabel={'搜索' + label + '…'}
+      filters={
+        <Picker
+          className="btn kijun-filter"
+          label={'筛选' + label + '，' + options.find((o) => o.value === activeFilter)?.label}
+          options={options}
+          value={activeFilter}
+          onSelect={setFilter}
+          align="right"
+          width={150}
+        >
+          <Icon name="ListFilter" size={17} />
+          {activeFilter !== 'all' && <span>{activeFilter}</span>}
+        </Picker>
+      }
       panelId="inspector"
-      label={label + '详情'}
-      classNames={{ queue: 'kijun-queue', panel: 'kijun-inspector' }}
-      queue={
+      panelLabel={label + '详情'}
+      statusPlacement="group"
+      shortcuts={p.singleKeys}
+      emptyTitle={'没有匹配的' + label}
+      emptyDetail={'选择一个' + label + '查看详情'}
+      onClear={() => {
+        search('')
+        setFilter('all')
+      }}
+      groups={groups.map((group) => {
+        const total = rows.filter((r) => sectionFor(r) === group).length
+        return {
+          id: group,
+          heading: (
+            <h2>
+              {group === '已完成' && collapsible ? (
+                <Button variant="quiet" size="sm" aria-expanded={expanded} onClick={() => expand(!expanded)}>
+                  {group}
+                  <span>{total}</span>
+                  <Icon name="ChevronRight" size={14} />
+                </Button>
+              ) : (
+                <>
+                  {group}
+                  <span>{total}</span>
+                </>
+              )}
+            </h2>
+          ),
+        }
+      })}
+      items={rows
+        .filter((r) => !folded(sectionFor(r)))
+        .map((r) => ({
+          id: r.id,
+          group: sectionFor(r),
+          title: isRoute(r) ? r.id : r.title,
+          subtitle: r.project,
+          icon: <ProjectMark project={r.project} size={24} />,
+          meta: isRoute(r) ? (r.latency ? fmt(r.latency) + ' ms' : '—') : since(r.age),
+          status: isRoute(r) ? routeStates[r.status] : taskLabel(r),
+          tone: statusTone(isRoute(r) ? r.status : taskTone(r)),
+        }))}
+
+      footer={
         <>
-          <div className="tiny-head">
-            <h1 tabIndex={-1}>
-              {p.admin ? '模型路由' : '任务队列'} <small>{data.length}</small>
-            </h1>
-            <Button
-              size="sm"
-              className="btn small"
-              onClick={p.create}
-              disabled={!!p.createDisabled}
-              title={p.createDisabled}
-            >
-              <Icon name="Plus" size={15} />
-              {p.admin ? '新增路由' : '新建任务'}
-            </Button>
-          </div>
-          <div className="queue-search">
-            <SearchBox label={'搜索' + label + '…'} value={query} update={search} />
-            <Picker
-              className="btn kijun-filter"
-              label={'筛选' + label + '，' + options.find((o) => o.value === activeFilter)?.label}
-              options={options}
-              value={activeFilter}
-              onSelect={setFilter}
-              align="right"
-              width={150}
-            >
-              <Icon name="ListFilter" size={17} />
-              {activeFilter !== 'all' && <span>{activeFilter}</span>}
-            </Picker>
-          </div>
-          <div className="kijun-index">
-            {selected && (
-              <Queue
-                label={label + '队列'}
-                value={selected.id}
-                onChange={pick}
-                controls="inspector"
-                statusPlacement="group"
-                itemClassName="queue-item"
-                shortcuts={p.singleKeys}
-                groups={groups.map((group) => {
-                  const total = rows.filter((r) => sectionFor(r) === group).length
-                  return {
-                    id: group,
-                    heading: (
-                      <h2>
-                        {group === '已完成' && collapsible ? (
-                          <Button
-                            variant="quiet"
-                            size="sm"
-                            aria-expanded={expanded}
-                            onClick={() => expand(!expanded)}
-                          >
-                            {group}
-                            <span>{total}</span>
-                            <Icon name="ChevronRight" size={14} />
-                          </Button>
-                        ) : (
-                          <>
-                            {group}
-                            <span>{total}</span>
-                          </>
-                        )}
-                      </h2>
-                    ),
-                  }
-                })}
-                items={rows
-                  .filter((r) => !folded(sectionFor(r)))
-                  .map((r) => ({
-                    id: r.id,
-                    group: sectionFor(r),
-                    title: isRoute(r) ? r.id : r.title,
-                    subtitle: r.project,
-                    icon: <ProjectMark project={r.project} size={24} />,
-                    meta: isRoute(r) ? (r.latency ? fmt(r.latency) + ' ms' : '—') : since(r.age),
-                    status: isRoute(r) ? routeStates[r.status] : taskLabel(r),
-                    tone: statusTone(isRoute(r) ? r.status : taskTone(r)),
-                  }))}
-              />
-            )}
-            {!selected && (
-              <Empty
-                reset={() => {
-                  search('')
-                  setFilter('all')
-                }}
-              >
-                {'没有匹配的' + label}
-              </Empty>
-            )}
-          </div>
-          <div className="queue-footer">
-            <span>
-              <kbd>↑</kbd>
-              <kbd>↓</kbd>切换{label}
-            </span>
-            <Button
-              size="sm"
-              variant="quiet"
-              className="tiny-action"
-              onClick={() => p.go(p.admin ? 'routes' : 'tasks')}
-            >
-              完整列表
-              <Icon name="CornerDownLeft" size={13} />
-            </Button>
-          </div>
+          {' '}
+          <span>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd>切换{label}
+          </span>
+          <Button
+            size="sm"
+            variant="quiet"
+            className="tiny-action"
+            onClick={() => p.go(p.admin ? 'routes' : 'tasks')}
+          >
+            完整列表
+            <Icon name="CornerDownLeft" size={13} />
+          </Button>
         </>
       }
     >
-      {selected ? (
-        isRoute(selected) ? (
-          <Insight route={selected} p={p} />
-        ) : (
-          <TaskInsight task={selected} p={p} />
-        )
-      ) : (
-        <Empty>{'选择一个' + label + '查看详情'}</Empty>
-      )}
-    </SplitView>
+      {selected &&
+        (isRoute(selected) ? <Insight route={selected} p={p} /> : <TaskInsight task={selected} p={p} />)}
+    </QueuePage>
   )
 }

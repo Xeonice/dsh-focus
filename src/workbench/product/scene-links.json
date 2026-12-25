@@ -1,95 +1,131 @@
 {
   "home": [
-    "Queue",
-    "SplitView",
+    "AppShell",
+    "QueuePage",
     "Status",
     "Button"
   ],
   "admin": [
+    "AppShell",
+    "QueuePage",
     "LatencyChart",
     "ChartCursor",
-    "SegmentedControl",
-    "Queue"
+    "SegmentedControl"
   ],
   "tasks": [
-    "Queue",
-    "SplitView",
+    "AppShell",
+    "PageHeader",
+    "RecordBrowser",
     "Status"
   ],
   "new": [
+    "AppShell",
+    "DetailLayout",
+    "PageHeader",
+    "FormPreviewLayout",
     "TaskComposer",
-    "Form",
     "TextArea",
     "Radio"
   ],
   "run": [
+    "AppShell",
+    "DetailLayout",
+    "PageHeader",
     "RunTimeline",
     "Timeline",
     "Tabs",
-    "CodeDiff"
+    "EvidenceBlock"
   ],
   "approvals": [
+    "AppShell",
+    "PageHeader",
+    "ReviewLayout",
     "ApprovalReview",
     "Notice",
     "Descriptions",
-    "Button"
+    "Button",
+    "EvidenceBlock"
   ],
   "sandboxes": [
+    "AppShell",
+    "PageHeader",
     "SandboxRecovery",
     "Progress",
     "Status"
   ],
   "agents": [
+    "AppShell",
+    "PageHeader",
     "Card",
     "Tag",
     "Link",
     "Status"
   ],
   "usage": [
+    "AppShell",
+    "PageHeader",
     "UsageChart",
     "ChartCursor",
     "Statistic",
     "DataTable"
   ],
   "routes": [
-    "Queue",
-    "SplitView",
+    "AppShell",
+    "PageHeader",
+    "RecordBrowser",
     "Status",
     "RouteEditor"
   ],
   "add": [
+    "AppShell",
+    "DetailLayout",
+    "PageHeader",
+    "FormPreviewLayout",
     "RouteEditor",
-    "Form",
     "InputNumber",
     "TextArea"
   ],
   "route": [
+    "AppShell",
+    "DetailLayout",
+    "PageHeader",
     "LatencyChart",
     "ChartCursor",
     "DataTable",
     "Descriptions"
   ],
   "edit": [
+    "AppShell",
+    "DetailLayout",
+    "PageHeader",
+    "FormPreviewLayout",
     "RouteEditor",
     "InputNumber",
     "Slider",
-    "DataTable"
+    "ChangeSummary"
   ],
   "changes": [
+    "AppShell",
+    "PageHeader",
+    "ReviewLayout",
     "ChangeReview",
     "Descriptions",
-    "DataTable",
+    "ChangeSummary",
     "Notice"
   ],
   "audit": [
+    "AppShell",
+    "PageHeader",
     "AuditRecord",
-    "Queue",
-    "SplitView",
+    "RecordBrowser",
     "Pagination"
   ],
   "event": [
+    "AppShell",
+    "DetailLayout",
+    "PageHeader",
     "AuditRecord",
-    "CodeDiff",
+    "EvidenceBlock",
     "Status"
   ]
 }
