@@ -64,6 +64,8 @@
 .ah-detail-context {
   min-width: 0;
   display: none;
+  /* Same distance as the margin around the panel. */
+  padding: 14px;
 }
 .ah-detail-page {
   container-type: inline-size;

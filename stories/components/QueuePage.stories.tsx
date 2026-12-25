@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { QueuePage, Button, EvidenceBlock } from '../../src/system'
+import { QueuePage, Button, Dropdown, EvidenceBlock } from '../../src/system'
 import { guidance } from '../guidance'
 import { expect, waitFor, fn } from 'storybook/test'
 import { useId, useState } from 'react'
@@ -66,6 +66,93 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole('button', { name: '清除筛选' }))
     await expect(search).toHaveFocus()
     await expect(canvas.getByRole('region')).toHaveTextContent('渲染耗时')
+  },
+}
+export const Filters: Story = {
+  name: '两个筛选与分组标题',
+  render: (args) => {
+    const [query, search] = useState('')
+    const [project, setProject] = useState('all')
+    const [status, setStatus] = useState('all')
+    const [value, select] = useState(inbox[0].id)
+    const rows = inbox.filter(
+      (row) =>
+        (project === 'all' || row.subtitle === project) &&
+        (status === 'all' || row.status === status) &&
+        row.title.includes(query.trim()),
+    )
+    const current = rows.find((row) => row.id === value) ?? rows[0]
+    const choices = (all: string, values: string[]) => [
+      { value: 'all', label: all },
+      ...values.map((label) => ({ value: label, label })),
+    ]
+    return (
+      <div style={{ width: '100%', height: 'min(75dvh,32rem)' }}>
+        <QueuePage
+          title={args.title}
+          scopeKey={args.scopeKey}
+          items={rows.map((row) => ({ ...row, group: row.status }))}
+          groups={['待审批', '运行中', '已完成']
+            .map((name) => ({ name, count: rows.filter((row) => row.status === name).length }))
+            .filter(({ count }) => count)
+            .map(({ name, count }) => ({ id: name, heading: `${name}（${count}）` }))}
+          statusPlacement="group"
+          query={query}
+          searchLabel={args.searchLabel}
+          onQueryChange={search}
+          filters={
+            <>
+              <Dropdown
+                label="筛选项目"
+                value={project}
+                onSelect={setProject}
+                items={choices('全部项目', ['payments-api', 'web-console', 'auth-service'])}
+              />
+              <Dropdown
+                label="筛选状态"
+                value={status}
+                onSelect={setStatus}
+                items={choices('全部状态', ['待审批', '运行中', '已完成'])}
+              />
+            </>
+          }
+          value={current?.id}
+          onChange={select}
+          panelLabel={args.panelLabel}
+          onClear={() => {
+            search('')
+            setProject('all')
+            setStatus('all')
+          }}
+        >
+          {current && (
+            <>
+              <h2>{current.title}</h2>
+              <p>{details[current.id]}</p>
+            </>
+          )}
+        </QueuePage>
+      </div>
+    )
+  },
+  play: async ({ canvas, userEvent }) => {
+    const heading = canvas.getByRole('heading', { level: 2, name: '待审批（1）' })
+    await expect(getComputedStyle(heading).fontSize).toBe('12px')
+    const project = canvas.getByRole('button', { name: '全部项目，筛选项目' })
+    const status = canvas.getByRole('button', { name: '全部状态，筛选状态' })
+    await userEvent.click(project)
+    await userEvent.click(canvas.getByRole('menuitemradio', { name: 'web-console' }))
+    await expect(project).toHaveTextContent('web-console')
+    await expect(project).toHaveAccessibleName('web-console，筛选项目')
+    await expect(canvas.queryByRole('heading', { name: '待审批（1）' })).toBeNull()
+    await expect(canvas.getByRole('region')).toHaveTextContent('渲染耗时')
+    await userEvent.click(status)
+    await userEvent.click(canvas.getByRole('menuitemradio', { name: '已完成' }))
+    await expect(canvas.getByText('没有匹配的记录')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: '清除筛选' }))
+    await expect(project).toHaveTextContent('全部项目')
+    await expect(status).toHaveTextContent('全部状态')
+    await expect(canvas.getByRole('searchbox')).toHaveFocus()
   },
 }
 export const Evidence: Story = {

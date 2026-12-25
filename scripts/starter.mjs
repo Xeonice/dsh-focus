@@ -10,6 +10,7 @@ import { defaultConfig, projectInstructions } from './project.mjs'
 const files = [
   'README.md',
   '.gitignore',
+  '.oxlintrc.json',
   'index.html',
   'tsconfig.json',
   '.storybook/main.ts',

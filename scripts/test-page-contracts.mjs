@@ -307,6 +307,137 @@ async function verifyVerticalStack(browser, url) {
   }
 }
 
+// No DOM API describes the clear button that browsers put in a search field, so read its pixels.
+async function inkIn(page, clip) {
+  const png = await page.screenshot({ clip })
+  return page.evaluate(
+    async (src) => {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const context = canvas.getContext('2d')
+      context.drawImage(image, 0, 0)
+      const { data } = context.getImageData(0, 0, image.width, image.height)
+      const lights = []
+      let color = 0
+      for (let i = 0; i < data.length; i += 4) {
+        const rgb = [...data.slice(i, i + 3)]
+        color = Math.max(color, Math.max(...rgb) - Math.min(...rgb))
+        const [r, g, b] = rgb.map((v) => (v <= 10 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+        lights.push(0.2126 * r + 0.7152 * g + 0.0722 * b)
+      }
+      return { color, contrast: (Math.max(...lights) + 0.05) / (Math.min(...lights) + 0.05) }
+    },
+    'data:image/png;base64,' + png.toString('base64'),
+  )
+}
+
+async function verifySearchRow(browser, url) {
+  const engine = browser.browserType().name()
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 2,
+    locale: 'zh-CN',
+    reducedMotion: 'reduce',
+  })
+  page.setDefaultTimeout(5000)
+  try {
+    for (const theme of ['light', 'dark']) {
+      await page.goto(url + '?theme=' + theme + '#/home')
+      const input = page.locator('main').getByRole('searchbox')
+      await input.waitFor()
+      for (const width of [1440, 951, 950, 540, 320]) {
+        await page.setViewportSize({ width, height: 900 })
+        await page.evaluate(settle)
+        const filter = await page.locator('main .queue-search button[aria-haspopup]').boundingBox()
+        const action = await page.locator('main').getByRole('button', { name: '新建任务' }).boundingBox()
+        const gap = filter.x + filter.width - action.x - action.width
+        assert.ok(Math.abs(gap) <= 1, 'Filter and header action end ' + gap + 'px apart at ' + width)
+      }
+      // While the field is empty, a long placeholder runs to the end of the text area.
+      await input.evaluate((el) => (el.placeholder = '搜'.repeat(60)))
+      const empty = await input.boundingBox()
+      const inset = await input.evaluate((el) => parseFloat(getComputedStyle(el).paddingRight))
+      const tail = { x: empty.x + empty.width - inset - 16, y: empty.y, width: 16, height: empty.height }
+      const cut = await inkIn(page, tail)
+      assert.ok(cut.contrast >= 2, 'The placeholder stops early: ' + theme + ' ' + JSON.stringify(cut))
+      // Firefox has no clear button. Playwright cannot emulate forced colors in WebKit.
+      if (engine === 'firefox') continue
+      for (const forcedColors of engine === 'chromium' ? ['none', 'active'] : ['none']) {
+        await page.emulateMedia({ forcedColors })
+        await input.fill('支付')
+        await page.evaluate(settle)
+        const field = await input.boundingBox()
+        const target = { x: field.x + field.width - 28, y: field.y + field.height / 2 - 12 }
+        const ink = await inkIn(page, { ...target, width: 24, height: 24 })
+        const state = [theme, forcedColors, JSON.stringify(ink)].join(' ')
+        assert.ok(ink.contrast >= 3, 'The clear button must be visible: ' + state)
+        assert.ok(ink.color <= 24, 'The clear button must not bring its own color: ' + state)
+        // The corners prove that the whole 24px target works, not just the drawn cross.
+        for (const [x, y] of [
+          [2, 2],
+          [22, 22],
+        ]) {
+          await input.fill('支付')
+          await page.mouse.click(target.x + x, target.y + y)
+          assert.equal(await input.inputValue(), '', 'Clear at ' + [x, y] + ' ' + state)
+          assert.ok(await input.evaluate((el) => el === document.activeElement), 'Focus after clear ' + state)
+        }
+      }
+      await page.emulateMedia({ forcedColors: 'none' })
+    }
+
+    await page.goto(new URL('spec.html#/components/QueuePage/kijun-queuepage--filters', url).href)
+    const story = page.locator('main iframe').first().contentFrame()
+    await story.getByRole('button', { name: '全部项目，筛选项目' }).click()
+    await story.getByRole('menuitemradio', { name: 'payments-api' }).click()
+    for (const wrapped of [false, true]) {
+      // A project may pass its filters inside an element of its own, so counting them is not enough.
+      if (wrapped) {
+        await story.locator('.queue-filters').evaluate((slot) => {
+          const own = document.createElement('div')
+          own.style.display = 'flex'
+          own.append(...slot.childNodes)
+          slot.append(own)
+        })
+      }
+      for (const [width, below] of [
+        [1440, true],
+        [600, false],
+        [390, true],
+      ]) {
+        await page.setViewportSize({ width, height: 900 })
+        await page.evaluate(settle)
+        const row = await story.locator('.queue-search').evaluate((el) => {
+          const search = el.querySelector('.search-field').getBoundingClientRect()
+          const filters = [...el.querySelectorAll('.queue-filters button[aria-haspopup]')]
+          const boxes = filters.map((button) => button.getBoundingClientRect())
+          return {
+            choices: filters.map((button) => button.textContent),
+            clipped: filters.some((button) => button.scrollWidth > button.clientWidth),
+            inside: boxes.every((box) => box.right <= el.getBoundingClientRect().right + 1),
+            level: Math.abs(boxes[0].top - boxes[1].top) <= 1,
+            below: boxes[0].top >= search.bottom,
+            roomy: search.width >= 160,
+          }
+        })
+        const expected = { clipped: false, inside: true, level: true, below, roomy: true }
+        const state = (wrapped ? 'Wrapped filters' : 'Filters') + ' at ' + width
+        assert.deepEqual(row, { choices: ['payments-api', '全部状态'], ...expected }, state)
+      }
+    }
+    console.log(
+      engine,
+      'QueuePage filters stay in line and the search field clears without a color of its own',
+    )
+  } finally {
+    await page.close()
+  }
+}
+
 // Without a named font, Chromium on Linux picks one per run of text, so a page can mix two
 // Chinese typefaces at random. Only Chromium reports the font it actually used. On Linux this
 // check needs fonts-noto-cjk, which CI installs.
@@ -357,6 +488,7 @@ export async function verifyContracts(browser, url, dir) {
   await verifyTableCaption(browser, url)
   await verifyChangeValues(browser, url)
   await verifyVerticalStack(browser, url)
+  await verifySearchRow(browser, url)
   await verifyQueueFocus(browser, url)
   await verifyCounterexamples(browser, url)
   const checks = [],

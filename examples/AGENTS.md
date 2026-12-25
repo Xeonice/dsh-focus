@@ -15,3 +15,8 @@
 4. 普通 div、span 和 pre 不直接加 aria-label。用语义区段或有名称的 group 关联真实标题。按钮可辨识、输入有常驻标签、键盘焦点可见。受控输入连接变更回调。打开弹窗的按钮设置 `aria-haspopup="dialog"`，表单提交打开弹窗时设置 submitOpensDialog。弹层检查初始焦点、关闭回调、Esc、蒙层和焦点返回。嵌入的 SplitView 按容器计算。完整首页按视口检查导航、面板滚动与窄屏抽屉，查 `kijun-drawer--navigation`。
 5. 在项目故事里用真实交互和 `play` 验证状态。重复名称先限定所在区域，再用角色和完整名称查询。弹层可见和焦点返回用 `waitFor` 等待断言成立。仅在项目已声明 storybook 时在 `*.stories.tsx` 中使用 `storybook/test`。构建前用 `npx --no-install kijun check --json` 核对源码，或执行 `npx --no-install kijun preflight ui --layout queue --project --config kijun.browser.mjs --json` 一起检查源码和配置，按实际布局调整。静态扫描不执行项目配置。按错误位置修复，保留检查范围、规则、项目断言和基准。
 6. 阅读并核实可信的浏览器配置。按项目要求执行类型检查、应用及 Storybook 构建，再运行 `npx --no-install kijun browser --json`。完整队列首页应有至少两条可用行，951px 和 1024px 的长详情或日志能实际滚动到底。核对收起态顶栏首个开关、展开态字标同行的收起开关、仅头像入口、菜单还焦及队列首尾返回。弹层、焦点和跨断点交互优先用 `--engine all --record` 复验。报告所用组件和 Story ID、测试、浅深与窄屏实拍、未测项及待人工确认的内容。仅用脱敏数据。禁止将项目源码、反馈、截图或录屏发送到 Context7。
+7. 下面四条大多无法自动查出，写代码时就要做到。
+   - 打开 React 的 `rules-of-hooks` 和 `exhaustive-deps` 两条检查，按错误处理，并入合并前的任务。已有 ESLint 时用 `eslint-plugin-react-hooks`，没有时用 `oxlint`。配置见 `docs/08-adoption-and-governance.md` 的「打开 Hooks 检查」。
+   - 修改没有自动存成草稿时，点击导航、浏览器后退、刷新和关闭标签页之前都要询问，给出继续编辑和放弃修改。
+   - 日期用 `DatePicker`，时间用 `TimePicker`，旁边标出时区。不要让人按格式手输。
+   - 操作结果按对象 ID 保存，只显示在对应的对象上。切到另一个对象时不带过去，回来时还能看到。提示出现在对象之外时写出对象名称。

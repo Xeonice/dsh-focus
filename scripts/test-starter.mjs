@@ -1,7 +1,7 @@
 // Exercise the actual project ZIP outside this repository, with its own module resolution.
 import { verifyApplication } from './test-application.mjs'
 import { unzipSync } from 'fflate'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import {
   cpSync,
   existsSync,
@@ -56,6 +56,29 @@ try {
   assert.deepEqual(early.warnings, [])
   assert.ok(early.ok)
   npm('run', 'verify')
+  // A config that matched nothing would pass as well, so prove that both hook rules stop the run.
+  const broken = join(folder, 'src/Broken.tsx')
+  writeFileSync(
+    broken,
+    `import { useEffect, useState } from 'react'
+export function Broken({ id, onOpen }: { id: string; onOpen: (id: string) => void }) {
+  useEffect(() => onOpen(id), [id])
+  if (!id) return null
+  const [note] = useState('')
+  return <p>{note}</p>
+}
+`,
+  )
+  // Oxlint picks its text format from the environment, so read the JSON one.
+  const lint = spawnSync('npm', ['run', '--silent', 'lint', '--', '--format=json'], opts)
+  rmSync(broken)
+  assert.equal(lint.status, 1, lint.stdout + lint.stderr)
+  assert.deepEqual(
+    JSON.parse(lint.stdout)
+      .diagnostics.map((item) => item.filename + ' ' + item.code)
+      .sort(),
+    ['src/Broken.tsx react-hooks(exhaustive-deps)', 'src/Broken.tsx react-hooks(rules-of-hooks)'],
+  )
   const evidence = join(folder, 'test-results')
   const reports = readdirSync(evidence).filter((name) => name.startsWith('kijun-browser-'))
   assert.equal(reports.length, 1)

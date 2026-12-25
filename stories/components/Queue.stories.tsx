@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Queue } from '../../src/system'
 import { guidance } from '../guidance'
-import { expect, fn, waitFor } from 'storybook/test'
+import { expect, fn, waitFor, within } from 'storybook/test'
 import { useState, useLayoutEffect } from 'react'
 import { inbox, sampleQueue } from '../fixtures'
 
@@ -91,6 +91,12 @@ export const Grouped: Story = {
   play: async ({ canvas, userEvent }) => {
     const [first, second, last] = canvas.getAllByRole('button')
     await expect(first).toHaveAccessibleName(/待审批/)
+    const heading = canvas.getByRole('heading', { name: '待审批' })
+    await expect(getComputedStyle(heading).fontSize).toBe('12px')
+    const title = within(first).getByText('修复支付回调的幂等性问题')
+    await expect(
+      Math.abs(heading.getBoundingClientRect().left - title.getBoundingClientRect().left),
+    ).toBeLessThan(2)
     first.focus()
     await userEvent.keyboard('j')
     await expect(second).toHaveFocus()

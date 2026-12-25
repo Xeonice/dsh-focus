@@ -1,6 +1,6 @@
 {
   "name": "@douglas-agent/kijun",
-  "version": "3.4.1",
+  "version": "3.5.0",
   "themeAttribute": "data-theme",
   "themes": [
     "light",
@@ -498,7 +498,7 @@
         [
           "groups",
           "{id, heading}[]",
-          "按组标题组织条目，items 的 group 与组 id 对应"
+          "按组标题组织条目，items 的 group 与组 id 对应。标题可传文字或标题元素，外观一致"
         ],
         [
           "statusPlacement",
@@ -1822,7 +1822,7 @@
         [
           "header / children",
           "ReactNode",
-          "补充上下文和定制触发内容"
+          "补充上下文和定制触发内容。省略 children 时按钮显示当前选项，便于做筛选"
         ],
         [
           "align / fixed",
@@ -5332,7 +5332,9 @@
         "刷新",
         "换对象",
         "长证据",
-        "上下排列"
+        "上下排列",
+        "多个筛选",
+        "分组标题"
       ],
       "keyboard": "上下键或 Home、End 在队列切换。聚焦面板后可阅读到末尾，Shift+Tab 返回队列。",
       "guidance": "只放一层 QueuePage。传入稳定的 scopeKey 与 value，同对象刷新保持阅读位置，切换范围或对象回到起点。950px 及以下上下排列，嵌入式场景使用 SplitView。",
@@ -5351,7 +5353,7 @@
         [
           "items / groups / statusPlacement / shortcuts",
           "QueueItemData[] / 分组 / 位置 / boolean",
-          "已过滤的数据与队列显示选项"
+          "已过滤的数据与队列显示选项。分组标题传文字时渲染为 h2"
         ],
         [
           "query / onQueryChange / searchLabel / onClear",
@@ -5366,7 +5368,7 @@
         [
           "action / filters / footer / children",
           "ReactNode",
-          "创建、筛选、底部提示和详情"
+          "创建、筛选、底部提示和详情。一个筛选跟在搜索框右侧，放不下时换行。多个并排传入时另起一行"
         ],
         [
           "emptyTitle / emptyDetail",
@@ -5711,7 +5713,7 @@
         [
           "context / children",
           "ReactNode",
-          "辅助内容和必要正文"
+          "辅助内容和必要正文。辅助列自带 14px 边距"
         ]
       ],
       "tokens": [

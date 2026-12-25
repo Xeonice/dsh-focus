@@ -1,5 +1,18 @@
 # Kijun 版本记录
 
+## 3.5.0 · 2026-12-26
+
+- `kijun browser` 新增 `render-loop` 检查。页面没有操作却不停重渲染时会报出，动画、逐字输出和有终点的更新不受影响。原本就在空转的页面，升级后验收会开始失败。原因和修法见[实现手册](docs/10-agent-implementation.md)的「页面停不下来」。
+- `QueuePage` 支持多个筛选。把两个以上的控件并排传给 `filters`，会在搜索框下方另起一行。选项名称较长时，单个筛选也会换到下一行，不再把搜索框挤窄。`Dropdown` 省略 `children` 时，按钮直接显示当前选项。见新增的 `kijun-queuepage--filters`。
+- `Queue` 与 `QueuePage` 的分组标题可以传文字或任意级别的标题元素，字号、颜色和间距一致。此前只有 `QueuePage` 里的 `h2` 有样式。`QueuePage` 会把文字标题渲染成 `h2`。
+- `DetailLayout` 的辅助列自带 14px 边距，文字和分隔线不再贴着详情面板。项目自己加过内边距的，升级后可以去掉。
+- 搜索框的清除按钮改用主题里的文字颜色，点击范围为 24px。此前 Chrome 显示浏览器默认的蓝色。队列搜索框的整个高度都可以点击。
+- 队列首页只有一个筛选按钮时，右边与页头按钮对齐。此前多伸出 4px。
+- 起步模板加入 React Hooks 检查，随 `npm run verify` 一起运行。已有项目的配置见[接入手册](docs/08-adoption-and-governance.md)的「打开 Hooks 检查」。
+- 项目规则新增四条。打开 Hooks 检查，修改没有存成草稿时离开前先询问，日期和时间用现成组件，操作结果只显示在对应的对象上。升级时把 `examples/AGENTS.md` 的改动合并到项目的 `AGENTS.md`，否则 `kijun check` 会报规则不一致。
+
+- [查看相对于 3.4.1 的源码变更](https://github.com/Xeonice/kijun/compare/v3.4.1...v3.5.0)。同版安装包、示例和规范可从 GitHub Releases 下载。
+
 ## 3.4.1 · 2026-12-25
 
 - 修复装有多套中文字体的 Linux 上，同一页面随机混用两种中文字体的问题。正文与代码字体加入 `Noto Sans CJK SC` 和 `Source Han Sans SC`，已安装时中文固定使用，标题里的中文与英文粗细也保持一致。英文、数字和标点的字形不变，macOS 与 Windows 仍按原有顺序取字体。

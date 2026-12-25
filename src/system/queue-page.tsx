@@ -27,7 +27,7 @@ export type QueuePageProps = {
   query: string
   /** 更新搜索词。 */
   onQueryChange: (query: string) => void
-  /** 可选的筛选菜单。 */
+  /** 可选的筛选控件。一个跟在搜索框右侧，放不下时换到下一行。多个直接并排传入，会在搜索框下方另起一行。Dropdown 省略 children 时，按钮直接显示当前选项。 */
   filters?: ReactNode
   /** 无匹配时清除项目持有的查询和筛选。 */
   onClear?: () => void
@@ -35,7 +35,7 @@ export type QueuePageProps = {
   emptyTitle?: string
   /** 面板空态标题。 */
   emptyDetail?: string
-  /** 列表分组及标题，遵循 Queue 的顺序。 */
+  /** 列表分组及标题，遵循 Queue 的顺序。标题传文字时渲染为 h2，也可以传标题元素。 */
   groups?: QueueProps['groups']
   /** 状态与副标题同行、行末或由分组标题说明。 */
   statusPlacement?: QueueProps['statusPlacement']
@@ -129,14 +129,16 @@ export function QueuePage({
                 onChange={(event) => onQueryChange(event.target.value)}
               />
             </div>
-            {filters}
+            {filters && <div className="queue-filters">{filters}</div>}
           </div>
           <div className="kijun-index" data-kijun-region="list" onFocusCapture={onQueueFocus}>
             {items.length ? (
               <Queue
                 label={label}
                 items={items}
-                groups={groups}
+                groups={groups?.map((group) =>
+                  typeof group.heading === 'string' ? { ...group, heading: <h2>{group.heading}</h2> } : group,
+                )}
                 value={selected ?? ''}
                 controls={id}
                 statusPlacement={statusPlacement}

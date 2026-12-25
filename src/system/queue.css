@@ -19,19 +19,21 @@
 .ah-queue-page .search-field {
   display: flex;
   align-items: center;
-  padding: 0 11px;
   color: var(--ah-text-muted);
 }
+/* The input fills the frame, so its whole height and the clear button at its end take clicks. */
 .ah-queue-page .search-field .ah-field {
   flex: 1;
   min-width: 0;
+  align-self: stretch;
+  align-content: stretch;
 }
 .ah-queue-page .search-field input.ah-control {
   min-height: 0;
   border: 0;
   outline: none;
   background: transparent;
-  padding: 0;
+  padding: 0 11px 0 0;
   box-shadow: none;
   color: var(--ah-text-primary);
   height: 100%;
@@ -88,12 +90,23 @@
 }
 .ah-queue-page .queue-search {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
   align-items: center;
   margin: 0 7px 7px;
 }
+.ah-queue-page .queue-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+/* Several filters show their current choices, so they take the row below the search field. */
+.ah-queue-page .queue-filters:has(> :nth-child(2)) {
+  flex-basis: 100%;
+}
 .ah-queue-page .queue-search .search-field {
-  width: 100%;
+  /* A filter that leaves less than this for typing moves to the next row as well. */
+  flex: 1 1 110px;
   height: 34px;
   min-width: 0;
   font-size: var(--ah-type-meta);
@@ -102,17 +115,6 @@
   flex: 1;
   overflow: auto;
   scrollbar-width: thin;
-}
-.ah-queue-page .ah-queue-group h2 {
-  margin: 18px 11px 7px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ah-text-muted);
-  display: flex;
-  gap: 8px;
-}
-.ah-queue-page .ah-queue-group:first-child h2 {
-  margin-top: 11px;
 }
 .ah-queue-page .kijun-index .ah-queue {
   gap: 0;
@@ -195,6 +197,12 @@
     margin-bottom: 10px;
   }
 }
+/* A stacked queue is wide enough for one row, and the list needs the height. */
+@media (min-width: 541px) and (max-width: 950px) {
+  .ah-queue-page .queue-filters:has(> :nth-child(2)) {
+    flex-basis: auto;
+  }
+}
 @media (max-width: 540px) {
   .ah-queue-page .kijun-inspector {
     padding: 20px 14px;
@@ -204,7 +212,7 @@
     padding: 16px 9px 0;
     max-height: 340px;
   }
-  .ah-queue-page .ah-queue-group h2 {
+  .ah-queue-page .ah-queue-heading {
     margin-top: 8px;
   }
   .ah-queue-page .kijun-queue > .tiny-head {
@@ -224,7 +232,7 @@
     min-height: 56px;
     padding-block: 7px;
   }
-  .ah-queue-page .ah-queue-group h2 {
+  .ah-queue-page .ah-queue-heading {
     margin-block: 10px 4px;
   }
 }
@@ -307,24 +315,6 @@
   .ah-queue-page .kijun-queue {
     padding: 10px 10px 0;
   }
-}
-
-.ah-queue-page .ah-queue-group h2 .ah-button {
-  padding: 0;
-  justify-content: flex-start;
-  font: inherit;
-  color: inherit;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
-  flex: 1;
-}
-.ah-queue-page .ah-queue-group h2 button:hover {
-  color: var(--ah-accent-fg);
-}
-.ah-queue-page .ah-queue-group h2 button[aria-expanded='true'] svg {
-  transform: rotate(90deg);
 }
 
 .ah-queue-page .queue-item[aria-pressed='true']:focus-visible {

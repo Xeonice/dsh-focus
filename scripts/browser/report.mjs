@@ -69,7 +69,13 @@ function item(row) {
     : ''
   const list = row.measurement?.queue
   const labels = list ? '实测 ' + list.labels + ' 个行内标签' : ''
-  const extra = [story, shell, labels, row.assertions ? row.assertions + ' 个断言' : '']
+  const loop = row.issues.includes('render-loop')
+    ? '连续重渲染 ' +
+      row.renders.chain +
+      ' 次' +
+      (row.renders.idle ? '，闲置时每秒 ' + row.renders.idle + ' 次' : '')
+    : ''
+  const extra = [story, shell, labels, loop, row.assertions ? row.assertions + ' 个断言' : '']
     .filter(Boolean)
     .join(' · ')
   return `<tr><th scope="row">${html(row.id)}<small>${extra}</small></th>

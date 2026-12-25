@@ -1,6 +1,6 @@
 # 10 让 Coding Agent 遵循设计系统
 
-Kijun 约束基础视觉与交互。业务状态机、身份与权限、时效、写入结果由项目独立定义和测试。每次实现都留下可以重放的 Story ID。入口文件为仓库的 [AGENTS.md](../AGENTS.md)。业务项目用 `npm install --save-exact @douglas-agent/kijun@3.4.1` 安装同版本组件包后，在应用根目录执行 `npx --no-install kijun init src`。命令将[消费方规则](../examples/AGENTS.md)附加到项目已有的 `AGENTS.md`。如果 Agent 读取其他项目规则入口，在原入口要求先读取本项目 `AGENTS.md`。业务权限和原有测试要求继续生效。
+Kijun 约束基础视觉与交互。业务状态机、身份与权限、时效、写入结果由项目独立定义和测试。每次实现都留下可以重放的 Story ID。入口文件为仓库的 [AGENTS.md](../AGENTS.md)。业务项目用 `npm install --save-exact @douglas-agent/kijun@3.5.0` 安装同版本组件包后，在应用根目录执行 `npx --no-install kijun init src`。命令将[消费方规则](../examples/AGENTS.md)附加到项目已有的 `AGENTS.md`。如果 Agent 读取其他项目规则入口，在原入口要求先读取本项目 `AGENTS.md`。业务权限和原有测试要求继续生效。
 
 ## 业务项目的必过检查
 
@@ -20,7 +20,7 @@ npx --no-install kijun check src
 
 ```json
 {
-  "version": "3.4.1",
+  "version": "3.5.0",
   "roots": ["src"],
   "approvedPackages": ["react-router-dom"]
 }
@@ -34,7 +34,7 @@ npx --no-install kijun check src
 | 颜色、层级或组件样式分叉 | 核对一次样式引入及主题设置。检查普通 CSS、静态内联样式、令牌覆盖、未知变量、颜色字面量、数字层级和私有样式类 |
 | 规则被删除、目录为空或语法错误 | 检查失败。CI 固定命令中的完整目录列表，防止只检查一个临时文件。禁止自动跳过失败的路径或改写评审基准 |
 
-**CI 示例**。将下面两行加入应用已有的受保护任务。不要在管道或捕获错误时丢失退出码。其他构建、类型、测试和人工审查任务继续执行。
+**CI 示例**。将下面两行加入应用已有的受保护任务。不要在管道或捕获错误时丢失退出码。其他构建、类型、测试和人工审查任务继续执行。React 的 Hooks 检查也放进这个任务，配置见[接入手册](08-adoption-and-governance.md)的「打开 Hooks 检查」。
 
 ```sh
 npm ci
@@ -379,3 +379,27 @@ async function keyboardDialog({ page, check, audit }) {
 退出码 0 表示配置内自动检查通过，1 表示存在差异，2 表示配置或环境错误。缺少必要的故事、没有执行 play、抛出交互异常、出现控制台错误均不通过，即使随后收到成功事件。检查 `test-results/kijun-browser-*/report.html` 和同目录 `report.json`。加 `--record` 会为自定义场景保存 WebM，录屏依赖 Playwright 的 ffmpeg。
 
 核对 `manual` 里的 axe 未判定规则。对照无障碍树、实际界面与读屏结果，记录尚未验收的部分。报告、截图和录屏仅供本地验收，禁止提交到公开仓库或发到 Context7。验收记录区分原始失败、修复版本和仍未覆盖的路径。
+
+### 页面停不下来
+
+报告出现 `render-loop`，表示没有人操作时页面仍在不停重渲染。画面看起来可能正常，实际一直占用处理器，输入和滚动会变慢。生产构建不会报错，只看截图和控制台发现不了。
+
+常见原因是 effect 更新了状态，依赖里又有每次渲染都新建的对象、数组或函数。下面的 `filters` 每次都是新对象，所以 effect 每次都会执行，`onChange` 又让上层重新渲染。
+
+```tsx
+const filters = { status, keyword }
+useEffect(() => {
+  onChange(filters)
+}, [filters, onChange])
+```
+
+如果循环由点击触发，中间又等一个立刻完成的 promise，例如模拟接口，整页会直接卡死。这时报告会同时出现 `render-loop` 和操作超时。
+
+1. 用开发模式打开同一页面，在控制台查 `Maximum update depth exceeded`，React 会指出组件。没有这条警告时，更新多半隔着请求或计时器，用 React DevTools 的 Profiler 找反复渲染的组件。
+2. 能从已有状态算出来的值，在渲染时直接计算。用户操作引起的更新写在事件里，不用 effect 转手。
+3. 确实需要 effect 时，依赖改用 `status`、`keyword` 这样的字符串或数字。必须传对象时，由创建它的组件用 `useMemo` 保持同一个引用，回调用 `useCallback`。
+4. 重新构建，用 `kijun browser` 复验同一页面。
+
+每项检查的 `renders` 有三个数。`commits` 是渲染总数，`chain` 是没有外部触发时连续重渲染的最长次数，`idle` 是截图期间每秒的渲染次数。`chain` 超过 50，或截图期间渲染超过 50 次且折合每秒超过 600 次，就会报出。操作、计时器和动画帧会让 `chain` 重新计数，因此正常的动画、轮询和逐字输出不会误报。
+
+`commits` 为 0 说明没有观察到 React，不能当作通过。检查也可能漏报两种循环，一种是每轮都等真实请求返回，另一种是单次渲染要二十多毫秒，中间又隔着计时器。静止页面的 `idle` 应为 0，数值偏高时按上面的步骤排查。

@@ -648,3 +648,18 @@ test('安装实际 tgz 后离线初始化、查询并检查消费项目，失败
     assert.ok(cli(2, 'check').error)
   }
 })
+
+test('Hooks 检查在起步模板、接入手册和英文资料里用同一份配置', () => {
+  const { devDependencies } = JSON.parse(readFileSync('starters/react/package.json', 'utf8'))
+  const expected = JSON.parse(readFileSync('starters/react/.oxlintrc.json', 'utf8'))
+  for (const path of ['docs/08-adoption-and-governance.md', 'context7/workflows.md']) {
+    const guide = readFileSync(path, 'utf8')
+    const samples = [...guide.matchAll(/```json\n([^]*?)```/g)].map(([, text]) => JSON.parse(text))
+    assert.deepEqual(
+      samples.filter((sample) => sample.rules),
+      [expected],
+      path,
+    )
+    assert.ok(guide.includes('oxlint@' + devDependencies.oxlint + '\n'), path)
+  }
+})

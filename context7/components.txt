@@ -29,7 +29,7 @@ Space Apply consistent spacing between related elements.
 Splitter Resize adjacent panels with a labelled divider.
 Anchor Navigate between sections of long content.
 Breadcrumb Show the hierarchy leading to the current page.
-Dropdown Present a list of actions from a labelled trigger.
+Dropdown Present a list of actions from a labelled trigger. When it filters a list, omit children so the button shows the current choice.
 Menu Navigate a set of named destinations or actions. Preserve visible labels and counts in expanded accessible names. Remove icon-only name overrides when the rail expands or opens in a drawer.
 Pagination Move through pages of items.
 Steps Show progress through an ordered workflow.
@@ -41,8 +41,8 @@ Descriptions Show labelled values for a single entity.
 Statistic Display a labelled metric.
 Tag Show a compact category or attribute.
 Timeline Review an ordered sequence of events.
-DatePicker Select a date.
-TimePicker Select a time of day.
+DatePicker Select a date with the system picker. Show the time zone beside it.
+TimePicker Select a time of day with the system picker. Show the time zone beside it.
 ColorPicker Collect a user-selected color value as data.
 InputNumber Enter a numeric value with suitable bounds.
 Radio Choose one item from a visible option group.
@@ -84,12 +84,12 @@ ChartCursor Inspect a point or bucket in a chart with keyboard support.
 ResizeHandle Resize a pane within bounds with a reset value.
 AppShell Mount one workspace or administration frame per application. Navigation, resizing, the narrow drawer and the account trigger share one layout. Omit this frame in a hosted page.
 AccountMenu Display only a 32px avatar in the header. Read the full name and role inside its menu. Pass the same settings to AppShell through account.
-QueuePage Use a searchable page queue with a 19px heading, independently scrolling details and controlled selection. Key the reading position by scope and item. Use SplitView for embedded queues.
+QueuePage Use a searchable page queue with a 19px heading, independently scrolling details and controlled selection. Key the reading position by scope and item. One filter sits beside the search field and several get their own row. A string group heading renders as h2. Use SplitView for embedded queues.
 PageHeader Set one 23px main heading on a content page. Include an optional return link, status and actions. QueuePage owns its smaller heading.
 RecordBrowser Select records with the keyboard and inspect one summary. Filter in the application and restore focus on return.
 QueryTable Search, sort and paginate a local list. Pass remote.total with the current server page to skip all local transformations. The application owns requests.
 EvidenceBlock Show redacted text, logs or a diff. Copy errors stay visible and long evidence scrolls locally with the keyboard.
 ChangeSummary Compare redacted fields by row. Preserve missing, empty, zero and false. Use EvidenceBlock for code.
-DetailLayout Display an optional context column and a page header with a return link. The column yields space on smaller containers.
+DetailLayout Display an optional context column and a page header with a return link. The column has its own 14px padding and yields space on smaller containers.
 FormPreviewLayout Supply named fields and a read-only preview. Return a promise for busy locking and use errorField for the first invalid field. Cancel never submits.
 ReviewLayout Navigate pending items and inspect evidence, actions and results. Restore focus after removing a trigger. Projects determine permissions and effects.

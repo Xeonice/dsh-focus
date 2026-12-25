@@ -32,6 +32,59 @@ export async function restAtEdge(node, bottom) {
   }
 }
 
+// An effect that updates state after every render never lets the page rest. React warns about it only
+// in development builds, after 50 renders in a row, so a production page spins without any message.
+// Count the same chain through the DevTools hook. It grows when nothing but the effects of one render,
+// or promises they resolved, scheduled the next. Input, timers and animation frames start it over.
+// A click that leads to such promises loops inside one microtask queue and freezes the page, which can
+// no longer be asked for its counts. Report the chain over the console as soon as it passes the limit.
+export function watchRenders({ longest, signal }) {
+  if (window.__REACT_DEVTOOLS_GLOBAL_HOOK__) return
+  const seen = (window.__kijunRenders = { commits: 0, chain: 0 })
+  let chains = new WeakMap()
+  const restart = () => {
+    chains = new WeakMap()
+  }
+  for (const name of ['requestAnimationFrame', 'setTimeout', 'setInterval']) {
+    const schedule = window[name]
+    const watched = (callback) =>
+      function (...args) {
+        restart()
+        return callback.apply(this, args)
+      }
+    window[name] = (callback, ...rest) =>
+      schedule.call(window, typeof callback === 'function' ? watched(callback) : callback, ...rest)
+  }
+  for (const type of ['keydown', 'input', 'click', 'pointermove', 'wheel'])
+    window.addEventListener(type, restart, { capture: true, passive: true })
+  window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
+    supportsFiber: true,
+    renderers: new Map(),
+    inject: () => 1,
+    onCommitFiberRoot(id, root) {
+      seen.commits++
+      const last = chains.get(root)
+      // Without effects after the last render, nothing links it to this one.
+      // Work this render already left behind, such as a deferred value, does not count either.
+      chains.set(root, { length: last?.effects ? last.length : 0, pending: root.pendingLanes })
+    },
+    onPostCommitFiberRoot(id, root) {
+      const chain = chains.get(root)
+      if (!chain) return
+      chain.effects = true
+      const follow = (turns) => {
+        if (chains.get(root) !== chain) return
+        if (root.pendingLanes & ~chain.pending) {
+          seen.chain = Math.max(seen.chain, ++chain.length)
+          if (chain.length === longest + 1) console.debug(signal + JSON.stringify(seen))
+        } else if (turns) queueMicrotask(() => follow(turns - 1))
+        else chain.length = 0
+      }
+      follow(20)
+    },
+  }
+}
+
 export function measure({ shell, queue, themeRoot, sizes }) {
   const issues = []
   const root = document.querySelector(themeRoot)

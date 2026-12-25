@@ -533,7 +533,7 @@ export type QueueItemData = {
   disabled?: boolean
 }
 export type QueueProps = SelectOne & {
-  /** 按顺序显示分组标题。折叠的组仅传标题，不传隐藏行。 */
+  /** 按顺序显示分组标题。标题可传文字或任意级别的标题元素，字号和间距一致。折叠的组仅传标题，不传隐藏行。 */
   groups?: readonly { id: string; heading: ReactNode }[]
   /** 状态与副标题并排、在末尾显示，或由分组标题描述并保留读屏文案。 */
   statusPlacement?: 'inline' | 'end' | 'group'
@@ -621,7 +621,7 @@ export function Queue({
       {sections
         ? sections.map((g) => (
             <div className="ah-queue-group" key={g.id}>
-              {g.heading}
+              {g.heading && <div className="ah-queue-heading">{g.heading}</div>}
               {g.rows.map((item) => row(item, indexById.get(item.id)!))}
             </div>
           ))

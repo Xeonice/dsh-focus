@@ -29,7 +29,7 @@ Kijun 是工作台与管理后台共用的 React 组件库。可以从这里安�
 
 ## 验证接入
 
-模板的 `npm run verify` 先运行 `npm run preflight` 检查界面源码和配置，构建后再打开应用与 Storybook。已有项目先用 `npx --no-install kijun browser --init` 生成配置，按项目改写选择器与业务故事。完成类型检查和两个构建后，用 `npx --no-install kijun browser` 查看自动验收结论。依赖、视觉与交互预检和三引擎选项见 [Agent 实现手册](?path=/docs/手册-10-agent-实现--使用规范)。
+模板的 `npm run verify` 先用 `npm run preflight` 检查界面源码和配置，用 `npm run lint` 检查 React Hooks，构建后再打开应用与 Storybook。已有项目先用 `npx --no-install kijun browser --init` 生成配置，按项目改写选择器与业务故事。完成类型检查和两个构建后，用 `npx --no-install kijun browser` 查看自动验收结论。依赖、视觉与交互预检和三引擎选项见 [Agent 实现手册](?path=/docs/手册-10-agent-实现--使用规范)。React Hooks 检查的配置见[接入与版本治理](?path=/docs/手册-08-开发接入--使用规范)。
 
 ```sh
 npx --no-install kijun show admin--edit --json

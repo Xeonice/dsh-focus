@@ -64,7 +64,7 @@ export function ChangeSummary({
 export type DetailLayoutProps = {
   /** 路由页面自行渲染 PageHeader 时可省略。 */
   header?: PageHeaderProps
-  /** 同组对象或相关导航。窄屏让位给正文，关键操作必须仍可从正文访问。 */
+  /** 同组对象或相关导航，四周自带 14px 边距。窄屏让位给正文，关键操作必须仍可从正文访问。 */
   context?: ReactNode
   /** 对象的详情分区。 */
   children: ReactNode

@@ -4,6 +4,7 @@
   padding: 0;
 }
 .ws-split { --pad:19px }
+.ws-split .ah-detail-context { padding: 0; }
 .ws-split .ah-detail-grid { min-height: calc(100dvh - 59px - var(--review-height, 0px)); }
 .ws-focus {
   position: sticky;
@@ -47,6 +48,7 @@
   box-shadow: var(--ah-button-shadow);
 }
 .ws-focus > .search-field {
+  flex: none;
   margin: 0;
   height: 34px;
   font-size: 13px;

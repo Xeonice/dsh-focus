@@ -61,12 +61,12 @@ npm run storybook
 3. 初始化只创建 `kijun.json` 并向 `AGENTS.md` 追加独立的 Kijun 规则段。不会更改业务入口、现有脚本、MCP 或远端仓库。重复运行不会追加第二份。已有不同的规则段时会停止写入，先由维护者比较内容。
 
 ```sh
-npm install --save-exact @douglas-agent/kijun@3.4.1
+npm install --save-exact @douglas-agent/kijun@3.5.0
 npx --no-install kijun init src --dry-run
 npx --no-install kijun init src
 ```
 
-提交依赖声明、锁文件、`AGENTS.md` 和 `kijun.json`。如需离线安装，可从静态 Storybook「快速开始」下载组件包，将第一条命令替换为 `npm install ./vendor/kijun-3.4.1.tgz`。这种方式下，CI 在执行 `npm ci` 前须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
+提交依赖声明、锁文件、`AGENTS.md` 和 `kijun.json`。如需离线安装，可从静态 Storybook「快速开始」下载组件包，将第一条命令替换为 `npm install ./vendor/kijun-3.5.0.tgz`。这种方式下，CI 在执行 `npm ci` 前须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
 
 入口一次性导入样式。下面的代码会将当前选择传给检查流程。会修改环境的动作须在核实权限和目标之后单独提交。
 
@@ -98,6 +98,33 @@ export function ReviewAction({ mode, onInspect }: {
 | `@douglas-agent/kijun/tokens/light`、`@douglas-agent/kijun/tokens/dark` | 两套已合并的 DTCG 格式 JSON | 工具链读入，保留层名与别名 |
 | `@douglas-agent/kijun/catalog`、`@douglas-agent/kijun/manifest`、`@douglas-agent/kijun/agent-index` | 令牌与对比度、组件规则、带 Story ID 的查询索引 | 支持 JSON 的构建工具，或使用包附带的命令行 |
 | `@douglas-agent/kijun/assets/kijun-mark-light`、`kijun-mark-dark`、`kijun-mark-inverse` | 同一标记的三种 SVG 文件 | 通过资源加载器导入，后两项使用同一目录前缀 |
+
+### 打开 Hooks 检查
+
+漏写依赖会显示过期数据。在条件里或提前返回之后调用 Hook，可能在某次操作后整页白屏。类型检查和 `kijun check` 都查不出这两种问题，项目要打开 React 的两条检查，按错误处理，并放进合并前的任务。
+
+已经使用 ESLint 的项目安装 `eslint-plugin-react-hooks`，打开 `react-hooks/rules-of-hooks` 和 `react-hooks/exhaustive-deps`。没有代码检查工具的项目可以用 `oxlint`，它直接支持 TypeScript 7。起步模板已经配好，运行 `npm run lint` 即可。
+
+```sh
+npm install --save-dev --save-exact oxlint@1.99.0
+```
+
+在应用根目录新建 `.oxlintrc.json`，再运行 `npx --no-install oxlint src`。这份配置只查这两条。需要 oxlint 的其他默认规则时，删掉 `categories` 一行。
+
+```json
+{
+  "plugins": ["react"],
+  "categories": { "correctness": "off" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error"
+  }
+}
+```
+
+故事的 `render` 里直接调用 Hook 会被报出。把内容提成大写字母开头的组件，再在 `render` 里使用。
+
+这两条查不出所有循环渲染。例如 effect 调用上层传入的回调，上层又每次传入新对象。这类问题由 `kijun browser` 的 `render-loop` 报出，见[页面停不下来](10-agent-implementation.md)。
 
 ### 检查与合并
 

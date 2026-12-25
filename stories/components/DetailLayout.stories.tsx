@@ -28,9 +28,14 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   name: '详情与上下文',
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(canvas.getByRole('link', { name: '返回记录' })).toHaveAttribute('href', '#list')
+    const context = canvas.getByRole('navigation', { name: '近期部署' }).getBoundingClientRect()
+    const layout = canvasElement.querySelector('[data-kijun-region="detail"]')!.getBoundingClientRect()
+    const body = canvasElement.querySelector('[data-kijun-region="detailBody"]')!.getBoundingClientRect()
+    await expect(context.left - layout.left).toBeGreaterThanOrEqual(12)
+    await expect(body.left - context.right).toBeGreaterThanOrEqual(12)
   },
 }
 export const Narrow: Story = {

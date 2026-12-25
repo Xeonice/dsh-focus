@@ -43,11 +43,11 @@ npx --no-install kijun check src --json
 npm run verify
 ```
 
-验收命令会核对十种宽度下的浅深主题、队列键盘选择、主题切换、Esc 与蒙层取消、焦点返回和四个业务故事。其中默认和空状态必须实际执行 play。每次都在 `test-results/kijun-browser-*/` 保存 report.html、report.json 与截图。模板仅审查任务信息，没有批准或驳回写入。
+验收命令会核对十种宽度下的浅深主题、队列键盘选择、主题切换、Esc 与蒙层取消、焦点返回和四个业务故事。没有操作时页面仍在不停重渲染也会报出。其中默认和空状态必须实际执行 play。每次都在 `test-results/kijun-browser-*/` 保存 report.html、report.json 与截图。模板仅审查任务信息，没有批准或驳回写入。
 
 需要三引擎复验时，先执行 `npx --no-install playwright install chromium firefox webkit ffmpeg`。在核对过的最新构建上运行 `npm run test:cross-browser -- --record`。交互场景会保留 WebM 录屏。按项目 Skill 的[浏览器验收](.agents/skills/kijun-design/references/browser.md)补齐断言。不要提交报告和录屏。
 
-`verify` 依次检查 Kijun、TypeScript、应用构建、Storybook 构建与 Playwright。`artifacts/` 保存四种宽度、浅深主题、弹窗、空状态及项目故事的截图。点击或键盘筛选项目，确认选择正确重置。点击「审查请求」，按 Esc 或点蒙层关闭，核对焦点和执行结果。测试检查行为和水平溢出，截图需要评审者核对版式。Vite 构建纯客户端应用时可能提示忽略库的 `use client` 指令。
+`verify` 依次检查 Kijun、React Hooks、TypeScript、应用构建、Storybook 构建与 Playwright。`artifacts/` 保存四种宽度、浅深主题、弹窗、空状态及项目故事的截图。点击或键盘筛选项目，确认选择正确重置。点击「审查请求」，按 Esc 或点蒙层关闭，核对焦点和执行结果。测试检查行为和水平溢出，截图需要评审者核对版式。Vite 构建纯客户端应用时可能提示忽略库的 `use client` 指令。
 
 将固定的检查目录写在受保护的 CI 任务中，两个命令都要成功。规则、依赖、锁文件、制品、范围和测试基准的变动由维护者审阅。团队应在代码托管平台要求这些任务和对应评审通过，项目本身无法启用分支保护。保留与锁文件一致的 `vendor/` 包，或在 `npm ci` 前从内部制品库下载。迁移已有项目和升级说明见 `node_modules/@douglas-agent/kijun/docs/08-adoption-and-governance.md` 与 `10-agent-implementation.md`。
 项目内置 `.agents/skills/kijun-design/`。可用 `npx --no-install kijun skill --dry-run` 核对。用 Context7 查询 `/xeonice/kijun-docs` 时仅提供公开名称和 Props。按项目安装版本复核。离线查询、反馈和升级步骤见安装包中的 `docs/10-agent-implementation.md`。

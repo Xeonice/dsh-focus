@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, existsSync } from 'node:fs'
 import { local, options, serve, validate, shellSelectors } from '../scripts/browser/config.mjs'
-import { storyIssues } from '../scripts/browser/run.mjs'
+import { endless, storyIssues } from '../scripts/browser/run.mjs'
 import { uiPlan, checkUIConfig } from '../scripts/preflight.mjs'
 import { measure, focusIssues } from '../scripts/browser/inspect.mjs'
 import { chromium } from 'playwright'
@@ -278,11 +278,44 @@ test('仅服务项目的静态产物，禁止越界、链接、隐藏项和写�
   assert.equal((await fetch(server.url, { method: 'POST' })).status, 404)
 })
 
+// 模拟构建好的 Storybook。play 正常结束，throws 在 play 里抛错，still 没有 play。
+function writeStorybook(folder, stories) {
+  const write = (name, body) => writeFileSync(join(folder, 'storybook-static', name), body)
+  mkdirSync(join(folder, 'storybook-static'))
+  const entries = Object.keys(stories).map((id) => [id, { type: 'story' }])
+  write('index.json', JSON.stringify({ entries: Object.fromEntries(entries) }))
+  write(
+    'iframe.html',
+    `<!doctype html><html lang="zh"><title>故事</title><div id="storybook-root">审批</div>
+  <script>
+    const id=new URLSearchParams(location.search).get('id'), callbacks={}
+    const kind=${JSON.stringify(stories)}[id]
+    window.__STORYBOOK_ADDONS_CHANNEL__={on:(name,listener)=>{callbacks[name]=listener}}
+    const story={id},render={phase:'playing',story}
+    window.__STORYBOOK_PREVIEW__={currentRender:render}
+    if(kind!=='still')story.playFunction=()=>{}
+    const timer=setInterval(()=>{
+      if(!callbacks.storyFinished)return
+      clearInterval(timer)
+      if(kind==='throws')callbacks.playFunctionThrewException({id})
+      callbacks.storyFinished({storyId:id,status:'success'})
+      render.phase='finished'
+    },10)
+  </script></html>`,
+  )
+}
+const cli = (folder, env = {}) =>
+  spawnSync(process.execPath, [resolve('scripts/design.mjs'), 'browser', '--engine', 'chromium', '--json'], {
+    cwd: folder,
+    encoding: 'utf8',
+    timeout: 120000,
+    env: { ...process.env, ...env },
+  })
+
 test('浏览器实测拒绝同色文字、无语义名称、缺断言、跨域请求和伪成功故事', (t) => {
   const folder = createFolder(t)
   const write = (name, body) => writeFileSync(join(folder, name), body)
   mkdirSync(join(folder, 'dist'))
-  mkdirSync(join(folder, 'storybook-static'))
   write(
     'dist/index.html',
     `<!doctype html><html lang="zh"><title>模拟</title>
@@ -290,28 +323,7 @@ test('浏览器实测拒绝同色文字、无语义名称、缺断言、跨域�
   <main><h1>审查</h1><div aria-label="无语义标签"><button><span>项目</span></button></div></main>
   <script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'</script></html>`,
   )
-  write(
-    'storybook-static/index.json',
-    JSON.stringify({ entries: { 'sample--broken': { type: 'story' }, 'sample--static': { type: 'story' } } }),
-  )
-  write(
-    'storybook-static/iframe.html',
-    `<!doctype html><html lang="zh"><title>故事</title><div id="storybook-root">审批</div>
-  <script>
-    const id=new URLSearchParams(location.search).get('id'), callbacks={}
-    window.__STORYBOOK_ADDONS_CHANNEL__={on:(name,listener)=>{callbacks[name]=listener}}
-    const story={id},render={phase:'playing',story}
-    window.__STORYBOOK_PREVIEW__={currentRender:render}
-    if(id==='sample--broken')story.playFunction=()=>{}
-    const timer=setInterval(()=>{
-      if(!callbacks.storyFinished)return
-      clearInterval(timer)
-      if(story.playFunction)callbacks.playFunctionThrewException({id})
-      callbacks.storyFinished({storyId:id,status:'success'})
-      render.phase='finished'
-    },10)
-  </script></html>`,
-  )
+  writeStorybook(folder, { 'sample--broken': 'throws', 'sample--static': 'still' })
   write(
     'kijun.browser.mjs',
     `
@@ -328,18 +340,7 @@ test('浏览器实测拒绝同色文字、无语义名称、缺断言、跨域�
     }
   `,
   )
-  const cli = (env = {}) =>
-    spawnSync(
-      process.execPath,
-      [resolve('scripts/design.mjs'), 'browser', '--engine', 'chromium', '--json'],
-      {
-        cwd: folder,
-        encoding: 'utf8',
-        timeout: 120000,
-        env: { ...process.env, ...env },
-      },
-    )
-  const result = cli()
+  const result = cli(folder)
   assert.equal(result.status, 1, result.stderr || result.error?.message || result.stdout.slice(0, 500))
   const report = JSON.parse(result.stdout)
   assert.equal(report.ok, false)
@@ -368,8 +369,125 @@ test('浏览器实测拒绝同色文字、无语义名称、缺断言、跨域�
       assert.ok(html.includes(file))
       assert.ok(existsSync(join(folder, report.folder, file)))
     }
-  const missing = cli({ KIJUN_BROWSER_CHANNEL: 'no-such-browser' })
+  const missing = cli(folder, { KIJUN_BROWSER_CHANNEL: 'no-such-browser' })
   assert.equal(missing.status, 2)
   const failure = JSON.parse(missing.stdout)
   assert.ok(!failure.ok && failure.engines[0].error)
+})
+
+test('连续重渲染超过 50 次，或闲置时每秒超过 600 次，才算停不下来', () => {
+  const idle = { chain: 0, count: 0, seconds: 0.1 }
+  for (const sample of [{}, { chain: 50 }, { count: 12 }, { count: 60 }, { count: 50, seconds: 0.01 }])
+    assert.equal(endless({ ...idle, ...sample }), false, JSON.stringify(sample))
+  for (const sample of [{ chain: 51 }, { count: 61 }])
+    assert.equal(endless({ ...idle, ...sample }), true, JSON.stringify(sample))
+})
+
+test('页面没有操作却不停重渲染时要报出来，动画、逐字输出、键入和有终点的更新照常通过', async (t) => {
+  const folder = createFolder(t)
+  const write = (name, body) => writeFileSync(join(folder, name), body)
+  mkdirSync(join(folder, 'dist'))
+  writeStorybook(folder, { 'sample--ready': 'play' })
+  const { outputFiles } = await build({
+    stdin: {
+      resolveDir: process.cwd(),
+      loader: 'tsx',
+      contents: `import { useEffect, useState } from 'react'
+        import { createRoot } from 'react-dom/client'
+        const cases = {
+          // 条件每次渲染都是新对象，effect 又把它写回状态。
+          filters() {
+            const [, save] = useState({})
+            const filters = { status: 'all' }
+            useEffect(() => save(filters), [filters])
+          },
+          // 同样的条件，中间隔着立刻完成的模拟请求。由点击触发时整页卡死，之后读不到计数。
+          request() {
+            const [, save] = useState([])
+            const filters = { status: 'all' }
+            useEffect(() => { Promise.resolve([]).then(save) }, [filters])
+          },
+          steps() {
+            const [step, next] = useState(0)
+            useEffect(() => { if (step < 40) next(step + 1) }, [step])
+          },
+          animation() {
+            const [frame, next] = useState(0), [, derive] = useState(0)
+            useEffect(() => {
+              let id = requestAnimationFrame(function run() {
+                next((n) => n + 1)
+                id = requestAnimationFrame(run)
+              })
+              return () => cancelAnimationFrame(id)
+            }, [])
+            useEffect(() => derive(frame * 2), [frame])
+          },
+          stream() {
+            const [text, add] = useState(''), [, count] = useState(0)
+            useEffect(() => {
+              const id = setInterval(() => add((x) => x + '字'), 4)
+              return () => clearInterval(id)
+            }, [])
+            useEffect(() => count(text.length), [text])
+          },
+          typing() {
+            const [text, edit] = useState(''), [, count] = useState(0)
+            useEffect(() => count(text.length), [text])
+            return <label>备注<input value={text} onChange={(e) => edit(e.target.value)} /></label>
+          },
+        }
+        function App() {
+          const [name, open] = useState('')
+          const Case = cases[name]
+          return <main><h1>模拟</h1>{Object.keys(cases).map((x) =>
+            <button key={x} onClick={() => open(x)}>{x}</button>)}{Case && <Case />}</main>
+        }
+        createRoot(document.getElementById('root')).render(<App />)`,
+    },
+    jsx: 'automatic',
+    bundle: true,
+    write: false,
+    define: { 'process.env.NODE_ENV': '"production"' },
+  })
+  write('dist/app.js', outputFiles[0].text)
+  write(
+    'dist/index.html',
+    `<!doctype html><html lang="zh"><meta charset="utf-8"><title>模拟</title>
+  <style>:root{color-scheme:light dark}button{margin:4px;min-height:32px;background:Canvas;color:CanvasText}</style>
+  <div id="root"></div><script src="app.js"></script>
+  <script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'</script></html>`,
+  )
+  write(
+    'kijun.browser.mjs',
+    `const start = (name, act) => async ({ page, check }) => {
+      await page.getByRole('button', { name }).click({ timeout: 1500 })
+      await act?.(page)
+      check(await page.locator('h1').isVisible())
+    }
+    export default { profile: 'page', ready: 'h1', stories: ['sample--ready'], play: ['sample--ready'],
+      scenarios: {
+        filters: start('filters'), request: start('request'), steps: start('steps'),
+        animation: start('animation'), stream: start('stream'),
+        typing: start('typing', (page) => page.getByLabel('备注').pressSequentially('长备注'.repeat(20), { delay: 10 })),
+      } }`,
+  )
+  const result = cli(folder)
+  assert.equal(result.status, 1, result.stderr || result.error?.message || result.stdout.slice(0, 500))
+  const report = JSON.parse(result.stdout)
+  const loops = ['filters', 'request']
+  for (const { id, issues, renders } of report.checks) {
+    const sample = id + ' ' + JSON.stringify({ issues, renders })
+    if (!loops.includes(id)) assert.deepEqual(issues, [], sample)
+    else assert.ok(issues.includes('render-loop') && renders.chain > 50, sample)
+    if (id === 'filters') assert.ok(issues.length === 1 && renders.idle > 600, sample)
+  }
+  const { renders } = report.checks.find((r) => r.id === 'animation')
+  assert.ok(renders.idle > 0, '动画的重渲染应计数，只是没有超过上限')
+  const [hint, ...rest] = report.warnings
+  assert.deepEqual(rest, [])
+  const section = hint.match(/「(.+?)」/)[1]
+  assert.ok(readFileSync('docs/10-agent-implementation.md', 'utf8').includes('# ' + section + '\n'), section)
+  const html = readFileSync(join(folder, report.folder, 'report.html'), 'utf8')
+  assert.equal(html.match(/连续重渲染 \d+ 次/g).length, loops.length)
+  assert.ok(html.includes(section))
 })

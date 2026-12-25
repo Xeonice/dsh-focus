@@ -9,6 +9,7 @@ import {
   storyState,
   genericNames,
   focusIssues,
+  watchRenders,
 } from './inspect.mjs'
 
 async function timed(promise, ms, message) {
@@ -29,6 +30,15 @@ const errorText = (e) =>
   String(e.message ?? e)
     .split('\n')[0]
     .slice(0, 220)
+
+// React's development warning starts after 50 renders in a row, so use the same limit. Loops that go
+// through a timer or a request break the chain. An animation renders up to 120 times a second and a
+// repeating timer up to 250, so more than 600 while nobody touches the page is a loop as well.
+const longest = 50
+const signal = 'kijun:render-loop '
+export const endless = ({ chain, count, seconds }) => chain > longest || (count > 50 && count / seconds > 600)
+export const renderLoop =
+  'render-loop 表示没有操作时页面仍在不停重渲染。常见原因是 effect 更新了状态，依赖里又有每次渲染都新建的对象或数组。先用开发模式打开同一页面，查看控制台里 React 的警告。修法见 docs/10-agent-implementation.md 的「页面停不下来」。'
 
 export function storyIssues(state, id, requirePlay) {
   const issues = []
@@ -73,6 +83,22 @@ export async function runEngine(
     const origin = story ? stories : app
     const video = record && kind === 'scenario'
     let context, page
+    const renders = async () => {
+      if (!page || page.isClosed()) return
+      return timed(
+        page.evaluate(() => window.__kijunRenders),
+        2000,
+        '页面没有响应',
+      ).catch(() => undefined)
+    }
+    const checkRenders = (seen, count = 0, seconds = 1) => {
+      if (!seen) return
+      const idle = Math.max(result.renders?.idle ?? 0, Math.round(count / seconds))
+      result.renders = { commits: seen.commits, chain: seen.chain, idle }
+      if (!endless({ chain: seen.chain, count, seconds })) return
+      issue('render-loop')
+      if (!report.warnings.includes(renderLoop)) report.warnings.push(renderLoop)
+    }
     try {
       context = await browser.newContext({
         viewport: {
@@ -106,6 +132,8 @@ export async function runEngine(
       context.on('weberror', () => issue('page-error'))
       context.on('console', (message) => {
         if (message.type() === 'error') issue('console-error')
+        if (message.type() === 'debug' && message.text().startsWith(signal))
+          checkRenders(JSON.parse(message.text().slice(signal.length)))
       })
       page = await context.newPage()
       page.on('pageerror', () => issue('page-error'))
@@ -114,7 +142,17 @@ export async function runEngine(
         if (!/^[\w-]{1,48}$/.test(name) || unique.has(file))
           throw Error('截图名必须唯一且仅含英文、数字、下划线或连字符')
         unique.add(file)
-        await page.screenshot({ path: path(file), animations: 'disabled', timeout: 7000 })
+        // Nobody operates the page while it is captured, so any render in between is its own doing.
+        // WebKit captures in about 10ms, too short to tell a loop from an animation.
+        const before = await renders()
+        const started = performance.now()
+        await Promise.all([
+          page.screenshot({ path: path(file), animations: 'disabled', timeout: 7000 }),
+          page.waitForTimeout(100),
+        ])
+        const seconds = (performance.now() - started) / 1000
+        const after = await renders()
+        checkRenders(after, before && after ? after.commits - before.commits : 0, seconds)
         result.captures.push({ name, file })
         return result.captures.at(-1)
       }
@@ -153,12 +191,14 @@ export async function runEngine(
       }
       await timed(
         (async () => {
+          // The mocked clock ticks through the real timers, so watch renders after it is in place.
+          if (!story && config.clock) await page.clock.install({ time: new Date(config.clock) })
+          await page.addInitScript(watchRenders, { longest, signal })
           if (story) {
             if (!Object.hasOwn(index, id) || index[id]?.type !== 'story') throw Error('missing-story')
             await page.addInitScript(watchStory)
             await page.goto(stories + '/iframe.html?viewMode=story&id=' + encodeURIComponent(id))
           } else {
-            if (config.clock) await page.clock.install({ time: new Date(config.clock) })
             await page.goto(app + (config.route ?? '/'))
             await page.locator(config.ready).waitFor({ state: 'visible' })
             if (config.setTheme) await config.setTheme(page, theme)
@@ -190,6 +230,7 @@ export async function runEngine(
         )
       }
     } finally {
+      checkRenders(await renders())
       const clip = page?.video()
       await context?.close()
       if (clip) {

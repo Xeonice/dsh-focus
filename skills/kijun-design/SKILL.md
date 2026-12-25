@@ -40,6 +40,7 @@ description: 在已使用或计划接入 @douglas-agent/kijun 的 React 项目�
 - 完整首页对照 `admin--admin` 或 `kijun--home`。嵌入式 SplitView 按容器计算。主导航查 `kijun-drawer--navigation`。检查长文案、短标签、选中、悬停和键盘焦点的区别。
 - `Flex` 的 `gap` 可选 0、4、8、12、16、20、24、32。传数字，首次写完即运行 `kijun check` 和项目类型检查。纵排默认居中，标题和说明左对齐用 `align="start"`，等宽字段用 `align="stretch"`。
 - 按钮内排版用 `Flex as="span"`。打开弹窗的按钮声明 `aria-haspopup="dialog"`。Form 与 FormPreviewLayout 的提交按钮打开确认框时传 submitOpensDialog。Dialog 与 Drawer 默认点蒙层取消，需保护编辑时可设 `dismissOnBackdrop={false}`。忙碌期间设置 `busy`，同步禁用自定义页脚操作。弹层关闭后焦点应有明确去处。
+- 打开 React 的 `rules-of-hooks` 和 `exhaustive-deps` 检查，按错误处理。修改没有自动存成草稿时，点击导航、浏览器后退、刷新和关闭标签页之前都要询问。日期和时间用 `DatePicker`、`TimePicker` 并标出时区。操作结果按对象 ID 保存，切到另一个对象时不带过去。
 - 构建前执行 `npx --no-install kijun check --json`，或用带 `--project` 的预检同时核对源码和界面验收配置。修复可定位的问题。不要缩小扫描范围、删除项目断言或改写评审基准。
 - 按[浏览器验收](references/browser.md)验证真实应用与项目 Storybook。交付检索依据、组件和 Story ID、检查结果、浅深与窄屏实拍及未测项。静态结果不代表实测通过。
 

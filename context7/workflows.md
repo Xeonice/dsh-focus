@@ -12,6 +12,8 @@ A queue home places QueuePage directly inside AppShell. Keep the document body m
 
 In a desktop QueuePage let the detail panel handle vertical scrolling. Check the last log line is actually visible after PageDown or End. Do not add an inner vertical scroller. If supplied, queue.statuses is an array of visible short labels, not selectors.
 
+Pass one filter control to QueuePage to keep it beside the search field. It moves to the next row when less than 110px would be left for typing. Pass several side by side to give them their own row below the field. From 541px to 950px they stay on the search row when they fit. Omit children on a Dropdown used as a filter so its button shows the current choice without opening the menu. A string heading in groups renders as an h2. See kijun-queuepage--filters.
+
 Use a single stable element for the browser ready selector. QueryTable preserves a minimum of 100px for automatic row headers and 80px for other automatic columns. Check short IDs and badges at narrow widths. For horizontally scrollable tables, tab to the last sortable header and verify both the caption text and the sort button’s focus outline are in view once scrolling finishes. Test QueryTable with an actual loading transition. After a keyboard request the sorted header, current page, or retried table should regain focus unless the user moved elsewhere.
 
 Use PageHeader for a regular 23px content title. Choose RecordBrowser for one selected summary, QueryTable for searching, sorting and paging across rows, and EvidenceBlock for redacted logs and diffs. Remote QueryTable receives one page of rows and remote.total. Pass query, page and sort to the service through onChange. Keep authorization and effects in the host.
@@ -78,6 +80,28 @@ Fix unknown or misapplied tokens, fixed typography, spacing, radii, shadows and 
 
 Give icon buttons a label, fields a persistent name and dialogs a title. Include visible button or link text in its accessible name. Keep focusable controls accessible and follow document order. Place adjacent controls side by side. Avoid nested buttons and empty handlers. Connect controlled input updates and overlay dismissal. Name the project's scenarios freely. The page profile has no required business workflows. Product tests retain responsibility for data, permissions, transactions and domain state.
 
+## Check hooks, protect unsaved edits and keep results with their object
+
+Turn on the React rules-of-hooks and exhaustive-deps checks as errors and run them before merging. Use eslint-plugin-react-hooks where ESLint is already set up. Otherwise use oxlint with this .oxlintrc.json, which enables only these two rules. A hook called directly inside a story render function is reported, so move that content into a component with a capitalized name.
+
+```json
+{
+  "plugins": ["react"],
+  "categories": { "correctness": "off" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error"
+  }
+}
+```
+
+```sh
+npm install --save-dev --save-exact oxlint@1.99.0
+npx --no-install oxlint src
+```
+
+When edits are not saved as a draft, ask before following a link, going back, reloading or closing the tab. Offer to keep editing or discard the changes. Use DatePicker and TimePicker with a visible time zone instead of asking for a typed format. Store an operation result by object ID and show it only on that object. Do not carry it over to the next selection. Name the object when the message appears elsewhere.
+
 ## Choose dismissal behavior
 
 Set aria-haspopup="dialog" on the opening Button or IconButton. Verify keyboard and pointer entry, focus inside the modal, Escape, backdrop cancellation and focus return. Dialog and Drawer default to cancelling on a backdrop click. Use dismissOnBackdrop={false} to prevent accidental closure while editing. Lock custom footer actions while busy. When a focused control disappears, check that focus returns to the modal title. Keep a valid selection if the user has already moved.
@@ -97,6 +121,8 @@ In Storybook use the typed role query with the accessible name. Do not pass Play
 Review the trusted local kijun.browser.mjs before running it as Node code. Use the page profile, a visible ready selector, full project Story IDs and a non-empty play subset. Supply scenarios with a check assertion for each. Use audit while a menu or dialog is open. An optional checkStory callback must assert on each configured story. For queue checks set queue.rows and optionally queue.statuses to test the layout of matching short labels. A label count of zero means none were measured. Explicit app declarations use built-in selectors. For a legacy complete shell use the nine selectors returned by the plan.
 
 Build the app and Storybook, then run the browser test with local synthetic data. Confirm the actual play outcomes and keyboard paths. Review clipping, tab order, focus and text contrast in both themes at desktop and narrow widths. Review incomplete axe findings manually. Keep reports, screenshots and videos local.
+
+A render-loop issue means the page keeps rendering again without any input. The screenshot can look normal while the page keeps the processor busy. A common cause is an effect that updates state and depends on an object, array or function created on every render. Update state in the event handler or derive the value while rendering, and depend on strings or numbers. A loop started by a click can freeze the page, so the report may also show a timeout. A renders.commits value of 0 means React was not observed and is not a pass.
 
 ```sh
 npx --no-install kijun browser --json

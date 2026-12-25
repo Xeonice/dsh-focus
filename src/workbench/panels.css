@@ -105,19 +105,21 @@ textarea::placeholder {
   gap: 9px;
   color: var(--ah-text-muted);
   border-radius: var(--ah-control-radius);
-  padding: 0 11px;
+  padding: 0 0 0 11px;
   height: var(--ws-h, var(--ah-h));
   width: min(360px, 100%);
 }
 .search-field .ah-field {
   flex: 1;
   min-width: 0;
+  align-self: stretch;
+  align-content: stretch;
 }
 .search-field input.ah-control {
   border: 0;
   outline: none;
   min-height: 0;
-  padding: 0;
+  padding: 0 11px 0 0;
   background: transparent;
   font: inherit;
   height: 100%;
