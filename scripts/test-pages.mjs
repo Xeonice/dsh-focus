@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { restAtEdge } from './browser/inspect.mjs'
 import { runBrowserChecks } from './test-interactions.mjs'
 
 const role = (node, type, name) => node.getByRole(type, { name, exact: true })
@@ -115,18 +116,7 @@ export async function verifyPages(browser, origin, output = '') {
           assert.ok(await panel.evaluate((el) => el.scrollHeight > el.clientHeight + 1))
           // Smooth keyboard scrolling can still consume the next key at the
           // first near-end reading. Confirm a stable edge on successive paints.
-          const atEdge = (bottom) =>
-            page.waitForFunction(async (end) => {
-              const el = document.querySelector('#inspector')
-              const edge = () => end ? el.scrollHeight - el.clientHeight - el.scrollTop : el.scrollTop
-              const initial = el.scrollTop
-              if (edge() > 1 || (end && initial <= 0)) return false
-              for (let i = 0; i < 3; i++) {
-                await new Promise((resolve) => requestAnimationFrame(resolve))
-                if (el.scrollTop !== initial || edge() > 1) return false
-              }
-              return true
-            }, bottom)
+          const atEdge = (bottom) => panel.evaluate(restAtEdge, bottom)
           await panel.focus()
           await focused(panel)
           await page.keyboard.press('End')

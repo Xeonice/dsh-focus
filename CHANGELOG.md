@@ -3,6 +3,7 @@
 ## 3.4.1 · 2026-12-25
 
 - 修复装有多套中文字体的 Linux 上，同一页面随机混用两种中文字体的问题。正文与代码字体加入 `Noto Sans CJK SC` 和 `Source Han Sans SC`，已安装时中文固定使用，标题里的中文与英文粗细也保持一致。英文、数字和标点的字形不变，macOS 与 Windows 仍按原有顺序取字体。
+- 修复 `kijun browser` 偶尔误报队列返回失败的问题。检查现在会等详情面板滚动到底并停稳，再继续按键。
 
 - [查看相对于 3.4.0 的源码变更](https://github.com/Xeonice/kijun/compare/v3.4.0...v3.4.1)。同版安装包、示例和规范可从 GitHub Releases 下载。
 

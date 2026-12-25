@@ -440,7 +440,9 @@ export async function verifyContracts(browser, url, dir) {
           record('resized', await resizeFrame(page, data.shell))
         }
         if (scene.id === 'admin' && [951, 1024].includes(width)) {
-          record('queue', await queueReturn(page, data.shell, { capture: snapshot }))
+          const queue = await queueReturn(page, data.shell, { capture: snapshot })
+          // Keys sent before End has finished scrolling carry its remaining distance to the next record.
+          record('queue', { ...queue, ok: queue.ok && queue.end.panelTop > 0 })
         }
       }
     } catch (e) {

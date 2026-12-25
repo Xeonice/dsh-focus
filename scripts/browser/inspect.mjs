@@ -17,6 +17,21 @@ export async function settle() {
   }
 }
 
+// Wait until a scroll animation has reached the start or end and stayed there. Playwright's
+// waitForFunction accepts the promise of an async condition as success, so it cannot do this.
+export async function restAtEdge(node, bottom) {
+  const deadline = performance.now() + 3500
+  for (let still = 0, last; still < 3;) {
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    const top = node.scrollTop
+    const left = bottom ? node.scrollHeight - node.clientHeight - top : top
+    still = top === last && left <= 1 && (!bottom || top > 0) ? still + 1 : 0
+    last = top
+    if (performance.now() > deadline)
+      throw Error('Scrolling stopped ' + Math.round(left) + 'px from the ' + (bottom ? 'end' : 'start'))
+  }
+}
+
 export function measure({ shell, queue, themeRoot, sizes }) {
   const issues = []
   const root = document.querySelector(themeRoot)

@@ -1,5 +1,5 @@
 import { contracts, selectorsFor } from './contracts.mjs'
-import { settle } from './inspect.mjs'
+import { restAtEdge, settle } from './inspect.mjs'
 
 // Browser-only probes return geometry and booleans, never DOM text or account data.
 export function inspectPage({ plan, sizes, shell, historical = false }) {
@@ -377,28 +377,7 @@ function pose({ shell }) {
     pressed: row && focus.getAttribute('aria-pressed') === 'true',
   }
 }
-async function edge(el, bottom) {
-  const node = await el.elementHandle()
-  try {
-    await el.page().waitForFunction(
-      async ({ node, bottom }) => {
-        const distance = () =>
-          bottom ? node.scrollHeight - node.clientHeight - node.scrollTop : node.scrollTop
-        const initial = node.scrollTop
-        if (!node.isConnected || distance() > 1 || (bottom && initial <= 0)) return false
-        for (let count = 0; count < 3; count++) {
-          await new Promise((done) => requestAnimationFrame(done))
-          if (node.scrollTop !== initial || distance() > 1) return false
-        }
-        return true
-      },
-      { node, bottom },
-      { timeout: 3500 },
-    )
-  } finally {
-    await node.dispose()
-  }
-}
+
 export async function queueReturn(page, shell, { historical = false, capture } = {}) {
   const state = () => page.evaluate(pose, { shell })
   const before = await state()
@@ -416,7 +395,7 @@ export async function queueReturn(page, shell, { historical = false, capture } =
   if (!(await target.evaluate((el) => document.activeElement === el)))
     return { ok: false, reason: 'unreachable', before }
   await page.keyboard.press('End')
-  await edge(target, true)
+  await target.evaluate(restAtEdge, true)
   const end = await state()
   await page.keyboard.press('Shift+Tab')
   await page.evaluate(settle)
