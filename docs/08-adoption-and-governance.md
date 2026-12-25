@@ -61,12 +61,12 @@ npm run storybook
 3. 初始化只创建 `kijun.json` 并向 `AGENTS.md` 追加独立的 Kijun 规则段。不会更改业务入口、现有脚本、MCP 或远端仓库。重复运行不会追加第二份。已有不同的规则段时会停止写入，先由维护者比较内容。
 
 ```sh
-npm install --save-exact @douglas-agent/kijun@3.4.0
+npm install --save-exact @douglas-agent/kijun@3.4.1
 npx --no-install kijun init src --dry-run
 npx --no-install kijun init src
 ```
 
-提交依赖声明、锁文件、`AGENTS.md` 和 `kijun.json`。如需离线安装，可从静态 Storybook「快速开始」下载组件包，将第一条命令替换为 `npm install ./vendor/kijun-3.4.0.tgz`。这种方式下，CI 在执行 `npm ci` 前须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
+提交依赖声明、锁文件、`AGENTS.md` 和 `kijun.json`。如需离线安装，可从静态 Storybook「快速开始」下载组件包，将第一条命令替换为 `npm install ./vendor/kijun-3.4.1.tgz`。这种方式下，CI 在执行 `npm ci` 前须能读取同一份安装包。可以将文件纳入版本库，也可以由 CI 从内部制品库取到相同路径。多应用仓库按应用目录分别执行，覆盖所有公共 UI 源码。共享目录位于父级时，在包含共享目录的工作区根声明依赖并统一检查。
 
 入口一次性导入样式。下面的代码会将当前选择传给检查流程。会修改环境的动作须在核实权限和目标之后单独提交。
 

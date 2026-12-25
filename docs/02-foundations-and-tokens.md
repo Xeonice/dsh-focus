@@ -91,7 +91,7 @@
 
 ## 字体和排版
 
-正文优先使用系统无衬线字体。macOS 使用系统 UI 字体及苹方，Windows 回退到系统可用无衬线字体及微软雅黑。代码、分支、事件 ID、路径和原始参数使用 Geist Mono，缺字回退到本地字体。数值列使用 `font-variant-numeric: tabular-nums`。时间与金额不要依赖空格补齐。
+正文优先使用系统无衬线字体。macOS 使用系统 UI 字体及苹方，Windows 回退到系统可用无衬线字体及微软雅黑，Linux 的英文用系统默认字体，中文用已安装的思源黑体（`Noto Sans CJK SC` 或 `Source Han Sans SC`）。思源黑体排在通用字体名之后，这样只补中文，不改英文、数字和标点的字形。代码、分支、事件 ID、路径和原始参数使用 Geist Mono，缺字回退到本地字体。数值列使用 `font-variant-numeric: tabular-nums`。时间与金额不要依赖空格补齐。
 
 | 令牌尾名 | 字号 / 默认字重 | 推荐行高 | 应用 |
 | --- | --- | --- | --- |

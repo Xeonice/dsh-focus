@@ -1,6 +1,6 @@
 # 10 让 Coding Agent 遵循设计系统
 
-Kijun 约束基础视觉与交互。业务状态机、身份与权限、时效、写入结果由项目独立定义和测试。每次实现都留下可以重放的 Story ID。入口文件为仓库的 [AGENTS.md](../AGENTS.md)。业务项目用 `npm install --save-exact @douglas-agent/kijun@3.4.0` 安装同版本组件包后，在应用根目录执行 `npx --no-install kijun init src`。命令将[消费方规则](../examples/AGENTS.md)附加到项目已有的 `AGENTS.md`。如果 Agent 读取其他项目规则入口，在原入口要求先读取本项目 `AGENTS.md`。业务权限和原有测试要求继续生效。
+Kijun 约束基础视觉与交互。业务状态机、身份与权限、时效、写入结果由项目独立定义和测试。每次实现都留下可以重放的 Story ID。入口文件为仓库的 [AGENTS.md](../AGENTS.md)。业务项目用 `npm install --save-exact @douglas-agent/kijun@3.4.1` 安装同版本组件包后，在应用根目录执行 `npx --no-install kijun init src`。命令将[消费方规则](../examples/AGENTS.md)附加到项目已有的 `AGENTS.md`。如果 Agent 读取其他项目规则入口，在原入口要求先读取本项目 `AGENTS.md`。业务权限和原有测试要求继续生效。
 
 ## 业务项目的必过检查
 
@@ -20,7 +20,7 @@ npx --no-install kijun check src
 
 ```json
 {
-  "version": "3.4.0",
+  "version": "3.4.1",
   "roots": ["src"],
   "approvedPackages": ["react-router-dom"]
 }

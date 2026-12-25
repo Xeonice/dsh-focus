@@ -307,7 +307,51 @@ async function verifyVerticalStack(browser, url) {
   }
 }
 
+// Without a named font, Chromium on Linux picks one per run of text, so a page can mix two
+// Chinese typefaces at random. Only Chromium reports the font it actually used. On Linux this
+// check needs fonts-noto-cjk, which CI installs.
+async function verifyChineseFonts(browser, url) {
+  if (browser.browserType().name() !== 'chromium') return
+  const page = await browser.newPage({ locale: 'zh-CN' })
+  try {
+    await page.goto(url)
+    await page.locator('main h1').first().waitFor({ timeout: 4000 })
+    const named = await page.evaluate(() =>
+      ['--ah-font-sans', '--ah-font-mono'].map((token) => {
+        const sample = document.createElement('p')
+        sample.dataset.fontToken = token
+        sample.style.fontFamily = 'var(' + token + ')'
+        sample.textContent = '审批配置变更'
+        document.body.append(sample)
+        return [token, getComputedStyle(sample).fontFamily.replaceAll('"', '').split(', ')]
+      }),
+    )
+    // The browser reports no fonts at all for text it has not laid out yet.
+    await page.evaluate(settle)
+    const client = await page.context().newCDPSession(page)
+    await client.send('DOM.enable')
+    await client.send('CSS.enable')
+    const { root } = await client.send('DOM.getDocument')
+    for (const [token, families] of named) {
+      const { nodeId } = await client.send('DOM.querySelector', {
+        nodeId: root.nodeId,
+        selector: '[data-font-token="' + token + '"]',
+      })
+      const { fonts } = await client.send('CSS.getPlatformFontsForNode', { nodeId })
+      const used = fonts.map((font) => font.familyName)
+      assert.ok(
+        used.length === 1 && families.includes(used[0]),
+        token + ' does not name the font used for Chinese text: ' + used.join(', '),
+      )
+    }
+    console.log('chromium Chinese text uses a font named in both font tokens')
+  } finally {
+    await page.close()
+  }
+}
+
 export async function verifyContracts(browser, url, dir) {
+  await verifyChineseFonts(browser, url)
   await verifyEnvironment(browser, url)
   await verifyQueryColumns(browser, url)
   await verifyTableCaption(browser, url)

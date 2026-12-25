@@ -382,7 +382,7 @@ export function Typography() {
       <div className="g-types">
         <div>
           <b>任务 Aa</b>
-          <span>SF Pro · 苹方 · 微软雅黑</span>
+          <span>SF Pro · 苹方 · 微软雅黑 · 思源黑体</span>
           <code>--ah-font-sans</code>
         </div>
         <div>
